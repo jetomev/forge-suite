@@ -1,10 +1,12 @@
-# Test Matrix for hypeForge v0.6.0 — issue #83 (the frost: a see-through, blurred bar on the SwayFX login)
+# Test Matrix for hypeForge v0.6.0 — issue #83 (the frost: a see-through bar on the SwayFX login; the blur is NOT done)
 
 *Built Wed 12/02/2026 on the fix day (D-340), on the local branch `fix/83-frost` (code 8b268be), in the test copy `~/Programs/test-copies/forge-suite-83`. Your desktop is not changed. Nothing is pushed until Javier tests tonight. §1 is Claude's; §2 is Javier's; §3 is the checkers'.*
 
 **The fault ([#83](https://github.com/jetomev/forge-suite/issues/83)):** approved for macOS (MA-5, D-74), also part of KDE, COSMIC and the Rice's FX look: the bar should be see-through and blurred ("frosted") on the SwayFX login. It was never built, because plain Sway and the FX login share the bar's files, and a see-through bar without SwayFX's blur looks washed out.
 
-**The fix:** each look now also writes a small "frost" file: the bar's colours again, see-through, by how much the style asks (macOS's menu bar 72 %, its Dock 62 %; KDE and Windows 11 86 %; COSMIC 90 %; the Rice's islands 82 %). The bar reads it only when it finds itself running on SwayFX. Classic and Mac OS 9 stay solid. Plain Sway reads nothing new.
+**The fix:** each look now also writes a small "frost" file: the bar's colours again, see-through, by how much the style asks (macOS's menu bar 72 %, its Dock 62 %; KDE 86 %, and the Windows 11 look too (#83 doesn't name it; same rule, its own setting asks for 86 %); COSMIC 90 %; the Rice's islands 82 %). The bar reads it only when it finds itself running on SwayFX. Classic and Mac OS 9 stay solid. Plain Sway reads nothing new.
+
+**What it doesn't do: the blur.** #83 asks for see-through AND blurred. The blur setting for the bar was already on in every FX look before this fix, so I expected it to work by itself. It doesn't show: over a checkerboard put behind the bar on the hidden SwayFX screen, the squares show through the menu bar and the Dock with sharp edges (row 1.12), also with SwayFX's "blur only the wallpaper" switch on. So today you get see-through, not frosted. Why the blur doesn't show (the hidden screen, or the bar itself) is not found yet; that's its own job, and #83 stays open for it either way.
 
 **Read this first:** you took the FX login off the login screen on D-114 ("we can remove also hypeForge FX"). SwayFX is still on this computer, but nothing starts it. So the frost only shows if the FX login comes back. That's your call, on the 5 PM list: keep this for when it does, or close #83. This sheet shows it with pictures from a hidden SwayFX screen instead.
 
@@ -19,19 +21,20 @@
 | 1.5 | The frost wins over the style's colours | the later colour counts | **PASS** | checked in GTK itself: a colour named twice, across two files, takes the second |
 | 1.6 | Pictures: today's bar vs the frosted one on SwayFX, macOS · Light Gray | solid vs see-through | **PASS** | menu bar 231 → 173, Dock 238 → 155 (the dark wallpaper shows through); plain Sway stays 231 |
 | 1.7 | Your real desktop untouched by all of it | the bar on your screens not restarted, no frost file in your settings | **PASS** | your bar still the one started Tue 12/01/2026 9:21 PM |
-| 1.8 | The frost on a real FX login, on your screens | frosted, blurred bar | **CANNOT TEST**: the FX login is off the login screen (D-114); bringing it back needs a password and your yes |
+| 1.8 | The frost on a real FX login, on your screens | see-through bar (blur: see 1.12) | **CANNOT TEST**: the FX login is off the login screen (D-114); bringing it back needs a password and your yes |
 | 1.9 | Light themes over a dark wallpaper | text stays readable | **CANNOT TEST** by the readability checks (they test solid bars). In the Light Gray picture the bar turns mid-gray and the black text is still readable, but less crisp: your eye decides (row 2.2) |
 | 1.10 | The picture viewer opening on your screen | imv opens it | **CANNOT TEST**: I didn't open windows on your screens; the pictures were made and checked |
 | 1.11 | Nothing on main, nothing pushed | local branch only | **PASS** | |
+| 1.12 | The blur, over a checkerboard behind the bar (macOS · Light Gray, hidden SwayFX) | the squares soft under the menu bar and the Dock | **FAIL** | run twice by Claude, both pictures made Wed 12/02/2026 11:45 AM (their file times), the second with SwayFX's "blur only the wallpaper" on: the squares show through sharp both times (`logs/frost-checker-dock.png`). See-through works; blurred does not show |
 
 ## §2 · Javier
 
-How it goes: copy the line into your terminal, press Enter, wait about 15 seconds, and a picture opens (Q closes it). Mark the row yourself: **Pass**, **Fail** or **Not sure**. Nothing to paste back. Each line starts a hidden screen of its own; nothing on your screens changes.
+How it goes: copy the line into your terminal, press Enter, wait about 15 seconds, and a picture opens (Q closes it). Mark the row yourself: **Pass**, **Fail** or **Not sure**. Nothing to paste back. Each line starts a hidden screen of its own; nothing on your screens changes. If no picture opens, the line still made it: it's in `~/Programs/test-copies/forge-suite-83/hypeforge/logs/`, named `try-83-old-…png`, `try-83-new-…png` or `try-83-plain-…png`; open it from there.
 
 | # | Step | Line to copy | You should see | Pass / Fail / Not sure | Notes |
 |---|---|---|---|---|---|
-| 2.1 | **The old fault:** today's bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh old` | macOS in Light Gray: the menu bar at the top and the Dock at the bottom are solid light gray | | |
-| 2.2 | The frosted bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh new` | the same, but the menu bar and the Dock are see-through: the dark wallpaper shows through them, grayer; the text still reads | | is it readable enough? say so in Notes |
+| 2.1 | **The old fault:** today's bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh old` | macOS in Light Gray: the menu bar at the top and the Dock at the bottom are solid light gray | | solid means the old fault shows: mark Pass |
+| 2.2 | The frosted bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh new` | the same, but the menu bar and the Dock are see-through: the dark wallpaper shows through them, grayer; the text still reads. Not blurred: what's behind shows plain (on this dark wallpaper you can hardly tell either way) | | is it readable enough? say so in Notes |
 | 2.3 | The same bar on plain Sway (your everyday login) | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh plain` | solid light gray again, like 2.1 | | plain Sway never frosts |
 
 ## §3 · Checkers (Sam, Legolas)
