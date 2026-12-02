@@ -14,6 +14,10 @@ With **Lottery odds** on (the default), bitlaForge asks **mempool.space**, a pub
 
 Turn it off and no internet is used for this; the Dashboard then doesn't show the odds.
 
+## Check the pool on save
+
+Off by default. When on, saving a different pool opens one connection to it first, to see that it answers; nothing is sent. Pool & wallet in this manual says more.
+
 ## Saving
 
 Every save shows each change, old → new, before anything is written; a copy of the settings file is made first (the newest 20 are kept in `~/.config/bitlaforge/backups/`); and the file is written in one step, so it's never left half-written. Anything else in the file, your own notes included, stays.

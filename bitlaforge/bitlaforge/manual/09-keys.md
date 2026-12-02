@@ -11,6 +11,7 @@
 | **↑ ↓** in a number | step through its presets |
 | **F10** or **S** | save settings, with a review first |
 | **R** | read the settings file again (your unsaved changes stay) |
+| **U** | saved setups: switch to one (reviewed first), or keep the settings you have |
 | **F1** | help on what is selected |
 | **/ F C** | in the Log: find, follow, clear |
 | **?** | all keys |

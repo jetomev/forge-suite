@@ -72,3 +72,24 @@ def problem(url: str) -> str:
     if not hostpart or not port.isdigit() or not 0 < int(port) < 65536:
         return "The address needs a port at the end, e.g. solo.ckpool.org:3333."
     return ""
+
+
+def reachable(url: str, timeout: float = 5.0) -> str:
+    """Opens a connection to the pool and closes it at once; nothing is sent
+    (bitlaforge#115). Returns plain words when it can't be reached, empty when
+    it answered. Only ever called when "Check the pool when saving" is on."""
+    import socket
+    if problem(url):
+        return problem(url)
+    hostpart, _, port = host(url).rpartition(":")
+    try:
+        with socket.create_connection((hostpart.strip("[]"), int(port)), timeout=timeout):
+            return ""
+    except socket.gaierror:
+        return f"{hostpart} wasn't found: check the spelling, or your internet connection."
+    except TimeoutError:
+        return f"{hostpart} didn't answer in {timeout:g} seconds."
+    except ConnectionRefusedError:
+        return f"{hostpart} answered, but nothing is listening on port {port}."
+    except OSError as e:
+        return f"{hostpart} couldn't be reached: {e.strerror or e}."

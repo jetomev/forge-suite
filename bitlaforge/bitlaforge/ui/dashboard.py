@@ -97,6 +97,9 @@ class DashboardScreen(VerticalScroll, can_focus=False):
             lines.append(f"[{m}]{glyph('off')}[/] [b]Not mining[/]")
             if st.why_stopped:
                 lines.append(f"[{m}]Last session: {ago(st.seconds)}, {escape(st.why_stopped)}.[/]")
+            if getattr(self.app, "restart_waiting", False):        # bitlaforge#116
+                lines.append(f"[$forge-warn]{glyph('warn')}[/] Starting again shortly "
+                             f"(restart {self.app.restarts} of {self.app.restart_limit}); M calls it off.")
             if problems:
                 for p in problems:
                     lines.append(f"[$forge-warn]{glyph('warn')}[/] {escape(p)}")

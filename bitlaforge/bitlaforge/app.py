@@ -33,13 +33,14 @@ from textual.widgets import Button, Static
 
 from forgekit import (
     FORGE_CSS, GPL3_NOTICE, MENU_HINT, ChangeGroup, ForgeApp, ForgeModal, Notice, ReviewDialog,
-    SettingRow, load_pages,
+    FilterPicker, SettingRow, glyph, load_pages,
 )
 
-from . import __version__, backups, heat, history, odds
+from . import __version__, backups, heat, history, odds, pools
 from .miner import ALGORITHM, STOPPED_BY_ITSELF, Event, Miner, find_minerd, read_line, speed
 from .process_stats import compute_cpu_pct, read_process_sample
-from .settings import BY_KEY, Config
+from .settings import BY_KEY, SETUP_KEYS, Config
+from .settings import words as settings_words
 from .ui.dashboard import DashboardScreen
 from .ui.history import HistoryScreen
 from .ui.log import LogScreen
@@ -147,6 +148,7 @@ class BitlaForgeApp(ForgeApp):
                              "Ctrl+L Log, Ctrl+I History, Ctrl+H Help"),
         ("F10 or S", "save settings, with a review first"),
         ("R", "read the settings file again"),
+        ("U", "saved setups: switch to one (reviewed first), or keep the settings you have"),
         ("F1", "help on what is selected"),
         ("/  F  C", "in the Log: find, follow, clear"),
         ("?", "this list"),
@@ -159,6 +161,7 @@ class BitlaForgeApp(ForgeApp):
         Binding("m", "toggle_mining", show=False), Binding("t", "test_miner", show=False),
         Binding("f10", "save", show=False, priority=True), Binding("s", "save", show=False),
         Binding("r", "reload", show=False),
+        Binding("u", "setups", show=False),
         Binding("f1", "field_help", show=False, priority=True),
         Binding("question_mark", "act('shortcuts')", show=False),
         Binding("q", "act('quit')", show=False),
@@ -178,6 +181,12 @@ class BitlaForgeApp(ForgeApp):
         self.temp = heat.processor_temp(self.hwmon)
         self.cpu_cores = 0.0
         self.saves = 0
+        self.pool_check_timeout = 5.0
+        self.restart_delay, self.restart_limit = 30.0, 3     # bitlaforge#116
+        self.restarts = 0                                # restarts since the user last pressed start
+        self._user_mining = False                        # the user started mining and hasn't stopped it
+        self._restart_timer = None
+        self.pool_checked = ""                          # the last check's result, for tests
         self.mined: list[history.Session] = []          # sessions this run, for the closing note
         self.started = __import__("datetime").datetime.now()
         self._session: history.Session | None = None
@@ -317,9 +326,21 @@ class BitlaForgeApp(ForgeApp):
     # ── mining ───────────────────────────────────────────────────────────────
     @work(exclusive=True, group="bf-mining")
     async def action_toggle_mining(self) -> None:
-        if self.miner.running:
-            await self.miner.stop("you stopped it")
+        if self.miner.running or self._restart_timer is not None:
+            self._user_mining = False
+            self._cancel_restart()
+            if self.miner.running:
+                await self.miner.stop("you stopped it")
+            else:
+                self._note("info", "the restart was called off: you stopped mining")
+                self.query_one(DashboardScreen).refresh_view()
             return
+        self.restarts = 0
+        await self._start_mining()
+
+    async def _start_mining(self, *, restart: bool = False) -> None:
+        """Starts the miner with the saved settings: when the user presses start,
+        or (bitlaforge#116) when a session the user started stopped by itself."""
         self.minerd = find_minerd()
         problems = self.not_ready()
         if problems:
@@ -332,8 +353,11 @@ class BitlaForgeApp(ForgeApp):
         values = {s: self.config.original(s) for s in ("pool", "wallet", "miner_name", "threads", "niceness")}
         why = await self.miner.start(values, self.minerd)
         if why:
-            self.notify(why, title="Mining didn't start", severity="error", timeout=10)
+            self._user_mining = False
+            self.notify(why, title="Mining didn't start" + (" again" if restart else ""), severity="error",
+                        timeout=10)
             return
+        self._user_mining = True
         self._session = history.Session(started=self.miner.stats.started)
         self._record(self._session)
         self._sample = None
@@ -358,12 +382,53 @@ class BitlaForgeApp(ForgeApp):
             code = f" (exit code {st.exit_code})" if st.exit_code else ""
             self._note("problem" if code else "info", f"stopped: {st.why_stopped}{code}")
             if st.why_stopped == STOPPED_BY_ITSELF:
-                self.notify("The miner stopped by itself. The Log shows its last words.",
-                            title="Mining stopped", severity="warning", timeout=10)
+                self._after_stopped_by_itself()
+            else:
+                self._user_mining = False
         try:
             self.query_one(DashboardScreen).refresh_view()
         except NoMatches:
             pass
+
+    # ── starting again (bitlaforge#116) ──────────────────────────────────────
+    def _after_stopped_by_itself(self) -> None:
+        wanted = self._user_mining and self.config.original("auto_restart")
+        if not wanted:
+            self._user_mining = False
+            self.notify("The miner stopped by itself. The Log shows its last words.",
+                        title="Mining stopped", severity="warning", timeout=10)
+            return
+        if self.restarts >= self.restart_limit:
+            self._user_mining = False
+            self._note("problem", f"not started again: it already stopped by itself "
+                                  f"{self.restart_limit} times; start it yourself when it's fixed")
+            self.notify(f"The miner stopped by itself again, after {self.restart_limit} restarts, so it "
+                        "stays stopped. The Log shows its last words.", title="Mining stopped",
+                        severity="error", timeout=12)
+            return
+        self.restarts += 1
+        wait = f"{self.restart_delay:g}"
+        self._note("info", f"starting again in {wait} seconds (restart {self.restarts} of {self.restart_limit}); "
+                           "press M to call it off")
+        self.notify(f"The miner stopped by itself. Starting it again in {wait} seconds "
+                    f"({self.restarts} of {self.restart_limit}); M calls it off.",
+                    title="Mining stopped", severity="warning", timeout=10)
+        self._restart_timer = self.set_timer(self.restart_delay, self._restart_now)
+
+    def _cancel_restart(self) -> None:
+        if self._restart_timer is not None:
+            self._restart_timer.stop()
+            self._restart_timer = None
+
+    def _restart_now(self) -> None:
+        self._restart_timer = None
+        if not self._user_mining or self.miner.running:
+            return
+        self.run_worker(self._start_mining(restart=True), exclusive=True, group="bf-mining")
+
+    @property
+    def restart_waiting(self) -> bool:
+        return self._restart_timer is not None
 
     def _update_session(self) -> None:
         s, st = self._session, self.miner.stats
@@ -498,7 +563,7 @@ class BitlaForgeApp(ForgeApp):
 
     # ── save, reload, restore ────────────────────────────────────────────────
     @work(exclusive=True, group="bf-write")
-    async def action_save(self) -> None:
+    async def action_save(self, heading: str = "Review before saving") -> None:
         c = self.config
         if not c.readable:
             self.notify("Your settings file can't be read, so it isn't saved over. Restore the newest "
@@ -517,8 +582,16 @@ class BitlaForgeApp(ForgeApp):
                  "The changes are written; everything else in the file stays"]
         if self.miner.running:
             steps.append("The miner keeps running with the old settings; stop and start it to use these")
+        if "pool" in c.pending and c.value("pool_check"):
+            # bitlaforge#115: one connection, nothing sent, only with the switch on
+            self.notify(f"Checking that {pools.host(c.value('pool'))} answers{glyph('ellipsis')}", timeout=4)
+            why = await asyncio.to_thread(pools.reachable, c.value("pool"), self.pool_check_timeout)
+            self.pool_checked = why or "ok"
+            steps.append(f"{glyph('ok')} The pool answered just now (one connection, nothing sent)" if not why
+                         else f"{glyph('warn')} The pool didn't answer: {why} You can still save; "
+                              "mining keeps trying it every 30 seconds")
         choice = await self.push_screen_wait(ReviewDialog(
-            "Review before saving", [ChangeGroup("Settings", path, c.changes())], steps=steps,
+            heading, [ChangeGroup("Settings", path, c.changes())], steps=steps,
             buttons=[("Save (s)", "save", True)]))
         if choice is None:
             return
@@ -534,6 +607,80 @@ class BitlaForgeApp(ForgeApp):
         self.fetch_odds()
         self.notify("Saved." + (" Stop and start mining to use them." if self.miner.running else ""),
                     title="Saved", timeout=6)
+
+    # ── saved setups (bitlaforge#117) ────────────────────────────────────────
+    KEEP = "__keep__"
+
+    def action_setups(self) -> None:
+        c = self.config
+        if not c.readable:
+            self.notify("Your settings file can't be read, so setups can't be used. Restore the newest "
+                        "backup from the Dashboard, or fix the file and press R.", title="Can't use setups",
+                        severity="warning", timeout=10)
+            return
+        in_use = c.in_use()
+        opts = [(n, f"{n}{' (in use)' if n == in_use else ''} {glyph('dash')} "
+                    f"{pools.host(v['pool']).rsplit(':', 1)[0]}, {v['threads']} cores")
+                for n, v in sorted(c.setups().items(), key=lambda kv: kv[0].lower())]
+        opts.append((self.KEEP, f"Keep the saved settings as a setup{glyph('ellipsis')}"))
+        self.push_screen(FilterPicker(
+            "Saved setups", opts, current=in_use,
+            hint="Pick one to switch to it (you review it before it's saved), or keep the settings "
+                 "you have now under a name"), self._setup_picked)
+
+    def _setup_picked(self, name: str | None) -> None:
+        c = self.config
+        if not name:
+            return
+        if name == self.KEEP:
+            self.push_screen(FilterPicker(
+                "Name this setup", sorted(c.setups(), key=str.lower), allow_custom=True,
+                hint="Type a name, e.g. Home or Laptop. Picking a name already here replaces that setup"),
+                self._keep_named)
+            return
+        if name == c.in_use():
+            self.notify(f"{name} is the setup in use already.")
+            return
+        if c.change_count:
+            self.notify("Save or discard the changes you have first, so they don't mix with the setup.",
+                        title="Changes not saved yet", severity="warning", timeout=8)
+            return
+        c.use_setup(name)
+        self.query_one(SettingsScreen).sync()
+        self.refresh_state()
+        if not c.change_count:
+            self.notify(f"{name} holds the same settings you have now; nothing to switch.")
+            return
+        self.action_save(f"Review before switching to {name}")
+
+    @work(exclusive=True, group="bf-write")
+    async def _keep_named(self, name: str | None) -> None:
+        c = self.config
+        name = (name or "").strip()
+        if not name:
+            return
+        saved = [(BY_KEY[k].label, "", settings_words(k, c.original(k))) for k in SETUP_KEYS]
+        path = str(c.path).replace(os.path.expanduser("~"), "~")
+        steps = ["A backup of your settings is made" if c.exists else "Your settings file is created",
+                 f"Your saved settings are kept as \"{name}\"; nothing else changes"]
+        if name in c.setups():
+            steps.insert(1, f"The setup already named \"{name}\" is replaced")
+        if c.change_count:
+            steps.append("Changes you haven't saved aren't part of it")
+        choice = await self.push_screen_wait(ReviewDialog(
+            f"Review before keeping \"{name}\"", [ChangeGroup("Setup", path, saved)], steps=steps,
+            buttons=[("Keep (k)", "save", True)]))
+        if choice is None:
+            return
+        try:
+            c.keep_setup(name)
+        except (ValueError, OSError) as e:
+            self.notify(f"{getattr(e, 'strerror', None) or e}. Nothing was changed.", title="Not kept",
+                        severity="error", timeout=10)
+            return
+        self.saves += 1
+        self.query_one(SettingsScreen).sync()
+        self.notify(f"Kept as \"{name}\". U switches between your setups.", title="Setup kept", timeout=6)
 
     def action_reload(self) -> None:
         self.config.reload()
@@ -589,7 +736,9 @@ class BitlaForgeApp(ForgeApp):
         self.exit()
 
     def on_unmount(self) -> None:
-        # however the app ends, the miner doesn't outlive it
+        # however the app ends, the miner doesn't outlive it, nor a restart waiting (#116)
+        self._user_mining = False
+        self._cancel_restart()
         if self.miner.running:
             self.miner.stop_now()
             self.miner._finish("bitlaForge closed")

@@ -71,6 +71,8 @@ class SettingsScreen(Horizontal):
                     with VerticalScroll(id=f"grp-{gid}", classes="bf-group", can_focus=False):
                         yield Static(f"[b $forge-title-accent]{label}[/]   [$forge-muted]{escape(desc)}[/]",
                                      classes="bf-group-title")
+                        if gid == "pool":                            # bitlaforge#117
+                            yield Static("", id="bf-setup-line")
                         for s in SETTINGS:
                             if s.group == gid:
                                 row = self._row(s)
@@ -240,3 +242,21 @@ class SettingsScreen(Horizontal):
             self.query_one("#bf-wallet-check", Static).update(wallet_line(self.config.value("wallet")))
         except Exception:
             pass
+        self.setup_line()
+
+    def setup_line(self) -> None:
+        """Which saved setup is in use, and the key that switches (bitlaforge#117)."""
+        try:
+            line = self.query_one("#bf-setup-line", Static)
+        except Exception:
+            return
+        names = self.config.setups() if self.config.readable else {}
+        cur = self.config.in_use() if names else ""
+        if not names:
+            text = "[$forge-muted]No saved setups yet: U keeps these settings under a name.[/]"
+        elif cur:
+            text = f"[$forge-muted]Setup in use:[/] [b]{escape(cur)}[/]  [$forge-muted]{glyph('dash')} U switches[/]"
+        else:
+            text = (f"[$forge-muted]{len(names)} saved setup{'s' if len(names) != 1 else ''}, none matches the "
+                    f"saved settings {glyph('dash')} U switches[/]")
+        line.update(text)

@@ -94,8 +94,20 @@ SETTINGS = (
             "Once an hour, asks mempool.space (a public Bitcoin website) how big the Bitcoin network "
             "is, to show your real chance of finding a block. Nothing about you is sent. Off: no "
             "internet is used for this, and the odds aren't shown.", True),
+    Setting("pool_check", "safety", "Check the pool on save", "switch",
+            "When you save a different pool, bitlaForge opens one connection to it to see that it "
+            "answers, then closes it: nothing is sent, and you can still save if it doesn't answer. "
+            "Off: the pool is only contacted when mining starts.", False,
+            note="contacts the pool once"),
+    Setting("auto_restart", "miner", "Start again if it stops", "switch",
+            "If the miner stops by itself while you are mining, bitlaForge starts it again after 30 "
+            "seconds, at most 3 times; then it stays stopped and says so. It never starts mining you "
+            "didn't start: stopping it yourself, or quitting, ends it.", False,
+            note="at most 3 times"),
 )
 BY_KEY = {s.key: s for s in SETTINGS}
+# what a saved setup holds (bitlaforge#117): where the mining goes and how hard
+SETUP_KEYS = ("pool", "wallet", "miner_name", "threads", "niceness")
 
 
 # ── reading values (0.2.x wrote everything as text) ──────────────────────────
@@ -271,6 +283,49 @@ class Config:
         if p:
             out.append(p)
         return out
+
+    # ── saved setups (bitlaforge#117) ────────────────────────────────────────
+    def setups(self) -> dict[str, dict[str, Any]]:
+        """The saved setups, by name, each with every SETUP_KEYS value."""
+        raw = self.doc.get("setups") if self.readable else None
+        out: dict[str, dict[str, Any]] = {}
+        if hasattr(raw, "items"):
+            for name, t in raw.items():
+                if hasattr(t, "get"):
+                    out[str(name)] = {k: typed(k, t.get(k).unwrap() if hasattr(t.get(k), "unwrap") else t.get(k))
+                                      for k in SETUP_KEYS}
+        return out
+
+    def in_use(self) -> str:
+        """The saved setup the saved settings match, or empty."""
+        now = {k: self.original(k) for k in SETUP_KEYS}
+        return next((n for n, v in self.setups().items() if v == now), "")
+
+    def use_setup(self, name: str) -> None:
+        """Stages a setup's values as changes; Save writes them, with its review and backup."""
+        for k, v in self.setups()[name].items():
+            self.set(k, v)
+
+    def keep_setup(self, name: str, note: str = "Before keeping a setup") -> Path | None:
+        """Keeps the saved settings as setup ``name`` (replacing one so named):
+        backed up first, written in one step. Returns the backup made."""
+        if not self.readable:
+            raise ValueError(self.error)
+        name = name.strip()
+        if not name:
+            raise ValueError("A setup needs a name")
+        from . import backups
+        made = backups.create(note, path=self.path, backup_dir=self.backup_dir) if self.exists else None
+        doc = self.doc
+        if "setups" not in doc:
+            doc["setups"] = tomlkit.table(is_super_table=True)
+        t = tomlkit.table()
+        for k in SETUP_KEYS:
+            t[k] = self.original(k)
+        doc["setups"][name] = t
+        write_atomic(self.path, tomlkit.dumps(doc))
+        self.reload()
+        return made
 
     def save(self, note: str = "Before a save") -> Path | None:
         """Back up, then write only the changed settings. Returns the backup made.
