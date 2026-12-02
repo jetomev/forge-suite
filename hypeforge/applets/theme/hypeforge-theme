@@ -102,6 +102,7 @@ OUTPUTS = [  # template → where it goes, under the config folder
     ("gtk-settings.ini.tmpl", "gtk-3.0/settings.ini"),
     ("gtk-settings.ini.tmpl", "gtk-4.0/settings.ini"),
     ("fx.conf.tmpl", "hypeforge/theme/fx.conf"),        # only the SwayFX login includes it
+    ("frost.css.tmpl", "hypeforge/theme/frost.css"),    # only the SwayFX login's bar reads it (#83)
 ]
 # The terminal follows the look (Javier, 2026-10-10: "yes"): a theme file alacrittyForge shows as
 # locked, first in Alacritty's import list. If the person later picks another theme in
@@ -315,6 +316,29 @@ def fx_value(style: dict, theme: dict, name: str) -> str:
     raise LookError(f"unknown SwayFX setting {name}")
 
 
+# The frost (MA-5, #83): the bar's surfaces, and the [fx] setting that says how solid each stays.
+FROST = (("hf_bar", "bar_bg", "bar_opacity"),
+         ("hf_island", "island_background", "dock_opacity"),   # the Dock is an island (macOS)
+         ("hf_menubar_bg", "menubar_background", "bar_opacity"))
+
+
+def frost_colors(style: dict, theme: dict) -> str:
+    """The bar's surface colours again, see-through, for the SwayFX login's bar. A style frosts only when
+    its [fx] table has blur on and a bar_opacity (an island falls back to it without its own)."""
+    fx = style.get("fx", {})
+    bar = fx.get("bar_opacity")
+    if not fx.get("blur") or bar is None:
+        return "/* no frost in this style: its bar stays solid on the FX login too */"
+    out = []
+    for name, role, setting in FROST:
+        a = float(fx.get(setting, bar))
+        if not 0.0 < a <= 1.0:
+            raise LookError(f"[fx] {setting} must be above 0 and at most 1, not {a}")
+        r, g, b = hex_rgb(resolve(role, style, theme))
+        out.append(f"@define-color {name} rgba({r}, {g}, {b}, {a});")
+    return "\n".join(out)
+
+
 def style_applets(style: dict) -> list[str]:
     """The applets a style starts (`[layout] applets`, a list; COSMIC's is a word about pop-ups)."""
     names = style.get("layout", {}).get("applets", [])
@@ -414,6 +438,8 @@ def fill(template: str, ctx: dict) -> str:
             return str(ctx["names"][key[6:]])
         if key.startswith("fx:"):
             return fx_value(style, theme, key[3:])
+        if key == "frost:colors":
+            return frost_colors(style, theme)
         if key == "sway:border":
             return sway_border(style.get("shape", {}))
         if key == "sway:floating_border":

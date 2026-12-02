@@ -82,6 +82,7 @@ blur               = true        # islands, terminals, the launcher, the power m
 blur_passes        = 3
 blur_radius        = 6
 terminal_opacity   = 0.82        # Alacritty's own window.opacity, so the frosted wallpaper shows
+bar_opacity        = 0.82        # the islands, frosted (the frost, #83)
 default_dim_inactive = 0.08      # windows not in use dim a touch
 animations         = false       # SwayFX #565/#569
 

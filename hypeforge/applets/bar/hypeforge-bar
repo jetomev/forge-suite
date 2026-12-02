@@ -273,6 +273,36 @@ def _stop():
             time.sleep(0.05)
 
 
+# ---- the frost (MA-5, #83) ---------------------------------------------------------------------------
+FROST = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "hypeforge/theme/frost.css"
+
+
+def on_swayfx() -> bool:
+    """The session is the SwayFX login. SwayFX's answer to get_version carries "sway_original_version" (the Sway
+    it is built on), a field plain Sway never sends; its human_readable is only "0.6-fd71a6b (…)" (seen 12/02/2026)."""
+    try:
+        r = subprocess.run(["swaymsg", "-t", "get_version", "-r"], capture_output=True, text=True, timeout=3)
+        return r.returncode == 0 and "sway_original_version" in json.loads(r.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def stylesheet() -> Path:
+    """The bar's stylesheet. On the SwayFX login, a small one that reads the style's stylesheet and then the
+    frost (the same colours, see-through, for SwayFX's blur); on plain Sway, the style's own, as always."""
+    plain = CONF / "style.css"
+    try:
+        frosted = "@define-color" in FROST.read_text()
+    except OSError:
+        frosted = False
+    if not frosted or not on_swayfx():
+        return plain
+    fx = RUN / "style-fx.css"
+    fx.write_text(f'/* hypeforge-bar, the SwayFX login: the style, then the frost (#83) */\n'
+                  f'@import url("{plain}");\n@import url("{FROST}");\n')
+    return fx
+
+
 def start():
     with locked():
         return _start()
@@ -288,7 +318,7 @@ def _start():
     if (RUN / "waybar.log").exists():     # the run before this one stays readable (10-22: a restart wiped the crash's)
         os.replace(RUN / "waybar.log", RUN / "waybar.log.prev")
     log = open(RUN / "waybar.log", "w")
-    p = subprocess.Popen(["waybar", "-c", str(path), "-s", str(CONF / "style.css")],
+    p = subprocess.Popen(["waybar", "-c", str(path), "-s", str(stylesheet())],
                          stdout=log, stderr=log, start_new_session=True)
     log.close()                        # the bar holds its own copy
     PIDS.write_text(json.dumps({"pid": p.pid, "screens": outs}))
