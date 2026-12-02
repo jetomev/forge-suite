@@ -6,9 +6,9 @@
 
 **The fix:** each look now also writes a small "frost" file: the bar's colours again, see-through, by how much the style asks (macOS's menu bar 72 %, its Dock 62 %; KDE 86 %, and the Windows 11 look too (#83 doesn't name it; same rule, its own setting asks for 86 %); COSMIC 90 %; the Rice's islands 82 %). The bar reads it only when it finds itself running on SwayFX. Classic and Mac OS 9 stay solid. Plain Sway reads nothing new.
 
-**What it doesn't do: the blur.** #83 asks for see-through AND blurred. The blur setting for the bar was already on in every FX look before this fix, so I expected it to work by itself. It doesn't show: over a checkerboard put behind the bar on the hidden SwayFX screen, the squares show through the menu bar and the Dock with sharp edges (row 1.12), also with SwayFX's "blur only the wallpaper" switch on. So today you get see-through, not frosted. Why the blur doesn't show (the hidden screen, or the bar itself) is not found yet; that's its own job, and #83 stays open for it either way.
+**What it doesn't do: the blur.** #83 asks for see-through AND blurred. The blur setting for the bar was already on in every FX look before this fix, so I expected it to work by itself. It doesn't show: over a checkerboard put behind the bar on the hidden SwayFX screen, the squares show through the menu bar and the Dock with sharp edges (row 1.12), also with SwayFX's "blur only the wallpaper" switch on. So today you get see-through, not frosted. Why the blur doesn't show (the hidden screen, or the bar itself) is not found yet; that's its own job. So #83 can't close as done; the one way it closes is if you drop the frost altogether (next paragraph).
 
-**Read this first:** you took the FX login off the login screen on D-114 ("we can remove also hypeForge FX"). SwayFX is still on this computer, but nothing starts it. So the frost only shows if the FX login comes back. That's your call, on the 5 PM list: keep this for when it does, or close #83. This sheet shows it with pictures from a hidden SwayFX screen instead.
+**Read this first:** you took the FX login off the login screen on D-114 ("we can remove also hypeForge FX"). SwayFX is still on this computer, but nothing starts it. So the frost only shows if the FX login comes back. That's your call, on the 5 PM list: keep this see-through fix, with #83 open for the blur, for when the FX login comes back; or drop the frost altogether, and #83 closes as not needed. This sheet shows it with pictures from a hidden SwayFX screen instead.
 
 ## §1 · Claude, before handing over
 
@@ -25,7 +25,7 @@
 | 1.9 | Light themes over a dark wallpaper | text stays readable | **CANNOT TEST** by the readability checks (they test solid bars). In the Light Gray picture the bar turns mid-gray and the black text is still readable, but less crisp: your eye decides (row 2.2) |
 | 1.10 | The picture viewer opening on your screen | imv opens it | **CANNOT TEST**: I didn't open windows on your screens; the pictures were made and checked |
 | 1.11 | Nothing on main, nothing pushed | local branch only | **PASS** | |
-| 1.12 | The blur, over a checkerboard behind the bar (macOS · Light Gray, hidden SwayFX) | the squares soft under the menu bar and the Dock | **FAIL** | run twice by Claude, both pictures made Wed 12/02/2026 11:45 AM (their file times), the second with SwayFX's "blur only the wallpaper" on: the squares show through sharp both times (`logs/frost-checker-dock.png`). See-through works; blurred does not show |
+| 1.12 | The blur, over a checkerboard behind the bar (macOS · Light Gray, hidden SwayFX) | the squares soft under the menu bar and the Dock | **FAIL** | run twice by Claude; the second run's picture replaced the first and was made Wed 12/02/2026 11:46 AM (its file time). The second run had SwayFX's "blur only the wallpaper" on: the squares showed through sharp both times (`logs/frost-checker-dock.png`, the second run). See-through works; blurred does not show |
 
 ## §2 · Javier
 
