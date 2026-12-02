@@ -15,7 +15,7 @@
 | 1.1 | All of hypeForge's automatic tests | none fail, none lost | **PASS** | run by Claude Wed 12/02/2026 11:19 AM: 397 passed (386 before, 11 new) |
 | 1.2 | The new tests catch the missing frost | they fail on today's code | **PASS** | on main (d3768e0): all 11 fail |
 | 1.3 | The frosted styles' bars go see-through; Classic and Mac OS 9 don't | as said | **PASS** | every style, KognogOS Mocha |
-| 1.4 | The bar tells SwayFX from plain Sway | by SwayFX's own answer | **PASS** | asked a hidden SwayFX 0.6 at 11:13 AM: its answer has a "sway_original_version" field plain Sway never sends (my first guess, the word "swayfx", was wrong, and the picture caught it) |
+| 1.4 | The bar tells SwayFX from plain Sway | by SwayFX's own answer | **PASS** | asked a hidden SwayFX 0.6 on Wed 12/02/2026: its answer has a "sway_original_version" field plain Sway never sends (my first guess, the word "swayfx", was wrong, and the picture caught it) |
 | 1.5 | The frost wins over the style's colours | the later colour counts | **PASS** | checked in GTK itself: a colour named twice, across two files, takes the second |
 | 1.6 | Pictures: today's bar vs the frosted one on SwayFX, macOS · Light Gray | solid vs see-through | **PASS** | menu bar 231 → 173, Dock 238 → 155 (the dark wallpaper shows through); plain Sway stays 231 |
 | 1.7 | Your real desktop untouched by all of it | the bar on your screens not restarted, no frost file in your settings | **PASS** | your bar still the one started Tue 12/01/2026 9:21 PM |
