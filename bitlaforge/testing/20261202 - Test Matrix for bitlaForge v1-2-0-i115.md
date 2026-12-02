@@ -16,7 +16,7 @@
 | 1.4 | A pool that doesn't answer can still be saved | saved, the reason shown | **PASS** | "nothing is listening on port …" |
 | 1.5 | The tests catch the fault when the switch is ignored | a test fails | **PASS** | broke it on purpose: "off, no connection" failed; put back |
 | 1.6 | Readable on a plain text console (Ctrl+Alt+F3) | every character drawable | **PASS** | forgekit's console preview of the Safety page |
-| 1.7 | Nothing is sent to the pool when checked | a connection only | **CANNOT TEST** by eye: the code opens and closes the connection without writing; read by Claude, and Sam checks it in §3 |
+| 1.7 | Nothing is sent to the pool when checked | a connection only | **CANNOT TEST** by eye: the code opens and closes the connection without writing; on Claude's word: Claude read the code, which opens and closes the connection without writing anything |
 | 1.8 | Nothing on main, nothing pushed | local branch only | **PASS** | `fix/bitlaforge-115-116-117` |
 
 ## §2 · Javier
@@ -27,7 +27,7 @@ How it goes: copy the line into your terminal, press Enter, look, and mark the r
 |---|---|---|---|---|---|
 | 2.1 | Start the test copy | `bash ~/Programs/forge-suite/bitlaforge/scripts/try-115-117.sh` | bitlaForge's Dashboard; the top right says "stand-in, mines nothing" | | |
 | 2.2 | **The old fault:** press **2** (Settings), **Tab** (the Pool list), **Enter**, **↑** (Other…, the last one), **Enter**, type `127.0.0.1:1`, **Enter**, then **S** | (keys, in bitlaForge) | "Review before saving" lists the new pool and says nothing about whether it answers: with the check off, a wrong pool still gets through, as before | | |
-| 2.3 | Press **Esc** (don't save), **1** then **2** (back to the list on the left), **↓** twice (Safety), **Tab** 4 times ("Check the pool on save" is lit), **Space**, then **S** | (keys) | the review lists two changes and says "The pool didn't answer: 127.0.0.1 answered, but nothing is listening on port 1. You can still save" | | the check ran because the switch is now On |
+| 2.3 | Press **Esc** (don't save), **1** then **2** (back to the list on the left), **↓** twice (Safety), **Tab** 4 times ("Check the pool on save" is lit), **Space**, then **S** | (keys) | the review lists two changes and says "The pool didn't answer: 127.0.0.1 answered, but nothing is listening on port 1. You can still save" | | yes, it really says both "didn't answer" and "answered": the computer answered, nothing on it was listening. That wording is what you should see |
 | 2.4 | Press **Esc**, **1** then **2**, **↑** twice (Pool & wallet), **Tab**, **Enter**, **↑** (Other…), **Enter**, type `127.0.0.1:23333`, **Enter**, then **S** | (keys) | "Checking that 127.0.0.1:23333 answers…", then the review says "The pool answered just now (one connection, nothing sent)" | | 23333 is the stand-in pool the line started |
 | 2.5 | Press **S** to save, then **Q** (Enter if asked) | (keys) | "Saved."; bitlaForge closes; the terminal's last lines say "Miners still running: 0" | | |
 
@@ -35,7 +35,7 @@ How it goes: copy the line into your terminal, press Enter, look, and mark the r
 
 | # | Check | Expected | Result | Notes |
 |---|---|---|---|---|
-| 3.1 | Sam: the change does what #115 asks, nothing more | optional (off by default), says it contacts the pool, catches a wrong address at save | | `pools.reachable()` opens and closes; nothing written to the socket |
+| 3.1 | Sam: the change does what #115 asks, nothing more | optional (off by default), says it contacts the pool, catches a wrong address at save | | 'nothing is sent' is on Claude's word (row 1.7) |
 | 3.2 | Legolas: every row in §2 is one plain step, its line or keys, one thing he sees | a row about the old fault; nothing sends, pays or deletes | | the stand-in pool is on this computer; no internet used |
 
 ## Handoff notes (Claude's, not for the rows)

@@ -4,7 +4,7 @@
 
 **The fault ([#117](https://github.com/jetomev/forge-suite/issues/117)):** bitlaForge held one set of settings. Mining to a second pool or wallet meant retyping everything, each time.
 
-**The fix:** **U** opens your saved setups. *Keep the saved settings as a setup…* names what you have now (pool, wallet, worker name, cores, priority). Picking a setup puts its values in the form and opens the usual review; it is written only when you press Save, with a backup first, like any save. Settings shows which setup is in use.
+**The fix:** **U** opens your saved setups. *Keep the saved settings as a setup…* names what you have now (pool, wallet, worker name, cores, priority). Picking a setup puts its values in the form and opens the usual review; it is written only when you press Save, with a backup first, like any save. Settings shows which setup is in use. A saved setup can't be removed from inside the app yet (a name can be reused to replace it).
 
 ## §1 · Claude, before handing over
 
@@ -24,7 +24,7 @@ How it goes: copy the line into your terminal, press Enter, look, and mark the r
 
 | # | Step | Line to copy | You should see | Pass / Fail / Not sure | Notes |
 |---|---|---|---|---|---|
-| 2.1 | **The old fault:** open your installed bitlaForge, press **?**, read the list, then Esc and **Q** | `bitlaforge` | the keys list has no **U** line: there was no way to keep or switch setups | | 1.1.1, as installed |
+| 2.1 | **The old fault:** open your installed bitlaForge, press **?**, read the list, then Esc and **Q** (Enter if asked) | `bitlaforge` | the keys list has no **U** line: there was no way to keep or switch setups | | 1.1.1, as installed |
 | 2.2 | Start the test copy | `bash ~/Programs/forge-suite/bitlaforge/scripts/try-115-117.sh` | the Dashboard; top right says "stand-in, mines nothing" | | |
 | 2.3 | Press **2** (Settings) | (keys, in bitlaForge) | under "Pool & wallet": "No saved setups yet: U keeps these settings under a name." | | |
 | 2.4 | Press **U**, then Enter on "Keep the saved settings as a setup…", type `Home`, Enter | (keys) | "Review before keeping "Home"", listing pool, wallet, worker name, cores and priority | | |

@@ -30,7 +30,7 @@ How it goes: copy the line into your terminal, press Enter, look, and mark the r
 | 2.2 | **The old fault:** press **M**, wait 10 seconds | (keys, in bitlaForge) | "The miner stopped by itself"; the Dashboard says Not mining, and it stays that way | | the switch is off, as it is for everyone until they turn it on |
 | 2.3 | Turn it on: press **2** (Settings), **↓** once (Miner), **Tab** 3 times ("Start again if it stops" is lit), **Space**, then **S** and **S** again | (keys) | the switch says On; after the second S, "Saved." | | the first S opens the review, the second saves |
 | 2.4 | Press **1** (Dashboard), then **M**, and wait 10 seconds | (keys) | "Starting it again in 30 seconds (1 of 3)"; the Mining box says "Starting again shortly (restart 1 of 3); M calls it off." | | |
-| 2.5 | Wait 30 seconds | (wait) | it is mining again by itself, and 8 seconds later stops again: "(2 of 3)" | | |
+| 2.5 | Wait 30 seconds | (wait) | it is mining again by itself, and 8 seconds later stops again: "(2 of 3)" | | keep watching: the mining shows for only 8 seconds |
 | 2.6 | Press **M** while it says "Starting again shortly" | (keys) | the "Starting again shortly" line goes away and nothing starts | | M calls it off |
 | 2.7 | Press **M** to start, wait about 2½ minutes without touching anything, then press **3** (Log) | (keys, then wait) | the Dashboard ends at Not mining with no "Starting again" line; the Log says "not started again: it already stopped by itself 3 times" | | after 3 restarts it stays stopped |
 | 2.8 | Press **Q** (Enter if asked) | (keys) | bitlaForge closes; the terminal's last lines say "Miners still running: 0" | | |
