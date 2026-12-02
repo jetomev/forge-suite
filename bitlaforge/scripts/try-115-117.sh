@@ -80,4 +80,4 @@ set -e
 say "bitlaForge closed (exit $rc). Miners still running: $(ps -C minerd -o pid= | wc -l)"
 say "---- the test settings file now ----"
 cat "$TRY/cfg/bitlaforge/config.toml" >> "$log"
-say "---- backups made: $(ls "$TRY/cfg/bitlaforge/backups" 2>/dev/null | wc -l) ----"
+say "---- backups made: $(ls "$TRY/cfg/bitlaforge/backups" 2>/dev/null | grep -c "\.bak\.toml$") ----"
