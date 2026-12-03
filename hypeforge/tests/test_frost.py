@@ -79,6 +79,15 @@ class TheFrostFile(unittest.TestCase):
             if f.is_file() and f.name != "frost.css":
                 self.assertNotIn("frost.css", f.read_text(errors="replace"), f.name)
 
+    def test_the_blur_reaches_the_bars_by_their_own_names(self):
+        """SwayFX matches a bar by its exact name; macOS's and COSMIC's bars aren't called "waybar"."""
+        for style, names in (("macos", ("menubar", "dock")), ("cosmic", ("panel", "dock")), ("kde", ("waybar",))):
+            self.frost(style)
+            fx = (self.place.root / "hypeforge/theme/fx.conf").read_text()
+            for name in names:
+                with self.subTest(style=style, bar=name):
+                    self.assertIn(f'layer_effects "{name}" {{\n    blur enable;', fx)
+
 
 class TheBarChoosesItsStylesheet(unittest.TestCase):
     def setUp(self):

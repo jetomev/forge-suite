@@ -250,6 +250,12 @@ def shape_of(style: dict, name: str):
     return v
 
 
+def bar_names(style: dict) -> list[str]:
+    """The names a style gives its bars (a bar without one is "waybar" to SwayFX)."""
+    layout = bar_files(style).get(f"{BAR_LIVE}/config.jsonc", "")
+    return re.findall(r'^\s*"name":\s*"([\w-]+)"', layout, re.M)
+
+
 def fx_value(style: dict, theme: dict, name: str) -> str:
     """One SwayFX setting from the style's [fx] table; a style without one gets no effects."""
     fx = style.get("fx", {})
@@ -312,6 +318,10 @@ def fx_value(style: dict, theme: dict, name: str) -> str:
             radius = popup_value(style, theme, "radius") if ns == "notifications" else r   # D-116: the standard's
             out.append(f'layer_effects "{ns}" {{\n    blur {onoff(fx.get("blur"))};\n    blur_ignore_transparent enable;\n'
                        f'    shadows {onoff(shadows)};\n    corner_radius {radius};\n}}')
+        # SwayFX knows a bar by its own name when it has one (macOS: menubar and dock), never as "waybar" (#83).
+        # Those get the blur alone: their stylesheet already draws their corners and edges.
+        for ns in bar_names(style):
+            out.append(f'layer_effects "{ns}" {{\n    blur {onoff(fx.get("blur"))};\n    blur_ignore_transparent enable;\n}}')
         return "\n".join(out)
     raise LookError(f"unknown SwayFX setting {name}")
 
