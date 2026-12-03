@@ -1,6 +1,6 @@
 # Test Matrix for hypeForge v0.6.0 — issue #83 (the frost: a see-through, blurred bar on the SwayFX login)
 
-*Built Wed 12/02/2026 on the fix day (D-340), on the local branch `fix/83-frost` (code 8b268be, plus the blur fix of Thu 12/03/2026), in the test copy `~/Programs/test-copies/forge-suite-83`. Your desktop is not changed. Nothing is pushed until Javier has tested it. §1 is Claude's; §2 is Javier's; §3 is the checkers'.*
+*Built Wed 12/02/2026 on the fix day (D-340), on the local branch `fix/83-frost` (code 8b268be, plus the blur fix of Thu 12/03/2026, code 907fc93), in the test copy `~/Programs/test-copies/forge-suite-83`. Your desktop is not changed. Nothing is pushed until Javier has tested it. §1 is Claude's; §2 is Javier's; §3 is the checkers'.*
 
 **The fault ([#83](https://github.com/jetomev/forge-suite/issues/83)):** approved for macOS (MA-5, D-74), also part of KDE, COSMIC and the Rice's FX look: the bar should be see-through and blurred ("frosted") on the SwayFX login. It was never built, because plain Sway and the FX login share the bar's files, and a see-through bar without SwayFX's blur looks washed out.
 
@@ -14,7 +14,7 @@
 
 | # | Check | Expected | Result | Notes |
 |---|---|---|---|---|
-| 1.1 | All of hypeForge's automatic tests | none fail, none lost | **PASS** | run by Claude Wed 12/02/2026 11:19 AM: 397 passed (386 before, 11 new) |
+| 1.1 | All of hypeForge's automatic tests | none fail, none lost | **PASS** | run by Claude Wed 12/02/2026 11:19 AM: 397 passed (386 before, 11 new); 398 since the blur fix (row 1.13) |
 | 1.2 | The new tests catch the missing frost | they fail on today's code | **PASS** | on main (d3768e0): all 11 fail |
 | 1.3 | The frosted styles' bars go see-through; Classic and Mac OS 9 don't | as said | **PASS** | every style, KognogOS Mocha |
 | 1.4 | The bar tells SwayFX from plain Sway | by SwayFX's own answer | **PASS** | asked a hidden SwayFX 0.6 on Wed 12/02/2026: its answer has a "sway_original_version" field plain Sway never sends (my first guess, the word "swayfx", was wrong, and the picture caught it) |
@@ -37,7 +37,8 @@ How it goes: copy the line into your terminal, press Enter, wait about 15 second
 | 2.1 | **The old fault:** today's bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh old` | macOS in Light Gray: the menu bar at the top and the Dock at the bottom are solid light gray | | solid means the old fault shows: mark Pass |
 | 2.2 | The frosted bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh new` | the same, but the menu bar and the Dock are see-through: the dark wallpaper shows through them, grayer; the text still reads. | | is it readable enough? say so in Notes |
 | 2.3 | The same bar on plain Sway (your everyday login) | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh plain` | solid light gray again, like 2.1 | | plain Sway never frosts |
-| 2.4 | The blur: the Dock over a blue and white checkerboard | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-dock.png` | the squares are sharp around the Dock, and soft behind it | | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
+| 2.4 | The blur: the Dock over a blue and white checkerboard | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-dock.png` | the squares are sharp around the Dock, and no squares show behind it: only one even pale lavender | | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
+| 2.5 | The same for the menu bar | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-menubar.png` | no squares show behind the menu bar either: only the same even pale lavender, with the sharp squares just below it | | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
 
 ## §3 · Checkers (Sam, Legolas)
 
