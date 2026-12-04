@@ -32,4 +32,4 @@ A name for this computer, shown on the pool's page next to your wallet, so two c
 
 ## Checking the pool on save
 
-Off by default, in Settings ▸ **Safety** ▸ **Check the pool on save**. When it's on and you save a different pool, bitlaForge opens **one connection** to it, waits up to 5 seconds, and closes it: **nothing is sent**, not your wallet or anything else. The review then says whether the pool answered. If it didn't, you can still save: the review says why (not found, didn't answer, or nothing listening on that port), and mining keeps trying it every 30 seconds.
+Off by default, in Settings ▸ **Safety** ▸ **Check the pool on save**. When you turn it on, and each time you save a different pool after that, bitlaForge opens **one connection** to the pool, waits up to 5 seconds, and closes it: **nothing is sent**, not your wallet or anything else. The review then says whether the pool answered. If it didn't, you can still save: the review says why (not found, didn't answer, or nothing listening on that port), and mining keeps trying it every 30 seconds.

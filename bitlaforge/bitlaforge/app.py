@@ -582,8 +582,9 @@ class BitlaForgeApp(ForgeApp):
                  "The changes are written; everything else in the file stays"]
         if self.miner.running:
             steps.append("The miner keeps running with the old settings; stop and start it to use these")
-        if "pool" in c.pending and c.value("pool_check"):
-            # bitlaforge#115: one connection, nothing sent, only with the switch on
+        if c.value("pool_check") and ("pool" in c.pending or "pool_check" in c.pending):
+            # bitlaforge#115: one connection, nothing sent, only with the switch on: for a different
+            # pool, and for the pool already saved when the switch is being turned on (F-1)
             self.notify(f"Checking that {pools.host(c.value('pool'))} answers{glyph('ellipsis')}", timeout=4)
             why = await asyncio.to_thread(pools.reachable, c.value("pool"), self.pool_check_timeout)
             self.pool_checked = why or "ok"

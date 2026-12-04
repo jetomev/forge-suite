@@ -108,6 +108,24 @@ class PoolCheck(Base):
         self.assertIn("answered", review)
         self.assertIn(f'pool = "stratum+tcp://127.0.0.1:{self.pool.port}"', self.cfg.read_text())
 
+    async def _turn_on(self, port: int):
+        """The pool is saved already; only the switch is turned on (F-1, Javier's test, 12/04/2026)."""
+        app = self.app(CONFIG.replace("solo.ckpool.org:3333", f"127.0.0.1:{port}"))
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.5)
+            app.config.set("pool_check", True)
+            app.action_save()
+            await pilot.pause(1.0)
+            review = str(app.screen.query_one("#review-body").render())
+        return app, review
+
+    async def test_turning_it_on_checks_the_pool_already_saved(self):
+        app, review = await self._turn_on(free_port())
+        self.assertIn("didn't answer", review)
+        app, review = await self._turn_on(self.pool.port)
+        self.assertEqual(app.pool_checked, "ok")
+        self.assertEqual(self.pool.count, 1, "exactly one connection")
+
     async def test_on_a_pool_that_doesnt_answer_can_still_be_saved(self):
         port = free_port()
         app, on_screen, review = await self._save_pool(CONFIG + "pool_check = true\n", port)

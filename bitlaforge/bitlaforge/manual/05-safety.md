@@ -16,7 +16,7 @@ Turn it off and no internet is used for this; the Dashboard then doesn't show th
 
 ## Check the pool on save
 
-Off by default. When on, saving a different pool opens one connection to it first, to see that it answers; nothing is sent. Pool & wallet in this manual says more.
+Off by default. Turning it on, or saving a different pool while it's on, opens one connection to the pool first, to see that it answers; nothing is sent. Pool & wallet in this manual says more.
 
 ## Saving
 

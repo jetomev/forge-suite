@@ -12,6 +12,7 @@
 #
 #   bash scripts/try-115-117.sh          fresh settings, a miner that keeps going
 #   bash scripts/try-115-117.sh stops    fresh settings, a miner that stops by itself
+#   bash scripts/try-115-117.sh badpool  fresh settings with a pool that doesn't answer already saved (#115, F-1)
 #   bash scripts/try-115-117.sh again    the settings from your last run, kept
 # Logs to logs/try-115-117-<time>.log (what ran, and the settings file at the end).
 set -euo pipefail
@@ -37,6 +38,7 @@ wallet = "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
 threads = 2
 odds = false
 EOF
+    [ "$mode" = "badpool" ] && sed -i 's|^pool = .*|pool = "stratum+tcp://127.0.0.1:1"|' "$TRY/cfg/bitlaforge/config.toml"
 fi
 mkdir -p "$TRY/bin"
 stop_after=0

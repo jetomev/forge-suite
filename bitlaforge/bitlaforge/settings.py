@@ -95,8 +95,8 @@ SETTINGS = (
             "is, to show your real chance of finding a block. Nothing about you is sent. Off: no "
             "internet is used for this, and the odds aren't shown.", True),
     Setting("pool_check", "safety", "Check the pool on save", "switch",
-            "When you save a different pool, bitlaForge opens one connection to it to see that it "
-            "answers, then closes it: nothing is sent, and you can still save if it doesn't answer. "
+            "When you turn this on, or save a different pool, bitlaForge opens one connection to the pool to "
+            "see that it answers, then closes it: nothing is sent, and you can still save if it doesn't. "
             "Off: the pool is only contacted when mining starts.", False,
             note="contacts the pool once"),
     Setting("auto_restart", "miner", "Start again if it stops", "switch",
