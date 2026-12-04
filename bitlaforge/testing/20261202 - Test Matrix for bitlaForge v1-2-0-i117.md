@@ -24,16 +24,16 @@ How it goes: copy the line into your terminal, press Enter, look, and mark the r
 
 | # | Step | Line to copy | You should see | Pass / Fail / Not sure | Notes |
 |---|---|---|---|---|---|
-| 2.1 | **The old fault:** open your installed bitlaForge, press **?**, read the list, then Esc and **Q** (Enter if asked) | `bitlaforge` | the keys list has no **U** line: there was no way to keep or switch setups | | 1.1.1, as installed |
-| 2.2 | Start the test copy | `bash ~/Programs/forge-suite/bitlaforge/scripts/try-115-117.sh` | the Dashboard; top right says "stand-in, mines nothing" | | |
-| 2.3 | Press **2** (Settings) | (keys, in bitlaForge) | under "Pool & wallet": "No saved setups yet: U keeps these settings under a name." | | |
-| 2.4 | Press **U**, then Enter on "Keep the saved settings as a setup…", type `Home`, Enter | (keys) | "Review before keeping "Home"", listing pool, wallet, worker name, cores and priority | | |
-| 2.5 | Press **K** | (keys) | "Kept as Home"; Settings says "Setup in use: Home - U switches" | | |
-| 2.6 | Change the cores: **↓** once (Miner), **Tab** (into "Cores to use"), **Backspace**, type `1`, **Tab**, then **S** and **S** again | (keys) | "Saved." | | Tab out of the number box first: inside it, S types a letter |
-| 2.7 | Press **1** then **2**, then **↑** once (Pool & wallet) | (keys) | "1 saved setup, none matches the saved settings - U switches" | | |
-| 2.8 | Press **U**, then **Enter** on "Home" | (keys) | "Review before switching to Home", showing Cores to use 1 of 16 → 2 of 16 | | |
-| 2.9 | Press **S** | (keys) | "Saved."; Settings says "Setup in use: Home - U switches" again | | |
-| 2.10 | Press **Q** (Enter if asked) | (keys) | bitlaForge closes; the terminal's last line says "backups made: 3" | | one per write |
+| 2.1 | **The old fault:** open your installed bitlaForge, press **?**, read the list, then Esc and **Q** (Enter if asked) | `bitlaforge` | the keys list has no **U** line: there was no way to keep or switch setups | Pass | 1.1.1, as installed |
+| 2.2 | Start the test copy | `bash ~/Programs/forge-suite/bitlaforge/scripts/try-115-117.sh` | the Dashboard; top right says "stand-in, mines nothing" | Pass | |
+| 2.3 | Press **2** (Settings) | (keys, in bitlaForge) | under "Pool & wallet": "No saved setups yet: U keeps these settings under a name." | Pass | |
+| 2.4 | Press **U**, then Enter on "Keep the saved settings as a setup…", type `Home`, Enter | (keys) | "Review before keeping "Home"", listing pool, wallet, worker name, cores and priority | Pass | |
+| 2.5 | Press **K** | (keys) | "Kept as Home"; Settings says "Setup in use: Home - U switches" | Pass | |
+| 2.6 | Change the cores: **↓** once (Miner), **Tab** (into "Cores to use"), **Backspace**, type `1`, **Tab**, then **S** and **S** again | (keys) | "Saved." | Pass | Tab out of the number box first: inside it, S types a letter |
+| 2.7 | Press **1** then **2**, then **↑** once (Pool & wallet) | (keys) | "1 saved setup, none matches the saved settings - U switches" | Pass | |
+| 2.8 | Press **U**, then **Enter** on "Home" | (keys) | "Review before switching to Home", showing Cores to use 1 of 16 → 2 of 16 | Pass | |
+| 2.9 | Press **S** | (keys) | "Saved."; Settings says "Setup in use: Home - U switches" again | Pass | |
+| 2.10 | Press **Q** (Enter if asked) | (keys) | bitlaForge closes; the terminal's last line says "backups made: 3" | Pass | one per write |
 
 ## §3 · Checkers (Sam, Legolas)
 
