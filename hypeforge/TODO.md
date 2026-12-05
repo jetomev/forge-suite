@@ -10,6 +10,10 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 ---
 
 ## Before KognogOS 1.0 · findings
+- [ ] 2026-12-05 · **Placing an app on a desktop switches every screen.** The per-workspace `apps` list in workspaces.toml
+  calls `go()`, which moves all screens to that desktop when a listed app opens. Javier wanted game windows on Desktop 2
+  "without Desktops switching" (Middle-Earth D-406), so a plain Sway `assign` + `no_focus` rule went into
+  ~/.config/sway/config instead. Fix: a quiet option per app (`assign` without `go()`). Needs a GitHub issue.
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.
