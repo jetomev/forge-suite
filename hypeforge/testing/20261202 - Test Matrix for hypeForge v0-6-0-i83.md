@@ -34,11 +34,11 @@ How it goes: copy the line into your terminal, press Enter, wait about 15 second
 
 | # | Step | Line to copy | You should see | Pass / Fail / Not sure | Notes |
 |---|---|---|---|---|---|
-| 2.1 | **The old fault:** today's bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh old` | macOS in Light Gray: the menu bar at the top and the Dock at the bottom are solid light gray | | solid means the old fault shows: mark Pass |
-| 2.2 | The frosted bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh new` | the same, but the menu bar and the Dock are see-through: the dark wallpaper shows through them, grayer; the text still reads. | | is it readable enough? say so in Notes |
-| 2.3 | The same bar on plain Sway (your everyday login) | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh plain` | solid light gray again, like 2.1 | | plain Sway never frosts |
-| 2.4 | The blur: the Dock over a blue and white checkerboard | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-dock.png` | the squares are sharp around the Dock, and no squares show behind it: only one even pale lavender | | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
-| 2.5 | The same for the menu bar | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-menubar.png` | no squares show behind the menu bar either: only the same even pale lavender, with the sharp squares just below it | | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
+| 2.1 | **The old fault:** today's bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh old` | macOS in Light Gray: the menu bar at the top and the Dock at the bottom are solid light gray | Pass | solid means the old fault shows: mark Pass |
+| 2.2 | The frosted bar, on SwayFX | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh new` | the same, but the menu bar and the Dock are see-through: the dark wallpaper shows through them, grayer; the text still reads. | Pass | is it readable enough? say so in Notes |
+| 2.3 | The same bar on plain Sway (your everyday login) | `bash ~/Programs/test-copies/forge-suite-83/hypeforge/scripts/try-83.sh plain` | solid light gray again, like 2.1 | Pass | plain Sway never frosts |
+| 2.4 | The blur: the Dock over a blue and white checkerboard | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-dock.png` | the squares are sharp around the Dock, and no squares show behind it: only one even pale lavender | Pass | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
+| 2.5 | The same for the menu bar | `imv ~/Programs/test-copies/forge-suite-83/hypeforge/logs/frost-blur-menubar.png` | no squares show behind the menu bar either: only the same even pale lavender, with the sharp squares just below it | Pass | Q closes it; the picture is from Thu 12/03/2026 7:50 AM |
 
 ## §3 · Checkers (Sam, Legolas)
 
