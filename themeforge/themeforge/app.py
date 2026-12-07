@@ -77,6 +77,11 @@ ELEMENT_NAMES = {"bar": "Bar", "launcher": "Launcher", "workspaces": "Workspaces
                  "dock": "Dock", "windows": "Windows", "icons": "Icons", "fonts": "Fonts"}
 
 
+WINDOW_WORDS = {"floating": "Floating", "tiling": "Tiling"}   # hypeForge's window mode (D-130)
+WINDOW_ABOUT = {"floating": "each new window opens on its own, above the others; drag it anywhere",
+                "tiling": "each new window takes the next free spot, side by side"}
+
+
 def swatch_markup(colours: list[str]) -> str:
     """One row of colour blocks: the theme at a glance (neutrals, its colour, its pop, its text)."""
     return "".join(f"[on {c}]     [/]" for c in colours)
@@ -111,6 +116,14 @@ class PickerView(VerticalScroll):
                                  allow_blank=theme_now not in self.colours_by_slug, prompt="— pick the colors —",
                                  id="tf-colour")
                 yield Static("", id="tf-swatch", classes="tf-under")
+            with Vertical(classes="tf-cell"):
+                with Horizontal(classes="tf-row"):
+                    yield Static("Windows", classes="tf-name")
+                    mode_now = self.look.window_mode()
+                    yield Select([(words + ("  · in use" if slug == mode_now else ""), slug)
+                                  for slug, words in WINDOW_WORDS.items()],
+                                 value=mode_now, allow_blank=False, id="tf-windows")
+                yield Static("", id="tf-windows-about", classes="tf-under")
         yield Static("What this theme brings", id="tf-brings-title")
         with Grid(id="tf-brings"):
             for key, name in ELEMENT_NAMES.items():
@@ -122,6 +135,26 @@ class PickerView(VerticalScroll):
 
     def on_mount(self) -> None:
         self.refresh_words()
+        self._mode_seen = self.look.window_mode()
+        self.set_interval(2.0, self.follow_window_mode)
+
+    def follow_window_mode(self) -> None:
+        """The bar's button switched the window mode: the drop-down follows, unless a pick is waiting."""
+        now = self.look.window_mode()
+        if now == getattr(self, "_mode_seen", now):
+            return
+        waiting = self.windows_chosen() != self._mode_seen
+        self._mode_seen = now
+        if not waiting:
+            self.rebuild()
+            self.app.call_after_refresh(self.app.refresh_state)
+
+    def windows_chosen(self) -> str:
+        try:
+            v = self.query_one("#tf-windows", Select).value
+        except Exception:
+            return self.look.window_mode()
+        return str(v) if v is not Select.NULL else self.look.window_mode()
 
     def chosen(self) -> tuple[str | None, str | None]:
         s = self.query_one("#tf-style", Select).value
@@ -136,6 +169,7 @@ class PickerView(VerticalScroll):
             self.query_one(f"#tf-el-{key}", Static).update((st.elements.get(key) if st else "") or "—")
         co = self.colours_by_slug.get(colour)
         self.query_one("#tf-swatch", Static).update(swatch_markup(co.swatch) if co else "")
+        self.query_one("#tf-windows-about", Static).update(WINDOW_ABOUT[self.windows_chosen()])
         s_now, t_now = self.look.current()
         if s_now:
             name_s = self.themes_by_slug[s_now].name if s_now in self.themes_by_slug else s_now
@@ -145,7 +179,7 @@ class PickerView(VerticalScroll):
             self.query_one("#tf-now", Static).update("[$forge-muted]No look applied yet.[/]")
 
     def on_select_changed(self, e: Select.Changed) -> None:
-        if e.select.id in ("tf-style", "tf-colour"):
+        if e.select.id in ("tf-style", "tf-colour", "tf-windows"):
             e.stop()
             self.refresh_words()
             for view in self.app.query(WallpaperView):      # its "theme's own" and preview follow these picks
@@ -693,8 +727,11 @@ class ThemeForgeApp(ForgeApp):
         choice, fit = self.wallpaper_picked()
         return bool(choice) and (choice, fit) != self.look.wallpaper_now()
 
+    def windows_pending(self) -> bool:
+        return self.query_one(PickerView).windows_chosen() != self.look.window_mode()
+
     def pending(self) -> bool:
-        return self.theme_pending() or self.wallpaper_pending()
+        return self.theme_pending() or self.wallpaper_pending() or self.windows_pending()
 
     def refresh_state(self) -> None:
         view = self.query_one(PickerView)
@@ -702,11 +739,16 @@ class ThemeForgeApp(ForgeApp):
         s_now, t_now = self.look.current()
         self.set_title_status(f"{os.environ.get('USER', '')} · " + ("applying…" if self.busy else
                               "a new look picked" if self.pending() else "the look in use"))
-        if self.theme_pending() and not self.busy:
-            words = (f"{view.themes_by_slug[style].name if style in view.themes_by_slug else style} · "
-                     f"{view.colours_by_slug[colour].name if colour in view.colours_by_slug else colour}")
-            if self.wallpaper_pending():
-                words += " and the wallpaper"
+        if (self.theme_pending() or self.windows_pending()) and not self.busy:
+            parts = []
+            if self.theme_pending():
+                parts.append(f"{view.themes_by_slug[style].name if style in view.themes_by_slug else style} · "
+                             f"{view.colours_by_slug[colour].name if colour in view.colours_by_slug else colour}")
+                if self.wallpaper_pending():
+                    parts[-1] += " and the wallpaper"
+            if self.windows_pending():
+                parts.append(f"{view.windows_chosen()} windows")
+            words = " and ".join(parts)
             self.changes_bar.show(f"Picked, not applied yet: {words}", "changed",
                                   [("Apply (F10)", "tf-bar-apply", True), ("Put Back", "tf-bar-back", False)])
         else:
@@ -727,6 +769,10 @@ class ThemeForgeApp(ForgeApp):
     def action_apply(self) -> None:
         if self.busy:
             return
+        if self.windows_pending() and not self.theme_pending() and not self.wallpaper_pending():
+            mode = self.query_one(PickerView).windows_chosen()
+            self._run(("windows", mode), f"{mode} windows")
+            return
         style, colour = self.picked()
         if not (style and colour):
             self.notify("Pick a theme and its colours first.", severity="warning")
@@ -742,7 +788,10 @@ class ThemeForgeApp(ForgeApp):
             wp = {"picture": choice, "fit": fit, "folder": self.query_one(WallpaperView).folder_for_file()}
         words = f"{view.themes_by_slug[style].name} · {view.colours_by_slug[colour].name}" if self.theme_pending() \
             else f"the wallpaper {plain(wp['picture'])}"
-        self._run(("apply", style, colour, wp), words)
+        mode = view.windows_chosen() if self.windows_pending() else None
+        if mode:
+            words += f" and {mode} windows"
+        self._run(("apply", style, colour, wp, mode), words)
 
     def action_undo(self) -> None:
         if not self.busy:
@@ -752,8 +801,17 @@ class ThemeForgeApp(ForgeApp):
     def _run(self, what: tuple, words: str) -> None:
         self.busy = True
         self.call_from_thread(self.refresh_state)
-        self.call_from_thread(self.notify, f"Switching to {words}… the bar restarts for a moment.", timeout=6)
-        ok, message = self.look.apply(*what[1:]) if what[0] == "apply" else self.look.undo()
+        if what[0] == "windows":            # the window mode alone: no bar restart
+            ok, message = self.look.set_window_mode(what[1])
+        else:
+            self.call_from_thread(self.notify, f"Switching to {words}… the bar restarts for a moment.", timeout=6)
+            if what[0] == "apply":
+                style, colour, wp, mode = what[1:]
+                ok, message = self.look.apply(style, colour, wp)
+                if ok and mode:
+                    ok, message = self.look.set_window_mode(mode)
+            else:
+                ok, message = self.look.undo()
         self.busy = False
         self.call_from_thread(self._done, ok, message, words)
 

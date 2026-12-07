@@ -2,6 +2,11 @@
 
 *Newest first. Each one says what was decided, by whom, and why.*
 
+## 2026-12-07
+
+### D-14 · The Theme Picker gets a Windows drop-down: floating or tiling (Javier, 2026-12-07; hypeForge D-130)
+*"in the Look settings have a way to switch to tiling"*. A third row in the two-column matrix, **Windows: Floating · Tiling**, with a line under it saying what each does. It reads hypeForge's `~/.config/hypeforge/applets/layout.toml` (no file = floating) and applies through hypeForge's own `hypeforge-layout float | tile`, never its code. It joins the changes bar like the theme: Apply (F10) with only the windows picked switches them without the look's apply (no bar restart); with a theme too, the look applies first, then the windows. While the page is open it checks the file every 2 s, so a click on the bar's button moves the drop-down too (unless a pick of yours is waiting).
+
 ## 2026-10-27
 
 ### D-13 · A new theme or new colours bring the theme's own wallpaper (Javier, 2026-10-27; replaces D-6's last line)

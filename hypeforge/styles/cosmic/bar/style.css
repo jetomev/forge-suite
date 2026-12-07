@@ -25,7 +25,7 @@ window#waybar.panel {
 }
 
 /* every panel button: COSMIC's soft rounded square under the mouse (colour only) */
-#custom-workspaces-button, #custom-apps-button, #clock, #tray, #custom-clipboard, #custom-drives,
+#custom-workspaces-button, #custom-apps-button, #clock, #tray, #custom-clipboard, #custom-layout, #custom-drives,
 #custom-printers, #custom-nightlight, #bluetooth, #network, #wireplumber, #custom-notifications, #custom-power-panel,
 #quick, #datetime {
   margin: 4px 1px;
@@ -35,7 +35,7 @@ window#waybar.panel {
 }
 #custom-workspaces-button { margin-left: 6px; }
 #custom-power-panel { margin-right: 6px; }
-#custom-workspaces-button:hover, #custom-apps-button:hover, #clock:hover, #custom-clipboard:hover,
+#custom-workspaces-button:hover, #custom-apps-button:hover, #clock:hover, #custom-clipboard:hover, #custom-layout:hover,
 #custom-drives:hover, #custom-printers:hover, #custom-nightlight:hover, #quick:hover, #datetime:hover,
 #custom-power-panel:hover { background-color: @hf_pill_hover; }
 #custom-workspaces-button, #custom-apps-button { font-weight: bold; }
@@ -91,8 +91,8 @@ window#waybar.dock {
 #custom-nightlight.off { color: @hf_alert; }
 
 /* bar-spacing:start — written by scripts/bar-spacing.py --style cosmic from its style.toml [bar]: one font, 16 px icons, the drawn parts 10 px apart (2026-10-17) */
-#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 16px; color: @hf_text; }
-#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
+#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 16px; color: @hf_text; }
+#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
 #quick { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
 #tray { padding-left: 5px; padding-right: 5px; }
 #tray .tray-2 image, #tray .tray-3 image, #tray .tray-4 image, #tray .tray-5 image, #tray .tray-6 image, #tray .tray-7 image, #tray .tray-8 image, #tray .tray-9 image, #tray .tray-10 image { margin-left: 10px; }
@@ -103,6 +103,7 @@ window#waybar.dock {
 #custom-gpu { padding-left: 5px; padding-right: 5px; }
 #custom-cpu { padding-left: 6px; padding-right: 5px; }
 #custom-clipboard { padding-left: 5px; padding-right: 5px; }
+#custom-layout { padding-left: 5px; padding-right: 5px; }
 #custom-drives { padding-left: 5px; padding-right: 6px; }
 #custom-printers { padding-left: 5px; padding-right: 6px; }
 #bluetooth { padding-left: 5px; padding-right: 6px; }

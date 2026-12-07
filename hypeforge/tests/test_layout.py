@@ -1,0 +1,203 @@
+"""The window mode: floating or tiling (D-130, Javier, 2026-12-07: "Can we make by default sway, have floating
+windows … and in the Look settings have a way to switch to tiling? and also have an icon in the tray to switch
+between tiling and floating")."""
+
+from __future__ import annotations
+
+import importlib.machinery
+import importlib.util
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "applets/common"))
+
+import hfmode  # noqa: E402
+import hfplace  # noqa: E402
+from hfsway import GET_TREE  # noqa: E402
+
+
+def load(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+lay = load("hf_layout", REPO / "applets/layout/hypeforge-layout")
+
+
+class FakeSway:
+    def __init__(self, tree):
+        self.tree, self.commands = tree, []
+
+    def ask(self, kind, payload=""):
+        return self.tree if kind == GET_TREE else []
+
+    def run(self, *commands):
+        self.commands.extend(commands)
+        return [{"success": True}]
+
+
+def win(i, kind="con", rect=(0, 0, 800, 600), marks=(), fullscreen=0, app_id="foot"):
+    x, y, w, h = rect
+    return {"id": i, "type": kind, "app_id": app_id, "pid": 1000 + i, "nodes": [], "floating_nodes": [],
+            "marks": list(marks), "fullscreen_mode": fullscreen, "rect": {"x": x, "y": y, "width": w, "height": h}}
+
+
+def tree(tiled=(), floating=(), scratch=(), ws_rect=(0, 30, 1920, 1050)):
+    x, y, w, h = ws_rect
+    ws = {"id": 100, "type": "workspace", "name": "1:Daily", "rect": {"x": x, "y": y, "width": w, "height": h},
+          "nodes": list(tiled), "floating_nodes": list(floating)}
+    sc = {"id": 99, "type": "workspace", "name": "__i3_scratch", "rect": {"x": 0, "y": 0, "width": 0, "height": 0},
+          "nodes": [], "floating_nodes": list(scratch)}
+    return {"id": 1, "type": "root", "nodes": [{"id": 2, "type": "output", "nodes": [sc, ws], "floating_nodes": []}],
+            "floating_nodes": []}
+
+
+class TheFile(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "hypeforge/applets/layout.toml"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_no_file_is_floating_the_default(self):
+        self.assertEqual(hfmode.mode(self.path), "floating")
+
+    def test_it_remembers_what_was_set(self):
+        hfmode.set_mode("tiling", self.path)
+        self.assertEqual(hfmode.mode(self.path), "tiling")
+        hfmode.set_mode("floating", self.path)
+        self.assertEqual(hfmode.mode(self.path), "floating")
+        self.assertIn("# hypeForge · window mode", self.path.read_text(), "the file explains itself")
+
+    def test_a_broken_or_unknown_file_reads_as_the_default(self):
+        self.path.parent.mkdir(parents=True)
+        self.path.write_text("mode = [")
+        self.assertEqual(hfmode.mode(self.path), "floating")
+        self.path.write_text('mode = "sideways"\n')
+        self.assertEqual(hfmode.mode(self.path), "floating")
+
+    def test_an_unknown_mode_is_never_written(self):
+        with self.assertRaises(ValueError):
+            hfmode.set_mode("sideways", self.path)
+        self.assertFalse(self.path.exists())
+
+
+class NewWindows(unittest.TestCase):
+    def float_new(self, t, con_id, mode="floating"):
+        sway = FakeSway(t)
+        with mock.patch.object(lay.hfmode, "mode", lambda: mode), mock.patch.object(lay, "SETTLE", 0):
+            lay.float_new(sway, con_id)
+        return sway.commands
+
+    def test_floating_a_new_tiled_window_floats_centred_and_marked(self):
+        cmds = self.float_new(tree(tiled=[win(7)]), 7)
+        self.assertEqual(len(cmds), 1)
+        # 60 % × 70 % of the workspace's 1920 × 1050, centred inside it (it starts 30 px down: the bar)
+        self.assertEqual(cmds[0], "[con_id=7] floating enable, resize set width 1152 px height 735 px, "
+                                  "move absolute position 384 px 187 px, mark --add _hf_float")
+
+    def test_each_next_one_a_step_down_and_right(self):
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[win(7, "floating_con", marks=["_hf_float"])]), 8)
+        self.assertIn("move absolute position 416 px 219 px", cmds[0])
+
+    def test_tiling_leaves_new_windows_to_placement(self):
+        self.assertEqual(self.float_new(tree(tiled=[win(7)]), 7, mode="tiling"), [])
+
+    def test_a_window_already_floating_keeps_its_own_size(self):
+        """A dialog, or a Window Rules tool (the calculator, the sound pop-up) floated it first."""
+        self.assertEqual(self.float_new(tree(floating=[win(7, "floating_con")]), 7), [])
+
+    def test_full_screen_and_tucked_windows_are_left_alone(self):
+        self.assertEqual(self.float_new(tree(tiled=[win(7, fullscreen=1)]), 7), [])
+        self.assertEqual(self.float_new(tree(scratch=[win(7)]), 7), [])
+
+
+class Switching(unittest.TestCase):
+    def test_float_all_floats_each_tiled_window_where_it_is(self):
+        t = tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(960, 30, 960, 1050))])
+        sway = FakeSway(t)
+        self.assertEqual(lay.float_all(sway), 2)
+        self.assertIn("[con_id=1] floating enable, resize set width 960 px height 1050 px, "
+                      "move absolute position 0 px 30 px, mark --add _hf_float", sway.commands)
+        self.assertIn("move absolute position 960 px 30 px", sway.commands[1])
+
+    def test_tabs_sharing_a_place_get_a_step_each(self):
+        t = tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(0, 30, 960, 1050))])
+        sway = FakeSway(t)
+        lay.float_all(sway)
+        self.assertIn("move absolute position 0 px 30 px", sway.commands[0])
+        self.assertIn("move absolute position 32 px 62 px", sway.commands[1])
+
+    def test_float_all_skips_full_screen_and_tucked(self):
+        sway = FakeSway(tree(tiled=[win(1, fullscreen=1)], scratch=[win(2)]))
+        self.assertEqual(lay.float_all(sway), 0)
+        self.assertEqual(sway.commands, [])
+
+    def test_tile_all_brings_back_only_what_the_mode_floated(self):
+        t = tree(floating=[win(1, "floating_con", marks=["_hf_float"]),     # ours
+                           win(2, "floating_con"),                          # a dialog, a rule, a hand float
+                           ], scratch=[win(3, "floating_con", marks=["_hf_float"])])   # tucked: stays tucked
+        sway = FakeSway(t)
+        self.assertEqual(lay.tile_all(sway), 1)
+        self.assertEqual(sway.commands, ["[con_id=1] floating disable, unmark _hf_float"])
+
+
+class TheButton(unittest.TestCase):
+    def bar(self, mode):
+        with mock.patch.object(lay.hfmode, "mode", lambda: mode), mock.patch("builtins.print") as out:
+            lay.bar()
+        return json.loads(out.call_args[0][0])
+
+    def test_it_shows_the_mode_and_says_what_a_click_does(self):
+        b = self.bar("floating")
+        self.assertEqual((b["text"], b["class"]), ("\U000f05b2", "floating"))
+        self.assertIn("Click: switch to tiling", b["tooltip"])
+        b = self.bar("tiling")
+        self.assertEqual((b["text"], b["class"]), ("\U000f0570", "tiling"))
+        self.assertIn("Click: switch to floating", b["tooltip"])
+
+    def test_every_style_places_it_beside_the_clipboard_and_the_shared_piece_defines_it(self):
+        def strip(t):
+            return json.loads(re.sub(r"(?m)^\s*//.*$", "", t))
+        mods = strip((REPO / "sway/waybar/modules.jsonc").read_text())
+        piece = mods["custom/layout"]
+        self.assertEqual(piece["signal"], lay.BAR_SIGNAL)
+        self.assertIn("hypeforge-layout toggle", piece["on-click"])
+        self.assertIn("sig16-layout", piece["exec"], "the kept answer is thrown away on the same signal")
+        bars = [REPO / "sway/waybar/config.jsonc"] + sorted(REPO.glob("styles/*/bar/config.jsonc"))
+        self.assertEqual(len(bars), 7, "Classic's bar and the six styles' own")
+        for bar in bars:
+            self.assertIn('"custom/layout"', bar.read_text(), bar)
+
+    def test_no_other_piece_uses_its_signal(self):
+        used = re.findall(r'"signal":\s*(\d+)', (REPO / "sway/waybar/modules.jsonc").read_text())
+        for bar in REPO.glob("styles/*/bar/config.jsonc"):
+            used += re.findall(r'"signal":\s*(\d+)', bar.read_text())
+        self.assertEqual(used.count(str(lay.BAR_SIGNAL)), 1)
+
+
+class PlacementStepsAside(unittest.TestCase):
+    def test_in_the_floating_mode_placement_does_nothing(self):
+        sway = FakeSway(tree(tiled=[win(42)]))
+        with mock.patch.object(hfplace, "mode", lambda: "floating"):
+            hfplace.place(sway, ["DP-3"], [(0, "fill")], 42)
+        self.assertEqual(sway.commands, [])
+
+    def test_the_watcher_starts_at_login(self):
+        conf = (REPO / "sway/config").read_text()
+        self.assertIn("hypeforge-watch layout ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout watch",
+                      conf)
+
+
+if __name__ == "__main__":
+    unittest.main()

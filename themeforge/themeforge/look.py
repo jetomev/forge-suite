@@ -49,6 +49,9 @@ def hypeforge_home(places=None) -> Path | None:
     return None
 
 
+WINDOW_MODES = ("floating", "tiling")   # hypeForge's window mode (D-130)
+
+
 @dataclass
 class Style:
     slug: str
@@ -273,3 +276,38 @@ class Look:
 
     def undo(self) -> tuple[bool, str]:
         return self._do("undo")
+
+    # ---- the window mode: floating or tiling (hypeForge D-130, Javier 2026-12-07) ----
+
+    @property
+    def layout_file(self) -> Path:
+        return self.config / "hypeforge/applets/layout.toml"
+
+    @property
+    def layout_tool(self) -> Path:
+        return (self.home or Path("/nonexistent")) / "applets/layout/hypeforge-layout"
+
+    def window_mode(self) -> str:
+        """"floating" or "tiling", read from hypeForge's file (the bar's button writes the same one).
+        No file, or a broken one: floating, hypeForge's default."""
+        try:
+            value = tomllib.loads(self.layout_file.read_text()).get("mode", "floating")
+        except (OSError, tomllib.TOMLDecodeError):
+            return "floating"
+        return value if value in WINDOW_MODES else "floating"
+
+    def set_window_mode(self, mode: str) -> tuple[bool, str]:
+        """Switch through hypeForge's own command, so the open windows and the bar's button follow."""
+        if mode not in WINDOW_MODES:
+            return False, f"unknown window mode {mode!r}"
+        if not self.layout_tool.is_file():
+            return False, "hypeForge's window mode switch is not installed"
+        try:
+            r = self.run([str(self.layout_tool), "float" if mode == "floating" else "tile"],
+                         capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError) as e:
+            return False, str(e)
+        self._log(f"windows {mode}", not r.returncode, (r.stdout or "") + "\n" + (r.stderr or ""))
+        if r.returncode:
+            return False, ((r.stderr or r.stdout or "").strip().splitlines() or [f"it stopped (code {r.returncode})"])[-1]
+        return True, mode

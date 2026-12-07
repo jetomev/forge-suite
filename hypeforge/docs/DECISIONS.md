@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-07
+
+### D-130 · Floating windows by default; one switch for floating or tiling, on the bar and on the Look page (Javier)
+Javier, 2026-12-07 (through the HomeLab: Middle-Earth session): *"Can we make by default sway, have floating windows from the gecko, and in the Look settings have a way to switch to tiling? and also have an icon in the tray to switch between tiling and floating, please. I would really like to have floating windows to accommodate to my liking."* Then, on the plan: *"Let's go!"* and *"remember we have the Virtual Machines to test first"*.
+- **One switch, one file:** `~/.config/hypeforge/applets/layout.toml`, `mode = "floating" | "tiling"`, read through `common/hfmode.py`. No file = floating (the new default). Kept in the settings folder, so it stays across restarts.
+- **New applet, Window mode** (`applets/layout/hypeforge-layout`): `watch` (started at login through `hypeforge-watch`) floats every new window while the mode is floating: 60 % × 70 % of its screen's free room, centred, each next one 32 px down and right (round again after 8), marked `_hf_float`. Windows already floating (dialogs, Window Rules) keep their own size; full-screen and tucked windows are left alone. `float | tile | toggle | status | bar`.
+- **Switching changes the open windows too** (Javier's yes on the plan): to floating, each tiled window floats where it is, at its size (tabs in one spot get a step each); to tiling, only the windows marked `_hf_float` go back into the grid, so dialogs, rule tools and hand-floated windows stay floating. Sway puts them back its own way, not in Placement's order.
+- **Window Placement steps aside** while floating (`common/hfplace.place` returns at once), so the two never fight over a new window.
+- **The bar's button** `custom/layout` (shared in `sway/waybar/modules.jsonc`, redrawn on SIGRTMIN+16, through `hfpiece`), right after the clipboard's in all seven bars (Classic's and the six styles'); styled like the clipboard's icon; `scripts/bar-spacing.py` knows it. Icons: 󰖲 window-restore (floating), 󰕰 view-grid (tiling).
+- **The Look page** (themeForge D-14) gets a **Windows** drop-down; it reads the same file and switches through `hypeforge-layout`, never hypeForge's code (D-59).
+- **Tested first** with the unit tests (`tests/test_layout.py`), the hidden bench in both modes (`scripts/headless-check.py --mode floating|tiling`, new option), then in the VM `kognog-hypeforge`, and only after Javier's pass there, on his desktop.
+
 ## 2026-10-30
 
 ### D-129 · The Rice's floating windows: a bold title, and a title bar edge as thick as the frame (Javier)

@@ -31,6 +31,7 @@
     "custom/gpu",
     "custom/cpu",
     "custom/clipboard",
+    "custom/layout",
     "group/quick",
     "group/datetime"
   ],

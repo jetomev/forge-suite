@@ -45,6 +45,12 @@ class FakeLook(Look):
         self.done.append(("undo",))
         return True, "back"
 
+    def set_window_mode(self, mode):
+        self.done.append(("windows", mode))
+        self.layout_file.parent.mkdir(parents=True, exist_ok=True)
+        self.layout_file.write_text(f'mode = "{mode}"\n')
+        return True, mode
+
 
 class Page(unittest.TestCase):
     def setUp(self):
@@ -62,13 +68,13 @@ class Page(unittest.TestCase):
         app = ThemeForgeApp(self.look)
         self.assertEqual([m["title"] for m in app.MENU], ["Theme Picker", "Wallpaper", "Help", "Quit"])
 
-    def test_two_drop_downs_showing_the_look_in_use(self):
+    def test_three_drop_downs_showing_the_look_in_use(self):
         app = ThemeForgeApp(self.look)
 
         async def go():
             async with app.run_test(size=(100, 30)) as pilot:
                 await pilot.pause()
-                self.assertEqual(len(list(app.query("#sec-picker Select"))), 2)
+                self.assertEqual(len(list(app.query("#sec-picker Select"))), 3)   # theme, colours, windows (D-14)
                 self.assertEqual(app.query_one("#tf-style", Select).value, "rice")
                 self.assertEqual(app.query_one("#tf-colour", Select).value, "mocha")
                 self.assertIn("Linux rice", str(app.query_one("#tf-now").render()))
@@ -91,6 +97,63 @@ class Page(unittest.TestCase):
                 self.assertEqual(self.look.done, [("apply", "rice", "white")])
                 self.assertEqual(app.look.current(), ("rice", "white"))
                 self.assertFalse(app.changes_bar.display, "applied: nothing pending")
+        run(go())
+
+    def test_windows_shows_the_mode_in_use_floating_when_never_set(self):
+        app = ThemeForgeApp(self.look)
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                self.assertEqual(app.query_one("#tf-windows", Select).value, "floating")
+                self.assertIn("on its own", str(app.query_one("#tf-windows-about").render()))
+        run(go())
+
+    def test_windows_alone_applies_through_hypeforge_without_the_look(self):
+        app = ThemeForgeApp(self.look)
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                app.query_one("#tf-windows", Select).value = "tiling"
+                await pilot.pause()
+                self.assertTrue(app.changes_bar.display, "picked, not applied: the bar says so")
+                await pilot.press("f10")
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+                self.assertEqual(self.look.done, [("windows", "tiling")], "no look apply, no bar restart")
+                self.assertEqual(self.look.window_mode(), "tiling")
+                self.assertFalse(app.changes_bar.display, "applied: nothing pending")
+        run(go())
+
+    def test_a_theme_and_windows_picked_together_apply_both(self):
+        app = ThemeForgeApp(self.look)
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                app.query_one("#tf-colour", Select).value = "white"
+                app.query_one("#tf-windows", Select).value = "tiling"
+                await pilot.pause()
+                await pilot.press("f10")
+                await app.workers.wait_for_complete()
+                await pilot.pause()
+                self.assertEqual(self.look.done, [("apply", "rice", "white"), ("windows", "tiling")])
+        run(go())
+
+    def test_the_bar_s_button_switching_moves_the_drop_down(self):
+        app = ThemeForgeApp(self.look)
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                self.look.layout_file.parent.mkdir(parents=True, exist_ok=True)
+                self.look.layout_file.write_text('mode = "tiling"\n')     # the bar's button, from outside
+                app.query_one("PickerView").follow_window_mode()
+                await pilot.pause()
+                await pilot.pause()
+                self.assertEqual(app.query_one("#tf-windows", Select).value, "tiling")
+                self.assertFalse(app.changes_bar.display, "it follows; nothing pending")
         run(go())
 
     def test_the_same_look_again_does_nothing(self):

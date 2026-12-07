@@ -41,7 +41,7 @@ FIG = " "
 PIECES = [  # (CSS selector, what it shows) — every status piece a style may place
     ("#custom-nightlight", "\U000f0594"), ("#custom-disk", f" 48%"), ("#custom-memory", f"\U000f061a 14%"),
     ("#custom-temperature", "\U000f050f 54°"), ("#custom-gpu", f"\U000f08ae {FIG}4%"), ("#custom-cpu", f"\U000f035b {FIG}3%"),
-    ("#custom-clipboard", "\U000f0147"), ("#custom-drives", "\U000f0553"), ("#custom-printers", "\U000f042a"),
+    ("#custom-clipboard", "\U000f0147"), ("#custom-layout", "\U000f05b2"), ("#custom-drives", "\U000f0553"), ("#custom-printers", "\U000f042a"),
     ("#bluetooth", "\U000f00af"), ("#network", "\U000f0200"), ("#wireplumber", "\U000f057e"),
     ("#custom-power-panel", "\U000f0425"),
 ]

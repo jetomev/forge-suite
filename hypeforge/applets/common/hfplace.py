@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 from hfapps import taken_over
+from hfmode import mode
 from hfsway import GET_TREE, GET_WORKSPACES, quoted
 
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "hypeforge/applets/placement.toml"
@@ -77,6 +78,8 @@ def place(sway, screens, order, new_id, handed_over=False, row=None, focus=True)
     screen or not, instead of what is on screen now; D-98: a window sent with Win + Shift + N
     lands in the next free spot there, like a window that opens there. `focus=False` keeps the
     keyboard where it is (a focus would drag a screen to the unseen workspace)."""
+    if mode() == "floating":  # the window mode floats it instead (D-130); Placement steps aside
+        return
     tree = sway.ask(GET_TREE)
     new = find(tree, lambda n: n.get("id") == new_id)
     if not new or new.get("type") != "con":  # floating windows are "floating_con"
