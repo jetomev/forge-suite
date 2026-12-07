@@ -31,6 +31,7 @@ def load(name, path):
 
 
 lay = load("hf_layout", REPO / "applets/layout/hypeforge-layout")
+lay.RECHECK = 0
 
 
 class FakeSway:
@@ -104,10 +105,10 @@ class NewWindows(unittest.TestCase):
         self.assertEqual(len(cmds), 1)
         # 60 % × 70 % of the workspace's 1920 × 1050, centred inside it (it starts 30 px down: the bar)
         self.assertEqual(cmds[0], "[con_id=7] floating enable, resize set width 1152 px height 735 px, "
-                                  "move absolute position 384 px 187 px, mark --add _hf_float")
+                                  "move absolute position 384 px 187 px, mark --add _hf_float_7")
 
     def test_each_next_one_a_step_down_and_right(self):
-        cmds = self.float_new(tree(tiled=[win(8)], floating=[win(7, "floating_con", marks=["_hf_float"])]), 8)
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[win(7, "floating_con", marks=["_hf_float_7"])]), 8)
         self.assertIn("move absolute position 416 px 219 px", cmds[0])
 
     def test_tiling_leaves_new_windows_to_placement(self):
@@ -128,7 +129,7 @@ class Switching(unittest.TestCase):
         sway = FakeSway(t)
         self.assertEqual(lay.float_all(sway), 2)
         self.assertIn("[con_id=1] floating enable, resize set width 960 px height 1050 px, "
-                      "move absolute position 0 px 30 px, mark --add _hf_float", sway.commands)
+                      "move absolute position 0 px 30 px, mark --add _hf_float_1", sway.commands)
         self.assertIn("move absolute position 960 px 30 px", sway.commands[1])
 
     def test_tabs_sharing_a_place_get_a_step_each(self):
@@ -144,12 +145,48 @@ class Switching(unittest.TestCase):
         self.assertEqual(sway.commands, [])
 
     def test_tile_all_brings_back_only_what_the_mode_floated(self):
-        t = tree(floating=[win(1, "floating_con", marks=["_hf_float"]),     # ours
+        t = tree(floating=[win(1, "floating_con", marks=["_hf_float_1"]),   # ours
                            win(2, "floating_con"),                          # a dialog, a rule, a hand float
-                           ], scratch=[win(3, "floating_con", marks=["_hf_float"])])   # tucked: stays tucked
+                           ], scratch=[win(3, "floating_con", marks=["_hf_float_3"])])   # tucked: stays tucked
         sway = FakeSway(t)
         self.assertEqual(lay.tile_all(sway), 1)
-        self.assertEqual(sway.commands, ["[con_id=1] floating disable, unmark _hf_float"])
+        self.assertEqual(sway.commands, ["[con_id=1] floating disable, unmark _hf_float_1"])
+
+
+class FoundInTheVM(unittest.TestCase):
+    """Two faults Claude's own run in the VM found (2026-12-07), before Javier's test."""
+
+    def test_every_window_gets_its_own_mark(self):
+        """A Sway mark is on one window at a time: one shared name left only the last window marked, and a
+        switch to tiling left the others floating."""
+        t = tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(960, 30, 960, 1050))])
+        sway = FakeSway(t)
+        lay.float_all(sway)
+        self.assertIn("mark --add _hf_float_1", sway.commands[0])
+        self.assertIn("mark --add _hf_float_2", sway.commands[1])
+
+    def test_all_windows_float_in_one_message(self):
+        """One message per window let the still-tiled ones stretch in between; a terminal then answered the
+        stretched size after its new one was set, and came back full width."""
+        class Counting(FakeSway):
+            def __init__(self, tree):
+                super().__init__(tree)
+                self.messages = 0
+
+            def run(self, *commands):
+                self.messages += 1
+                return super().run(*commands)
+
+        sway = Counting(tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(960, 30, 960, 1050))]))
+        lay.float_all(sway)
+        self.assertEqual(sway.messages, 1, "the tree didn't drift, so the recheck sends nothing")
+
+    def test_a_size_that_drifted_is_put_back(self):
+        drifted = tree(floating=[win(2, "floating_con", rect=(960, 30, 1920, 1050), marks=["_hf_float_2"])])
+        sway = FakeSway(drifted)
+        lay.recheck(sway, {2: (960, 30, 960, 1050)})
+        self.assertEqual(sway.commands, ["[con_id=2] resize set width 960 px height 1050 px, "
+                                         "move absolute position 960 px 30 px"])
 
 
 class TheButton(unittest.TestCase):

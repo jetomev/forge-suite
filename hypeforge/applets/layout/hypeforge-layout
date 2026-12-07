@@ -35,11 +35,14 @@ import hfmode  # noqa: E402
 
 PIDFILE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "hypeforge-layout.pid"
 BAR_SIGNAL = 16            # Waybar redraws the button on SIGRTMIN+16
-MARK = "_hf_float"         # windows this mode floated (a leading _ keeps it off the title bar)
+MARK = "_hf_float_"        # + the window's id: windows this mode floated (a leading _ keeps it off the title
+                           # bar; one name per window, because a Sway mark is on one window at a time)
 SCRATCH = "__i3_scratch"   # where tucked (minimised) windows wait
 WIDTH, HEIGHT = 0.60, 0.70 # a new floating window: this much of its screen's free room
 STEP, STEPS = 32, 8        # each next window: 32 px down and right, round again after 8
 SETTLE = 0.05              # seconds: let Window Rules and Sway's own dialog floating act first
+RECHECK = 0.4              # seconds: then the sizes are checked once more (a terminal still answering an
+                           # older size can win over the one just set; seen in the VM, 2026-12-07)
 ICONS = {"floating": "\U000f05b2",   # 󰖲 window-restore: windows on their own
          "tiling": "\U000f0570"}     # 󰕰 view-grid: windows side by side
 
@@ -63,6 +66,10 @@ def windows(tree):
     return out
 
 
+def ours(node) -> bool:
+    return any(m.startswith(MARK) for m in node.get("marks", []))
+
+
 def leave_alone(node, ws) -> bool:
     return ws is None or ws.get("name") == SCRATCH or bool(node.get("fullscreen_mode"))
 
@@ -80,12 +87,30 @@ def spot(ws, count: int) -> tuple[int, int, int, int]:
 def floating_here(tree, ws_id: int) -> int:
     """How many windows this mode has floated on that workspace (for the next one's step)."""
     return sum(1 for n, ws in windows(tree)
-               if ws and ws.get("id") == ws_id and n.get("type") == "floating_con" and MARK in n.get("marks", []))
+               if ws and ws.get("id") == ws_id and n.get("type") == "floating_con" and ours(n))
 
 
 def float_cmd(con_id: int, x: int, y: int, w: int, h: int) -> str:
     return (f"[con_id={con_id}] floating enable, resize set width {w} px height {h} px, "
-            f"move absolute position {x} px {y} px, mark --add {MARK}")
+            f"move absolute position {x} px {y} px, mark --add {MARK}{con_id}")
+
+
+def recheck(sway, wanted: dict[int, tuple[int, int, int, int]]) -> None:
+    """Put back any window whose size or place drifted from what was set (x, y, w, h by id)."""
+    if not wanted:
+        return
+    time.sleep(RECHECK)
+    fixes = []
+    for node, ws in windows(sway.ask(GET_TREE)):
+        want = wanted.get(node.get("id"))
+        if not want or node.get("type") != "floating_con":
+            continue
+        r = node["rect"]
+        if abs(r["width"] - want[2]) > 2 or abs(r["height"] - want[3]) > 40:   # height: the title bar counts
+            fixes.append(f"[con_id={node['id']}] resize set width {want[2]} px height {want[3]} px, "
+                         f"move absolute position {want[0]} px {want[1]} px")
+    if fixes:
+        sway.run(*fixes)
 
 
 # ---- What it does ----------------------------------------------------------------------------
@@ -101,7 +126,9 @@ def float_new(sway, con_id: int) -> None:
             continue
         if node.get("type") != "con" or leave_alone(node, ws):
             return
-        sway.run(float_cmd(con_id, *spot(ws, floating_here(tree, ws["id"]))))
+        where = spot(ws, floating_here(tree, ws["id"]))
+        sway.run(float_cmd(con_id, *where))
+        recheck(sway, {con_id: where})
         return
 
 
@@ -109,7 +136,7 @@ def float_all(sway) -> int:
     """Every tiled window floats where it is now (tabs sharing a place get a step each). Returns how many."""
     tree = sway.ask(GET_TREE)
     used: dict[tuple, int] = {}
-    todo = []
+    todo, wanted = [], {}
     for node, ws in windows(tree):
         if node.get("type") != "con" or leave_alone(node, ws):
             continue
@@ -117,9 +144,11 @@ def float_all(sway) -> int:
         key = (r["x"], r["y"], r["width"], r["height"])
         step = used.get(key, 0) * STEP
         used[key] = used.get(key, 0) + 1
-        todo.append(float_cmd(node["id"], r["x"] + step, r["y"] + step, r["width"], r["height"]))
-    for cmd in todo:
-        sway.run(cmd)
+        wanted[node["id"]] = (r["x"] + step, r["y"] + step, r["width"], r["height"])
+        todo.append(float_cmd(node["id"], *wanted[node["id"]]))
+    if todo:
+        sway.run(*todo)   # one message: Sway applies them together, so no window is stretched in between
+        recheck(sway, wanted)
     return len(todo)
 
 
@@ -127,9 +156,9 @@ def tile_all(sway) -> int:
     """The windows this mode floated go back into the grid. Returns how many."""
     tree = sway.ask(GET_TREE)
     todo = [n["id"] for n, ws in windows(tree)
-            if n.get("type") == "floating_con" and MARK in n.get("marks", []) and not leave_alone(n, ws)]
-    for con_id in todo:
-        sway.run(f"[con_id={con_id}] floating disable, unmark {MARK}")
+            if n.get("type") == "floating_con" and ours(n) and not leave_alone(n, ws)]
+    if todo:
+        sway.run(*(f"[con_id={con_id}] floating disable, unmark {MARK}{con_id}" for con_id in todo))
     return len(todo)
 
 
