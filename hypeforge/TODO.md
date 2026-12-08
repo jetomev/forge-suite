@@ -10,11 +10,13 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 ---
 
 ## Before KognogOS 1.0 · findings
-- [ ] 2026-12-07 · **Floating windows by default, one switch for floating or tiling (D-130).** Built on branch `feat/hypeforge-window-mode`:
+- [ ] 2026-12-07 · **Floating windows by default, one switch for floating or tiling (D-130, #138).** Built on branch `feat/hypeforge-window-mode` (pushed 2026-12-07):
   the Window mode applet, Placement steps aside while floating, the bar's button in all seven bars, themeForge's Windows drop-down (its D-14).
-  - [x] unit tests (`tests/test_layout.py`, 18) and the full suite; the hidden bench in both modes (`headless-check.py --mode`)
+  - [x] unit tests (`tests/test_layout.py`, 21) and the full suite (407); the hidden bench in both modes (`headless-check.py --mode`)
+  - [x] Claude's own VM pass: two faults on the first try, fixed (`f1a4520`); second and third clean
   - [ ] Javier's test in the VM `kognog-hypeforge` (snapshot first) **(waiting on Javier)**
-  - [ ] only after his pass: live on his desktop (the bar's button shows at his next login, the tray is never restarted live), merge into main
+  - [ ] only after his pass: live on his desktop (the bar's button shows at his next login, the tray is never restarted live), merge into main, README
+  - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.
