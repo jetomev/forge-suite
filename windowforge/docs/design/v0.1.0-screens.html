@@ -107,7 +107,24 @@ td code { white-space: nowrap; }
 .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
-
+<style>
+.status { font-size: .95rem; color: var(--muted); }
+.status.ok { color: var(--ok-ink); } .status.bad { color: var(--bad-ink); }
+.qs { display: grid; gap: 18px; }
+.q { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.q.note { margin-top: 16px; }
+.qtext { margin: 0; }
+.qn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--accent); color: var(--panel); font-weight: 700; margin-right: 6px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { font: inherit; font-size: .95rem; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.pick small { font-size: .75rem; opacity: .8; margin-left: 4px; }
+.pick:hover { background: var(--accent-soft); }
+.pick[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+.pick:focus-visible, .say textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.say { display: grid; gap: 6px; font-size: .9rem; color: var(--muted); }
+.say textarea { font: inherit; font-size: 1rem; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+.saved { margin: 0; min-height: 1.2em; font-size: .85rem; color: var(--muted); }
+</style>
 <div class="wrap">
 
 <header class="stack">
@@ -130,19 +147,9 @@ td code { white-space: nowrap; }
     <p><b>The name is windowForge</b>, the Windows Forge app your D-66 (9 October) set aside: <em>"Notice I said only workspaces, windows is another Forge app. I like atomized solutions."</em> <b>The Windows drop-down leaves themeForge's Theme Picker</b> once windowForge is done.</p>
   </div>
   <h2>Questions for you</h2>
-  <p class="prose">Each with my recommendation in bold. Say "go" and they're all answered that way.</p>
-  <ol class="prose">
-    <li><b>Three pages:</b> Mode (the switch), Floating (its options), Tiling (Placement and the order). <span class="rec">Recommended: yes.</span></li>
-    <li><b>The switch acts at once</b>, like the bar's button, and both stay in step. <span class="rec">Recommended: yes.</span></li>
-    <li><b>Floating options</b>, only what works today: the step between new windows (24 · 32 · 48 px), Win + arrows snapping on or off, tuck-away on or off. New windows keep starting top-left (your pick today). These act at once too. <span class="rec">Recommended: yes.</span></li>
-    <li><b>The tiling order: you pick the screen, the spot follows.</b> A screen's first window takes the whole screen, its second the right half, its third the bottom right, so the order can never come out impossible. Up to three per screen; fewer is fine (a screen listed once is never split). <span class="rec">Recommended: yes.</span></li>
-    <li><b>Which monitor is screen 1, 2 and 3</b> is set on the Tiling page too. <span class="rec">Recommended: yes.</span></li>
-    <li><b>Saving the order:</b> F10, a pop-up review, a backup, then Placement reloads: the next window you open follows the new order, and open windows stay where they are. <span class="rec">Recommended: yes.</span></li>
-    <li><b>"Your 10/07 Order" button</b> puts your current order back in one press. <span class="rec">Recommended: yes.</span></li>
-    <li><b>In hypeForge Settings</b> as the <b>Windows</b> page, right under Look. <span class="rec">Recommended: yes.</span></li>
-    <li><b>Window Rules</b> (which apps always float, like the calculator) belong to windowForge too, per D-66, but come in a later version. <span class="rec">Recommended: later.</span></li>
-    <li><b>Version:</b> 0.1.0 while it's built, 1.0.0 after your run, then the AUR after your install test. <span class="rec">Recommended: yes.</span></li>
-  </ol>
+  <p class="prose">Each one has my picks as buttons, my recommendation first, plus a box for your own words. Pick one, write, or both; tap a picked button again to un-pick it. Everything saves on its own as you go, and I read it straight from this page.</p>
+  <p id="save-status" class="status" role="status">Connecting so your answers can save…</p>
+  <div class="qs"><div class="q" data-doc="q1"><p class="qtext"><span class="qn">1</span> <b>Three pages:</b> Mode (the switch), Floating (its options), Tiling (Placement and the order).</p><div class="picks" role="group" aria-label="Question 1 picks"><button type="button" class="pick" data-pick="Yes, three pages" aria-pressed="false">Yes, three pages <small>my pick</small></button><button type="button" class="pick" data-pick="One long page instead" aria-pressed="false">One long page instead</button><button type="button" class="pick" data-pick="Two: Mode + Floating together, then Tiling" aria-pressed="false">Two: Mode + Floating together, then Tiling</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q2"><p class="qtext"><span class="qn">2</span> <b>The switch acts at once</b>, like the bar's button, and both stay in step.</p><div class="picks" role="group" aria-label="Question 2 picks"><button type="button" class="pick" data-pick="Yes, at once" aria-pressed="false">Yes, at once <small>my pick</small></button><button type="button" class="pick" data-pick="Only when I press Save" aria-pressed="false">Only when I press Save</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q3"><p class="qtext"><span class="qn">3</span> <b>Floating options</b>, only what works today: the step between new windows (24 · 32 · 48 px), Win + arrows snapping on or off, tuck-away on or off. New windows keep starting top-left (your pick today). These act at once too.</p><div class="picks" role="group" aria-label="Question 3 picks"><button type="button" class="pick" data-pick="Yes, these three" aria-pressed="false">Yes, these three <small>my pick</small></button><button type="button" class="pick" data-pick="Also let me pick where new windows start" aria-pressed="false">Also let me pick where new windows start</button><button type="button" class="pick" data-pick="Fewer: just the step" aria-pressed="false">Fewer: just the step</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q4"><p class="qtext"><span class="qn">4</span> <b>The tiling order: you pick the screen, the spot follows.</b> A screen's first window takes the whole screen, its second the right half, its third the bottom right, so the order can never come out impossible. Up to three per screen; fewer is fine (a screen listed once is never split).</p><div class="picks" role="group" aria-label="Question 4 picks"><button type="button" class="pick" data-pick="Yes, screen only, spot follows" aria-pressed="false">Yes, screen only, spot follows <small>my pick</small></button><button type="button" class="pick" data-pick="Let me pick the spot too" aria-pressed="false">Let me pick the spot too</button><button type="button" class="pick" data-pick="Allow more than three per screen" aria-pressed="false">Allow more than three per screen</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q5"><p class="qtext"><span class="qn">5</span> <b>Which monitor is screen 1, 2 and 3</b> is set on the Tiling page too.</p><div class="picks" role="group" aria-label="Question 5 picks"><button type="button" class="pick" data-pick="Yes, on the Tiling page" aria-pressed="false">Yes, on the Tiling page <small>my pick</small></button><button type="button" class="pick" data-pick="Leave it to workspaceForge" aria-pressed="false">Leave it to workspaceForge</button><button type="button" class="pick" data-pick="Its own page" aria-pressed="false">Its own page</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q6"><p class="qtext"><span class="qn">6</span> <b>Saving the order:</b> F10, a pop-up review, a backup, then Placement reloads: the next window you open follows the new order, and open windows stay where they are.</p><div class="picks" role="group" aria-label="Question 6 picks"><button type="button" class="pick" data-pick="Yes, as described" aria-pressed="false">Yes, as described <small>my pick</small></button><button type="button" class="pick" data-pick="Also re-place the open windows" aria-pressed="false">Also re-place the open windows</button><button type="button" class="pick" data-pick="Skip the pop-up, save straight away" aria-pressed="false">Skip the pop-up, save straight away</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q7"><p class="qtext"><span class="qn">7</span> <b>"Your 10/07 Order" button</b> puts your current order back in one press.</p><div class="picks" role="group" aria-label="Question 7 picks"><button type="button" class="pick" data-pick="Yes, keep the button" aria-pressed="false">Yes, keep the button <small>my pick</small></button><button type="button" class="pick" data-pick="Call it &quot;Reset to default&quot;" aria-pressed="false">Call it &quot;Reset to default&quot;</button><button type="button" class="pick" data-pick="No button needed" aria-pressed="false">No button needed</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q8"><p class="qtext"><span class="qn">8</span> <b>In hypeForge Settings</b> as the <b>Windows</b> page, right under Look.</p><div class="picks" role="group" aria-label="Question 8 picks"><button type="button" class="pick" data-pick="Yes, Windows under Look" aria-pressed="false">Yes, Windows under Look <small>my pick</small></button><button type="button" class="pick" data-pick="Inside Look, as Window Behavior" aria-pressed="false">Inside Look, as Window Behavior</button><button type="button" class="pick" data-pick="Its own spot at the top" aria-pressed="false">Its own spot at the top</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q9"><p class="qtext"><span class="qn">9</span> <b>Window Rules</b> (which apps always float, like the calculator) belong to windowForge too, per D-66, but come in a later version.</p><div class="picks" role="group" aria-label="Question 9 picks"><button type="button" class="pick" data-pick="Later version" aria-pressed="false">Later version <small>my pick</small></button><button type="button" class="pick" data-pick="In this first version" aria-pressed="false">In this first version</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="q10"><p class="qtext"><span class="qn">10</span> <b>Version:</b> 0.1.0 while it's built, 1.0.0 after your run, then the AUR after your install test.</p><div class="picks" role="group" aria-label="Question 10 picks"><button type="button" class="pick" data-pick="Yes, that path" aria-pressed="false">Yes, that path <small>my pick</small></button><button type="button" class="pick" data-pick="Straight to 1.0.0" aria-pressed="false">Straight to 1.0.0</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div></div>
 </section>
 
 <section id="mode">
@@ -178,6 +185,7 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">← →</span> <span class="d">choose</span>  ·  <span class="a">f</span> <span class="d">Floating</span>  ·  <span class="a">t</span> <span class="d">Tiling</span>  ·  <span class="a">F1</span> <span class="d">help</span>  ·  <span class="a">q</span> <span class="d">quit</span>                                      </span></pre></div>
+  <div class="q note" data-doc="s-mode"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="floating">
@@ -213,6 +221,7 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">↑ ↓</span> <span class="d">pick</span>  ·  <span class="a">← →</span> <span class="d">choose</span>  ·  <span class="a">o</span> <span class="d">on/off</span>  ·  <span class="a">m t</span> <span class="d">other pages</span>  ·  <span class="a">F1</span> <span class="d">help</span>                               </span></pre></div>
+  <div class="q note" data-doc="s-floating"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="tiling">
@@ -248,6 +257,7 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">↑ ↓</span> <span class="d">pick</span>  ·  <span class="a">← →</span> <span class="d">screen</span>  ·  <span class="a">+ -</span> <span class="d">move</span>  ·  <span class="a">a d</span> <span class="d">add/remove</span>  ·  <span class="a">F10</span> <span class="d">save</span>  ·  <span class="a">F1</span> <span class="d">help</span>                   </span></pre></div>
+  <div class="q note" data-doc="s-tiling"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="save">
@@ -283,6 +293,7 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">Enter</span> <span class="d">save</span>  ·  <span class="a">Esc</span> <span class="d">cancel: nothing is written</span>                                                      </span></pre></div>
+  <div class="q note" data-doc="s-save"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="runs">
@@ -307,3 +318,74 @@ td code { white-space: nowrap; }
 </section>
 
 </div>
+<script>
+(() => {
+  const status = document.getElementById("save-status");
+  const boxes = [...document.querySelectorAll(".q[data-doc]")];
+  const say = (t, cls) => { status.textContent = t; status.className = "status " + (cls || ""); };
+  let col = null;                       // the "review" collection, once loaded
+  const state = {}, busy = {}, again = {}, timers = {}, dirty = {};
+  boxes.forEach(b => { state[b.dataset.doc] = { pick: "", comment: "" }; });
+
+  const show = box => {
+    const s = state[box.dataset.doc];
+    box.querySelectorAll(".pick").forEach(p => p.setAttribute("aria-pressed", String(p.dataset.pick === s.pick)));
+  };
+  const mark = (box, t) => { box.querySelector(".saved").textContent = t; };
+
+  async function save(box) {                  // one write at a time per answer
+    const id = box.dataset.doc;
+    if (!col) { mark(box, "Not saved: saving isn't available on this view."); return; }
+    if (busy[id]) { again[id] = true; return; }
+    busy[id] = true; mark(box, "Saving…");
+    try {
+      await col.doc(id).set({ pick: state[id].pick, comment: state[id].comment, savedAt: new Date().toISOString() });
+      mark(box, "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+    } catch (e) { mark(box, "Not saved (" + (e && e.code || "error") + "). Try again in a moment."); }
+    busy[id] = false;
+    if (again[id]) { again[id] = false; save(box); }
+  }
+
+  boxes.forEach(box => {
+    const id = box.dataset.doc, ta = box.querySelector("textarea");
+    box.querySelectorAll(".pick").forEach(p => p.addEventListener("click", () => {
+      dirty[id] = true; state[id].pick = state[id].pick === p.dataset.pick ? "" : p.dataset.pick;
+      show(box); save(box);
+    }));
+    ta.addEventListener("input", () => {
+      dirty[id] = true; state[id].comment = ta.value; mark(box, "…");
+      clearTimeout(timers[id]); timers[id] = setTimeout(() => save(box), 900);
+    });
+    ta.addEventListener("blur", () => { if (timers[id]) { clearTimeout(timers[id]); timers[id] = null; save(box); } });
+  });
+
+  // Nothing can be written until what's stored has been read (so an early click never wipes an answer).
+  boxes.forEach(b => b.querySelectorAll("button, textarea").forEach(el => el.disabled = true));
+  const unlock = () => boxes.forEach(b => b.querySelectorAll("button, textarea").forEach(el => el.disabled = false));
+  const timer = setTimeout(() => { say("Couldn't reach the saved answers. You can still click and type, but nothing will save: copy your words somewhere before closing.", "bad"); unlock(); }, 10000);
+
+  (async () => {
+    const db = await (window.claude?.use ? window.claude.use("db") : Promise.resolve(null)).catch(() => null);
+    if (!db) { clearTimeout(timer); say("Saving isn't available on this view (signed out?). You can still click and type, but nothing will save.", "bad"); unlock(); return; }
+    try {
+      const c = db.collection("review");
+      const snap = await c.get();
+      clearTimeout(timer);
+      snap.docs.forEach(d => {
+        const box = boxes.find(b => b.dataset.doc === d.id), v = d.data() || {};
+        if (!box || dirty[d.id]) return;   // typed before the load answered: keep it
+        state[d.id] = { pick: typeof v.pick === "string" ? v.pick : "", comment: typeof v.comment === "string" ? v.comment : "" };
+        box.querySelector("textarea").value = state[d.id].comment;
+        show(box);
+        if (v.savedAt) mark(box, "Saved earlier");
+      });
+      col = c; unlock();
+      boxes.filter(b => dirty[b.dataset.doc]).forEach(save);
+      say("Your answers save as you go.", "ok");
+    } catch (e) {
+      clearTimeout(timer); unlock();
+      say("Couldn't load the saved answers (" + (e && e.code || "error") + "). Nothing will save: copy your words somewhere before closing.", "bad");
+    }
+  })();
+})();
+</script>
