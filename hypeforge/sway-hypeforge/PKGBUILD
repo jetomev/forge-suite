@@ -22,14 +22,16 @@ source=("https://github.com/swaywm/sway/releases/download/${pkgver}/sway-${pkgve
         0002-titlebar-button-hover.patch
         0003-seat-cursor-position.patch
         0004-titlebar-background-pieces.patch
-        0005-mouse-cancels-held-release-binding.patch)
+        0005-mouse-cancels-held-release-binding.patch
+        0006-program-drawn-buttons.patch)
 sha256sums=('a7b1becc217433c11c6284d36bcea0687b87b77b0ed26a384565292ec321f2b1'
             'SKIP'
             '75d620b6a7a25672be705a2708cd94ee0b1c51985013fb4b22e66d5a8e89dfe0'
             '5aa82f5bd7cee1f046a3283832055247f03639bd26c62b746610356cbf1238a4'
             '9e67c290ccff5d5cf9688447b46d056d185891143929de7c714573e7cc7ce6f8'
             '77fbdea18802bd2ec06eb456fe1fcbbbbd218a1d4d46f3663a34b4892bb6f5e5'
-            '02b1daa7d8df09de55f42056c661ee6308c1a74715b2342826684d544495954d')
+            '02b1daa7d8df09de55f42056c661ee6308c1a74715b2342826684d544495954d'
+            'ec27fd0cc17bea5da554c3b795ed5316f53e25b7971c0d1906be6d671c1be757')
 validpgpkeys=('34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48')   # Simon Ser, Sway's release key
 
 prepare() {

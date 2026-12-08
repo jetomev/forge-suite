@@ -1,0 +1,165 @@
+hypeForge (patch 6, 2026-12-08): a program's own minimise and maximise buttons do what ours do
+
+Javier: "Windows like Chrome and Claude Desktop that has their own top-bar, their controls to
+maximize/window and minimize, aren't working, close yes. Can we fix that?" Those programs draw their
+own title bar and ask Sway to minimise or maximise them (xdg-shell set_minimized / set_maximized;
+X11 the same through XWayland). Stock Sway answers neither: it has no minimised state, and it only
+re-sends the window its old size on a maximise. Close worked because a program closes itself.
+
+Now each request runs the command of our title bar's button of the same kind (titlebar_button
+minimize|maximize, patch 1): minimise tucks the window away (move scratchpad), maximise fills the
+screen and a second press brings it back (hypeforge-window maximize). An X11 un-minimise keeps
+Sway's old answer.
+
+diff --git a/include/sway/tree/view.h b/include/sway/tree/view.h
+index 26148a9..4b1a98d 100644
+--- a/include/sway/tree/view.h
++++ b/include/sway/tree/view.h
+@@ -138,6 +138,7 @@ struct sway_xdg_shell_view {
+ 	struct wl_listener request_move;
+ 	struct wl_listener request_resize;
+ 	struct wl_listener request_maximize;
++	struct wl_listener request_minimize;
+ 	struct wl_listener request_fullscreen;
+ 	struct wl_listener set_title;
+ 	struct wl_listener set_app_id;
+@@ -367,6 +368,13 @@ void view_send_frame_done(struct sway_view *view);
+ 
+ bool view_can_tear(struct sway_view *view);
+ 
++/**
++ * hypeForge (D-130): a window's own minimise or maximise button (drawn by the
++ * program itself: Chrome, Electron apps…) runs the same command as the title
++ * bar's button of that kind (TITLEBAR_BUTTON_MINIMIZE / _MAXIMIZE).
++ */
++void view_run_titlebar_button(struct sway_view *view, int which);
++
+ void xdg_toplevel_tag_manager_v1_handle_set_tag(struct wl_listener *listener, void *data);
+ 
+ #endif
+diff --git a/sway/desktop/xdg_shell.c b/sway/desktop/xdg_shell.c
+index 7217e13..e7496e6 100644
+--- a/sway/desktop/xdg_shell.c
++++ b/sway/desktop/xdg_shell.c
+@@ -390,6 +390,19 @@ static void handle_request_maximize(struct wl_listener *listener, void *data) {
+ 		return;
+ 	}
+ 	wlr_xdg_surface_schedule_configure(toplevel->base);
++	// hypeForge (D-130): the program's own maximise button does what ours does
++	view_run_titlebar_button(&xdg_shell_view->view, TITLEBAR_BUTTON_MAXIMIZE);
++}
++
++static void handle_request_minimize(struct wl_listener *listener, void *data) {
++	struct sway_xdg_shell_view *xdg_shell_view =
++		wl_container_of(listener, xdg_shell_view, request_minimize);
++	struct wlr_xdg_toplevel *toplevel = xdg_shell_view->view.wlr_xdg_toplevel;
++	if (!toplevel->base->surface->mapped) {
++		return;
++	}
++	// hypeForge (D-130): the program's own minimise button does what ours does
++	view_run_titlebar_button(&xdg_shell_view->view, TITLEBAR_BUTTON_MINIMIZE);
+ }
+ 
+ static void handle_request_fullscreen(struct wl_listener *listener, void *data) {
+@@ -465,6 +478,7 @@ static void handle_unmap(struct wl_listener *listener, void *data) {
+ 
+ 	wl_list_remove(&xdg_shell_view->new_popup.link);
+ 	wl_list_remove(&xdg_shell_view->request_maximize.link);
++	wl_list_remove(&xdg_shell_view->request_minimize.link);
+ 	wl_list_remove(&xdg_shell_view->request_fullscreen.link);
+ 	wl_list_remove(&xdg_shell_view->request_move.link);
+ 	wl_list_remove(&xdg_shell_view->request_resize.link);
+@@ -509,6 +523,10 @@ static void handle_map(struct wl_listener *listener, void *data) {
+ 	wl_signal_add(&toplevel->events.request_maximize,
+ 			&xdg_shell_view->request_maximize);
+ 
++	xdg_shell_view->request_minimize.notify = handle_request_minimize;
++	wl_signal_add(&toplevel->events.request_minimize,
++			&xdg_shell_view->request_minimize);
++
+ 	xdg_shell_view->request_fullscreen.notify = handle_request_fullscreen;
+ 	wl_signal_add(&toplevel->events.request_fullscreen,
+ 			&xdg_shell_view->request_fullscreen);
+diff --git a/sway/desktop/xwayland.c b/sway/desktop/xwayland.c
+index 65016b3..1a9c22a 100644
+--- a/sway/desktop/xwayland.c
++++ b/sway/desktop/xwayland.c
+@@ -469,6 +469,7 @@ static void handle_destroy(struct wl_listener *listener, void *data) {
+ 	wl_list_remove(&xwayland_view->request_configure.link);
+ 	wl_list_remove(&xwayland_view->request_fullscreen.link);
+ 	wl_list_remove(&xwayland_view->request_minimize.link);
++	wl_list_remove(&xwayland_view->request_maximize.link);
+ 	wl_list_remove(&xwayland_view->request_move.link);
+ 	wl_list_remove(&xwayland_view->request_resize.link);
+ 	wl_list_remove(&xwayland_view->request_activate.link);
+@@ -629,11 +630,28 @@ static void handle_request_minimize(struct wl_listener *listener, void *data) {
+ 	}
+ 
+ 	struct wlr_xwayland_minimize_event *e = data;
++	if (e->minimize) {
++		// hypeForge (D-130): the program's own minimise button does what ours does
++		view_run_titlebar_button(view, TITLEBAR_BUTTON_MINIMIZE);
++		return;
++	}
+ 	struct sway_seat *seat = input_manager_current_seat();
+ 	bool focused = seat_get_focus(seat) == &view->container->node;
+ 	wlr_xwayland_surface_set_minimized(xsurface, !focused && e->minimize);
+ }
+ 
++static void handle_request_maximize(struct wl_listener *listener, void *data) {
++	struct sway_xwayland_view *xwayland_view =
++		wl_container_of(listener, xwayland_view, request_maximize);
++	struct sway_view *view = &xwayland_view->view;
++	struct wlr_xwayland_surface *xsurface = view->wlr_xwayland_surface;
++	if (xsurface->surface == NULL || !xsurface->surface->mapped) {
++		return;
++	}
++	// hypeForge (D-130): the program's own maximise button does what ours does
++	view_run_titlebar_button(view, TITLEBAR_BUTTON_MAXIMIZE);
++}
++
+ static void handle_request_move(struct wl_listener *listener, void *data) {
+ 	struct sway_xwayland_view *xwayland_view =
+ 		wl_container_of(listener, xwayland_view, request_move);
+@@ -827,6 +845,10 @@ struct sway_xwayland_view *create_xwayland_view(struct wlr_xwayland_surface *xsu
+ 		&xwayland_view->request_minimize);
+ 	xwayland_view->request_minimize.notify = handle_request_minimize;
+ 
++	wl_signal_add(&xsurface->events.request_maximize,
++		&xwayland_view->request_maximize);
++	xwayland_view->request_maximize.notify = handle_request_maximize;
++
+ 	wl_signal_add(&xsurface->events.request_activate,
+ 		&xwayland_view->request_activate);
+ 	xwayland_view->request_activate.notify = handle_request_activate;
+diff --git a/sway/tree/view.c b/sway/tree/view.c
+index 83b4972..2e512c3 100644
+--- a/sway/tree/view.c
++++ b/sway/tree/view.c
+@@ -24,6 +24,7 @@
+ #include "sway/desktop/idle_inhibit_v1.h"
+ #include "sway/desktop/launcher.h"
+ #include "sway/input/cursor.h"
++#include "sway/input/input-manager.h"
+ #include "sway/ipc-server.h"
+ #include "sway/output.h"
+ #include "sway/input/seat.h"
+@@ -1327,3 +1328,18 @@ void view_send_frame_done(struct sway_view *view) {
+ 		wlr_scene_node_for_each_buffer(node, send_frame_done_iterator, &when);
+ 	}
+ }
++
++void view_run_titlebar_button(struct sway_view *view, int which) {
++	if (!view->container || which < 0 || which >= TITLEBAR_BUTTON_COUNT ||
++			!config->titlebar_button_command[which]) {
++		return;
++	}
++	struct sway_seat *seat = input_manager_current_seat();
++	list_t *res_list = execute_command(
++		config->titlebar_button_command[which], seat, view->container);
++	for (int i = 0; i < res_list->length; ++i) {
++		free_cmd_results(res_list->items[i]);
++	}
++	list_free(res_list);
++	transaction_commit_dirty();
++}
