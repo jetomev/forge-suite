@@ -39,7 +39,6 @@
     "custom/gpu",
     "custom/cpu",
     "custom/clipboard",
-    "custom/layout",
     "group/quick",
     "custom/power-panel"
   ],

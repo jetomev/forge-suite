@@ -49,8 +49,7 @@
     "modules": [
       "custom/chevron",
       "tray",
-      "custom/clipboard",
-      "custom/layout"
+      "custom/clipboard"
     ],
     "drawer": {
       "transition-duration": 250,

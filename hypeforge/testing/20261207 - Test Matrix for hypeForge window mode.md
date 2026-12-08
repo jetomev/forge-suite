@@ -17,7 +17,7 @@ Open it: virt-manager → `kognog-hypeforge` → Open. It logs itself into Sway 
 | # | Check | What to do | What you should see | Who | Result |
 |---|---|---|---|---|---|
 | A1 | Floating is the default | press **Win + Enter** twice (two terminals) | each terminal opens **floating** near the **top-left corner**, under the bar, with a title bar (minimise · maximise · close); the second sits a title bar's height lower and to the right of the first. **Drag** each one by its title bar (or Win + drag anywhere): it moves | Javier | |
-| A2 | The button is on the bar | look right of the clipboard icon | a small **stacked-windows** icon; hovering says "Windows: floating · Click: switch to tiling" | Javier | |
+| A2 | The button is on the bar | look at the group with Bluetooth, network and volume (moved there 2026-12-08, his pick; it was behind Windows 11's hidden-icons arrow) | a small **stacked-windows** icon; hovering says "Windows: floating · Click: switch to tiling" | Javier | |
 | A3 | One click → tiling | click the button | a message "Window mode · Tiling…"; the icon becomes a **grid**; the two terminals go side by side, no title bars | Javier | |
 | A4 | Tiling for new windows | Win + Enter once more | the new terminal takes a spot beside the others (not floating) | Javier | |
 | A5 | One click → floating | click the button again | message "Floating…"; icon back to stacked windows; every terminal floats **where it was**, same size, with a title bar | Javier | |
@@ -32,6 +32,6 @@ Open it: virt-manager → `kognog-hypeforge` → Open. It logs itself into Sway 
 | # | Check | What you should see | Who | Result |
 |---|---|---|---|---|
 | B1 | New windows float | Win + Enter: floating, centred | Javier | |
-| B2 | The bar's button | appears at his next login (the tray is never restarted live); one click switches both ways | Javier | |
+| B2 | The bar's button | the first icon in the Bluetooth · network · volume group, after the bar restarts (his "reload sway … or restart", 2026-12-08); one click switches both ways | Javier | |
 | B3 | Settings → Look → Windows | switches, and follows the bar's button | Javier | |
 | B4 | Three screens | a new window floats centred on the screen it opened on | Javier | |

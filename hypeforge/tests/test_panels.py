@@ -740,7 +740,8 @@ class CosmicPopups(unittest.TestCase):
         """Javier, 2026-10-13: Windows 11's bundle "for all themes": audio, network and Bluetooth in one
         control, with the big buttons into the Forge apps and hypeForge Settings."""
         shared = self.shared()
-        self.assertEqual(shared["group/quick"]["modules"], ["bluetooth", "network", "wireplumber"])
+        # the window-mode button sits in the group too (D-130, his pick 2026-12-08); its click is its own switch
+        self.assertEqual(shared["group/quick"]["modules"], ["custom/layout", "bluetooth", "network", "wireplumber"])
         for module in ("bluetooth", "network", "wireplumber"):
             self.assertIn("hypeforge-panel quick {popup}", shared[module]["on-click"], module)
             self.assertIn("on-click-right", shared[module], f"{module}: right click keeps the full app")
@@ -751,7 +752,7 @@ class CosmicPopups(unittest.TestCase):
         in his order, the graphics card, temperature, memory and disk; the disk piece took the USB icon's
         place ("the system disk work… shouldn't replace the mount/umount icon?")."""
         rice = self.rice()
-        right_to_left = ["custom/power-panel", "group/quick", "custom/layout",   # the window mode's button (D-130, 12-07)
+        right_to_left = ["custom/power-panel", "group/quick",   # the window mode's button is inside it (D-130, 12-08)
                          "custom/clipboard",   # the printer: Quick Settings (10-25)
                          "custom/cpu", "custom/gpu", "custom/temperature", "custom/memory", "custom/disk", "tray"]   # the moon left (D-117)
         self.assertEqual(rice["modules-right"], right_to_left[::-1])

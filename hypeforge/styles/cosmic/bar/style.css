@@ -35,15 +35,15 @@ window#waybar.panel {
 }
 #custom-workspaces-button { margin-left: 6px; }
 #custom-power-panel { margin-right: 6px; }
-#custom-workspaces-button:hover, #custom-apps-button:hover, #clock:hover, #custom-clipboard:hover, #custom-layout:hover,
+#custom-workspaces-button:hover, #custom-apps-button:hover, #clock:hover, #custom-clipboard:hover,
 #custom-drives:hover, #custom-printers:hover, #custom-nightlight:hover, #quick:hover, #datetime:hover,
 #custom-power-panel:hover { background-color: @hf_pill_hover; }
 #custom-workspaces-button, #custom-apps-button { font-weight: bold; }
 #clock { font-weight: bold; }
-#bluetooth, #network, #wireplumber, #custom-notifications, #custom-nightlight, #custom-power-panel { padding: 0 9px; font-size: 16px; }
+#bluetooth, #custom-layout, #network, #wireplumber, #custom-notifications, #custom-nightlight, #custom-power-panel { padding: 0 9px; font-size: 16px; }
 /* the status pill and the date piece (D-96): one rounded square each, their pieces inside without margins */
 #quick > *, #datetime > * { margin: 0; }
-#bluetooth, #network, #wireplumber, #clock, #custom-notifications { margin: 0; }
+#bluetooth, #custom-layout, #network, #wireplumber, #clock, #custom-notifications { margin: 0; }
 
 #custom-notifications.unseen { color: @hf_bell; }
 #custom-notifications.dnd { color: @hf_alert; }

@@ -240,7 +240,9 @@ class TheButton(unittest.TestCase):
         self.assertEqual((b["text"], b["class"]), ("\U000f0570", "tiling"))
         self.assertIn("Click: switch to floating", b["tooltip"])
 
-    def test_every_style_places_it_beside_the_clipboard_and_the_shared_piece_defines_it(self):
+    def test_it_sits_in_the_volume_network_group_and_the_shared_piece_defines_it(self):
+        """Javier, 2026-12-08: "where is the icon on the tray for switching? part of the audio/network combo?" —
+        it was behind Windows 11's hidden-icons arrow; his pick: inside that group, beside Bluetooth."""
         def strip(t):
             return json.loads(re.sub(r"(?m)^\s*//.*$", "", t))
         mods = strip((REPO / "sway/waybar/modules.jsonc").read_text())
@@ -248,10 +250,18 @@ class TheButton(unittest.TestCase):
         self.assertEqual(piece["signal"], lay.BAR_SIGNAL)
         self.assertIn("hypeforge-layout toggle", piece["on-click"])
         self.assertIn("sig16-layout", piece["exec"], "the kept answer is thrown away on the same signal")
+        self.assertEqual(mods["group/quick"]["modules"][0], "custom/layout")
         bars = [REPO / "sway/waybar/config.jsonc"] + sorted(REPO.glob("styles/*/bar/config.jsonc"))
         self.assertEqual(len(bars), 7, "Classic's bar and the six styles' own")
         for bar in bars:
-            self.assertIn('"custom/layout"', bar.read_text(), bar)
+            text = bar.read_text()
+            self.assertNotIn('"custom/layout"', text, f"{bar}: placed a second time, outside the group")
+            self.assertIn('"group/quick"', text, bar)
+        for css in [REPO / "sway/waybar/style.css"] + sorted(REPO.glob("styles/*/bar/style.css")):
+            rules = re.findall(r"([^{}]+)\{[^}]*\}", re.sub(r"/\*.*?\*/", "", css.read_text(), flags=re.S))
+            for sel in rules:   # dressed like its neighbours: every rule naming Bluetooth names it too
+                if re.search(r"#bluetooth(?![\w.-])", sel) and "#bluetooth {" not in sel + "{":
+                    self.assertRegex(sel, r"#custom-layout(?![\w-])", f"{css}: {sel.strip()[:80]}")
 
     def test_no_other_piece_uses_its_signal(self):
         used = re.findall(r'"signal":\s*(\d+)', (REPO / "sway/waybar/modules.jsonc").read_text())
