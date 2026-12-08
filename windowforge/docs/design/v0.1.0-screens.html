@@ -133,19 +133,19 @@ td code { white-space: nowrap; }
   <p class="lede prose">How windows open and where they go: floating or tiling, and the options for each. In the terminal, like every Forge app, and the <b>Windows</b> page of hypeForge Settings.</p>
   <p class="prose">Today the floating or tiling switch sits on the bar and in themeForge's Theme Picker. The tiling order is written in a file nobody can edit without a text editor (<code>placement.toml</code>, your order of 7 October). The floating options are fixed in the code. The drawings use your real values today. Every drawing is exactly <b>100 columns</b> wide.</p>
   <nav class="toc" aria-label="Contents">
-    <a href="#questions">Questions</a><a href="#mode">Mode</a><a href="#floating">Floating</a><a href="#tiling">Tiling</a><a href="#save">Save</a><a href="#runs">Where it runs</a><a href="#plan">How it gets built</a>
+    <a href="#questions">Questions</a><a href="#mode">Mode</a><a href="#floating">Floating</a><a href="#tiling">Tiling</a><a href="#fill">How a screen fills</a><a href="#save">Save</a><a href="#runs">Where it runs</a><a href="#plan">How it gets built</a>
   </nav>
 </header>
 
 <section id="questions" class="stack">
   <div class="decide">
-    <h3>Round 1, done · thank you</h3>
-    <p>Your answers are written into windowForge's decisions (D-3). Coming next, after these two: the Floating page with each note beside its setting and no tuck-away, the Tiling page as 2x2 on every screen with the order set freely, and the save pop-up as pictures of your screens. The drawings below are still the old ones.</p>
+    <h3>Rounds 1 and 2, done · thank you</h3>
+    <p>Your answers are in windowForge's decisions (D-3, D-4). Redrawn from them: <b>Floating</b> (notes beside each setting, no tuck-away), <b>Tiling</b> (2x2 on every screen, the order set freely, the "Back to my saved order" button), <b>How a screen fills</b> (new: your rule, step by step) and <b>Saving the order</b> (pictures of your screens). Mode stays as it was. Each redrawn drawing has a comments box under it.</p>
   </div>
-  <h2>Two more questions</h2>
+  <h2>One question</h2>
   <p class="prose">Each one has my picks as buttons, my recommendation first, plus a box for your own words. Pick one, write, or both; tap a picked button again to un-pick it. Everything saves on its own as you go, and I read it straight from this page.</p>
   <p id="save-status" class="status" role="status">Connecting so your answers can save…</p>
-  <div class="qs"><div class="q" data-doc="r2q1"><p class="qtext"><span class="qn">1</span> <b>Tiling, 2x2 on every screen: what does a lonely window do?</b> Every screen gets four quarters and you set the order they fill. When a screen has only one window so far, where does it go? Today the first window takes the whole screen.</p><div class="picks" role="group" aria-label="Question 1 picks"><button type="button" class="pick" data-pick="It fills the free space: 1 window = whole screen, 2 = halves, 3 and 4 = quarters" aria-pressed="false">It fills the free space: 1 window = whole screen, 2 = halves, 3 and 4 = quarters <small>my pick</small></button><button type="button" class="pick" data-pick="Always a quarter, even alone; the rest stay empty" aria-pressed="false">Always a quarter, even alone; the rest stay empty</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div><div class="q" data-doc="r2q2"><p class="qtext"><span class="qn">2</span> <b>An undo button for the order.</b> Your order today is the one you set up on October 7. If you play with the order and make a mess, one press puts your last saved order back. Name it <b>“Back to my saved order”</b>?</p><div class="picks" role="group" aria-label="Question 2 picks"><button type="button" class="pick" data-pick="Keep it, with that name" aria-pressed="false">Keep it, with that name <small>my pick</small></button><button type="button" class="pick" data-pick="Drop it, not needed" aria-pressed="false">Drop it, not needed</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div></div>
+  <div class="qs"><div class="q" data-doc="r3q1"><p class="qtext"><span class="qn">1</span> <b>Is the drawing in <a href="#fill">How a screen fills</a> your rule?</b> The same rule runs the Tiling page and the save pop-up below.</p><div class="picks" role="group" aria-label="Question 1 picks"><button type="button" class="pick" data-pick="Yes, that's it" aria-pressed="false">Yes, that's it <small>my pick</small></button><button type="button" class="pick" data-pick="Not quite (I'll say what below)" aria-pressed="false">Not quite (I'll say what below)</button></div><label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label><p class="saved" aria-live="polite"></p></div></div>
 </section>
 
 <section id="mode">
@@ -181,30 +181,24 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">← →</span> <span class="d">choose</span>  ·  <span class="a">f</span> <span class="d">Floating</span>  ·  <span class="a">t</span> <span class="d">Tiling</span>  ·  <span class="a">F1</span> <span class="d">help</span>  ·  <span class="a">q</span> <span class="d">quit</span>                                      </span></pre></div>
-  
 </section>
 
 <section id="floating">
   <h2>2 · Floating</h2>
-  <p class="prose">The things floating mode does that you can now turn or tune. The "Always on" box lists what isn't a setting, so you know it's there.</p>
+  <p class="prose">The two things you can tune in floating mode, each with its note beside it. The "Always on" box lists what isn't a setting, so you know it's there.</p>
   <div class="term"><pre><span class="hdr"> <span class="v b">windowForge 0.1.0</span><span class="m"> · how windows open and where they go</span>     <span class="m">KognogOS · javier · nothing changed yet</span> </span>
 <span class="bar"> <span class="u">M</span>ode   <span class="act"> Floating </span>   <span class="u">T</span>iling   <span class="u">H</span>elp ▾   <span class="u">Q</span>uit                                                         </span>
                                                                                                     
-  <span class="b">Where new windows open</span>                                                                            
-    <span class="m">Top-left, under the bar</span>     <span class="d">your pick, 12/08: the first 16 px in from the corner</span>                
-    <span class="b">Step to the next one</span>        ( ) Small   <span class="act"> (•) Medium </span>   ( ) Large                                
-                                <span class="d">24 · 32 (today) · 48 px down and to the right</span>                       
+  <span class="b">Step to the next one</span>   ( ) Small   <span class="act"> (•) Medium </span>   ( ) Large   <span class="d">24 · 32 · 48 px</span>                     
+                         <span class="d">each new window opens this far down and to the right of the last</span>           
                                                                                                     
-  <span class="b">Win + arrows snap</span>           <span class="ok b">● On </span>   <span class="d">Win + ← → ↑ ↓ puts the window on that half</span>                    
-                                       <span class="d">of its screen. Off: they move the focus</span>                      
-                                                                                                    
-  <span class="b">Tuck away</span>                   <span class="ok b">● On </span>   <span class="d">click a window in the grid and the floating</span>                   
-                                       <span class="d">ones covering it step aside (like minimised);</span>                
-                                       <span class="d">the taskbar or Win + − brings them back</span>                      
+  <span class="b">Win + arrows snap</span>      <span class="ok b">● On </span>   <span class="d">Win + ← → ↑ ↓ puts the window on that half of its screen</span>           
+                                    <span class="d">Off: those keys are free for something else</span>                     
                                                                                                     
   <span class="a">╭─ Always on ──────────────────────────────────────────────────────────────────────────────────╮</span>  
-  <span class="a">│</span> <span class="m">A program&#x27;s own buttons:</span> Chrome&#x27;s and Claude&#x27;s minimise and maximise work (our Sway).        <span class="a">│</span>  
-  <span class="a">│</span> <span class="m">Our title bar:</span> drag to move · middle click tucks away · right click = the window menu.       <span class="a">│</span>  
+  <span class="a">│</span> <span class="m">New windows:</span> open near the top-left, on top of the others.                                   <span class="a">│</span>  
+  <span class="a">│</span> <span class="m">A click on a window:</span> brings it to the front; the others go behind it. Nothing is minimised.  <span class="a">│</span>  
+  <span class="a">│</span> <span class="m">Our title bar:</span> drag to move · right click = the window menu.                                 <span class="a">│</span>  
   <span class="a">│</span> <span class="m">Win + Shift + Space:</span> floats or un-floats one window by hand, in either mode.                 <span class="a">│</span>  
   <span class="a">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</span>  
                                                                                                     
@@ -216,72 +210,108 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
                                                                                                     
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
 <span class="hdr"> <span class="a">↑ ↓</span> <span class="d">pick</span>  ·  <span class="a">← →</span> <span class="d">choose</span>  ·  <span class="a">o</span> <span class="d">on/off</span>  ·  <span class="a">m t</span> <span class="d">other pages</span>  ·  <span class="a">F1</span> <span class="d">help</span>                               </span></pre></div>
-  
+  <div class="q note" data-doc="r3-s-floating"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="tiling">
   <h2>3 · Tiling</h2>
-  <p class="prose">Window Placement on or off, which monitor is which, and the fill order. The list on the left is the order; the drawing on the right shows where each window lands on your three screens, and changes as you edit the list.</p>
+  <p class="prose">Window Placement on or off, which monitor is which, and the fill order. Every screen is 2x2; you pick each window's screen and quarter. The list on the left is your order of 7 October, written in quarters (it lands exactly where it does today); the drawing on the right changes as you edit the list.</p>
   <div class="term"><pre><span class="hdr"> <span class="v b">windowForge 0.1.0</span><span class="m"> · how windows open and where they go</span>     <span class="m">KognogOS · javier · nothing changed yet</span> </span>
 <span class="bar"> <span class="u">M</span>ode   <span class="u">F</span>loating   <span class="act"> Tiling </span>   <span class="u">H</span>elp ▾   <span class="u">Q</span>uit                                                         </span>
                                                                                                     
   <span class="b">Window Placement</span>  <span class="ok b">● On </span>   <span class="d">Off: Sway&#x27;s own way (each new window splits the one in focus)</span>           
   <span class="b">Your screens</span>      <span class="fld"> 1 · Middle · DP-3 </span>  <span class="fld"> 2 · Left · DP-2 </span>  <span class="fld"> 3 · Right · DP-1 </span>   <span class="btn"> Change (s) </span>       
                                                                                                     
- <span class="m">    #   Screen    Spot</span>          <span class="d">│</span> <span class="m">   Left · DP-2         Middle · DP-3       Right · DP-1</span>          
-    1   Middle    whole screen   <span class="d">│</span> <span class="d">   screen 2            screen 1            screen 3</span>              
-    2   Left      whole screen   <span class="d">│</span>   <span class="d">┌────────┬───────┐</span>  <span class="d">┌────────┬───────┐</span>  <span class="d">┌────────┬───────┐</span>     
-    3   Right     whole screen   <span class="d">│</span>   │        │   <span class="v b">4</span>   │  │        │   <span class="v b">8</span>   │  │        │   <span class="v b">5</span>   │     
- <span class="sel">   4   Left      right half   </span>  <span class="d">│</span>   <span class="d">│        ├───────┤</span>  <span class="d">│        ├───────┤</span>  <span class="d">│        ├───────┤</span>     
-    5   Right     right half     <span class="d">│</span>   │   <span class="v b">2</span>    │       │  │   <span class="v b">1</span>    │       │  │   <span class="v b">3</span>    │       │     
-    6   Left      bottom right   <span class="d">│</span>   │        │   <span class="v b">6</span>   │  │        │   <span class="v b">9</span>   │  │        │   <span class="v b">7</span>   │     
-    7   Right     bottom right   <span class="d">│</span>   <span class="d">│        │       │</span>  <span class="d">│        │       │</span>  <span class="d">│        │       │</span>     
-    8   Middle    right half     <span class="d">│</span>   <span class="d">└────────┴───────┘</span>  <span class="d">└────────┴───────┘</span>  <span class="d">└────────┴───────┘</span>     
-    9   Middle    bottom right   <span class="d">│</span>                                                                  
-  <span class="btn"> Move Up (+) </span> <span class="btn"> Move Down (-) </span> <span class="btn"> Add (a) </span> <span class="btn"> Remove (d) </span> <span class="btn"> Your 10/07 Order (r) </span>                       
+ <span class="m">    #   Screen   Quarter</span>        <span class="d">│</span> <span class="m">   Left · DP-2         Middle · DP-3       Right · DP-1</span>          
+    1   Middle   whole screen    <span class="d">│</span> <span class="d">   screen 2            screen 1            screen 3</span>              
+    2   Left     whole screen    <span class="d">│</span>   <span class="d">┌───────┬────────┐</span>  <span class="d">┌───────┬────────┐</span>  <span class="d">┌───────┬────────┐</span>     
+    3   Right    whole screen    <span class="d">│</span>   <span class="d">│       │        │</span>  <span class="d">│       │        │</span>  <span class="d">│       │        │</span>     
+ <span class="sel">   4   Left     top right     </span>  <span class="d">│</span>   <span class="d">│       │   </span><span class="v b">4</span><span class="d">    │</span>  <span class="d">│       │   </span><span class="v b">8</span><span class="d">    │</span>  <span class="d">│       │   </span><span class="v b">5</span><span class="d">    │</span>     
+    5   Right    top right       <span class="d">│</span>   <span class="d">│   </span><span class="v b">2</span><span class="d">   ├────────┤</span>  <span class="d">│   </span><span class="v b">1</span><span class="d">   ├────────┤</span>  <span class="d">│   </span><span class="v b">3</span><span class="d">   ├────────┤</span>     
+    6   Left     bottom right    <span class="d">│</span>   <span class="d">│       │   </span><span class="v b">6</span><span class="d">    │</span>  <span class="d">│       │   </span><span class="v b">9</span><span class="d">    │</span>  <span class="d">│       │   </span><span class="v b">7</span><span class="d">    │</span>     
+    7   Right    bottom right    <span class="d">│</span>   <span class="d">│       │        │</span>  <span class="d">│       │        │</span>  <span class="d">│       │        │</span>     
+    8   Middle   top right       <span class="d">│</span>   <span class="d">└───────┴────────┘</span>  <span class="d">└───────┴────────┘</span>  <span class="d">└───────┴────────┘</span>     
+    9   Middle   bottom right    <span class="d">│</span>                                                                  
+  <span class="btn"> Move Up (+) </span> <span class="btn"> Move Down (-) </span> <span class="btn"> Add (a) </span> <span class="btn"> Remove (d) </span> <span class="btn"> Back to my saved order (r) </span>                 
                                                                                                     
-  <span class="d">You pick the screen; the spot follows by itself: a screen&#x27;s first window takes the whole screen,</span>  
-  <span class="d">its second the right half, its third the bottom right. Once every spot is taken, new windows</span>      
-  <span class="d">stack as tabs, round the same order. A screen listed once is never split.</span>                         
-                                                                                                    
-                                                                                                    
+  <span class="d">Every screen is 2x2. Pick each window&#x27;s screen and quarter, in any order; up to four per screen.</span>  
+  <span class="d">A screen&#x27;s first window takes the whole screen; the next ones split it (see How a screen fills).</span>  
+  <span class="d">Once every quarter is taken, new windows stack as tabs, round the same order.</span>                     
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
                                                                                                     
-<span class="hdr"> <span class="a">↑ ↓</span> <span class="d">pick</span>  ·  <span class="a">← →</span> <span class="d">screen</span>  ·  <span class="a">+ -</span> <span class="d">move</span>  ·  <span class="a">a d</span> <span class="d">add/remove</span>  ·  <span class="a">F10</span> <span class="d">save</span>  ·  <span class="a">F1</span> <span class="d">help</span>                   </span></pre></div>
-  
+                                                                                                    
+                                                                                                    
+<span class="hdr"> <span class="a">↑ ↓</span> <span class="d">pick</span>  ·  <span class="a">← →</span> <span class="d">screen</span>  ·  <span class="a">Space</span> <span class="d">quarter</span>  ·  <span class="a">+ -</span> <span class="d">move</span>  ·  <span class="a">a d</span> <span class="d">add/remove</span>  ·  <span class="a">F10</span> <span class="d">save</span>             </span></pre></div>
+  <div class="q note" data-doc="r3-s-tiling"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
+</section>
+
+<section id="fill">
+  <h2>How a screen fills</h2>
+  <p class="prose">Not a page of the app: your rule from round 2, drawn on one screen, two ways. The newest window in each step is green.</p>
+  <div class="term"><pre>                                                                                                    
+  <span class="b">The second window goes to a top quarter: the screen splits left | right</span>                           
+  <span class="m">1 · alone         </span>    <span class="m">2 · top left      </span>    <span class="m">3 · bottom left   </span>    <span class="m">4 · top right     </span>              
+  <span class="d">┌────────────────┐</span><span class="d">    </span><span class="d">┌───────┬────────┐</span><span class="d">    </span><span class="d">┌───────┬────────┐</span><span class="d">    </span><span class="d">┌───────┬────────┐</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│       │        │</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│   </span><span class="v b">2</span><span class="d">   │        │</span><span class="d">    </span><span class="d">│   </span><span class="v b">2</span><span class="d">   │   </span><span class="ok b">4</span><span class="d">    │</span>              
+  <span class="d">│       </span><span class="ok b">1</span><span class="d">        │</span><span class="d"> →  </span><span class="d">│   </span><span class="ok b">2</span><span class="d">   │   </span><span class="v b">1</span><span class="d">    │</span><span class="d"> →  </span><span class="d">├───────┤   </span><span class="v b">1</span><span class="d">    │</span><span class="d"> →  </span><span class="d">├───────┼────────┤</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│   </span><span class="ok b">3</span><span class="d">   │        │</span><span class="d">    </span><span class="d">│   </span><span class="v b">3</span><span class="d">   │   </span><span class="v b">1</span><span class="d">    │</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│       │        │</span>              
+  <span class="d">└────────────────┘</span><span class="d">    </span><span class="d">└───────┴────────┘</span><span class="d">    </span><span class="d">└───────┴────────┘</span><span class="d">    </span><span class="d">└───────┴────────┘</span>              
+  <span class="d">Window 2 takes the left side, top to bottom, and pushes window 1 to the right. Window 3 splits</span>    
+  <span class="d">the left side; window 4 splits the right, and window 1 ends in the quarter left over.</span>             
+                                                                                                    
+  <span class="b">The second window goes to a bottom quarter: the screen splits top / bottom</span>                        
+  <span class="m">1 · alone         </span>    <span class="m">2 · bottom right  </span>    <span class="m">3 · bottom left   </span>    <span class="m">4 · top right     </span>              
+  <span class="d">┌────────────────┐</span><span class="d">    </span><span class="d">┌────────────────┐</span><span class="d">    </span><span class="d">┌────────────────┐</span><span class="d">    </span><span class="d">┌───────┬────────┐</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│                │</span><span class="d">    </span><span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       </span><span class="v b">1</span><span class="d">        │</span><span class="d">    </span><span class="d">│       </span><span class="v b">1</span><span class="d">        │</span><span class="d">    </span><span class="d">│   </span><span class="v b">1</span><span class="d">   │   </span><span class="ok b">4</span><span class="d">    │</span>              
+  <span class="d">│       </span><span class="ok b">1</span><span class="d">        │</span><span class="d"> →  </span><span class="d">├────────────────┤</span><span class="d"> →  </span><span class="d">├───────┬────────┤</span><span class="d"> →  </span><span class="d">├───────┼────────┤</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│       </span><span class="ok b">2</span><span class="d">        │</span><span class="d">    </span><span class="d">│   </span><span class="ok b">3</span><span class="d">   │   </span><span class="v b">2</span><span class="d">    │</span><span class="d">    </span><span class="d">│   </span><span class="v b">3</span><span class="d">   │   </span><span class="v b">2</span><span class="d">    │</span>              
+  <span class="d">│                │</span><span class="d">    </span><span class="d">│                │</span><span class="d">    </span><span class="d">│       │        │</span><span class="d">    </span><span class="d">│       │        │</span>              
+  <span class="d">└────────────────┘</span><span class="d">    </span><span class="d">└────────────────┘</span><span class="d">    </span><span class="d">└───────┴────────┘</span><span class="d">    </span><span class="d">└───────┴────────┘</span>              
+  <span class="d">Window 2 takes the bottom, left to right, and pushes window 1 up. Window 3 splits the bottom;</span>     
+  <span class="d">window 4 splits the top. The newest window is green.</span>                                              
+                                                                                                    </pre></div>
+  <div class="q note" data-doc="r3-s-fill"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="save">
   <h2>Saving the order</h2>
-  <p class="prose">A pop-up, like nightForge's. Here you moved the middle screen's split up, from window 8 to window 4.</p>
+  <p class="prose">A pop-up, like nightForge's, with your screens before and after. Here you added a tenth window, on the middle screen's bottom left.</p>
   <div class="term"><pre><span class="hdr"> <span class="v b">windowForge 0.1.0</span><span class="m"> · how windows open and where they go</span>       <span class="m">KognogOS · javier · the order changed</span> </span>
 <span class="bar"> <span class="u">M</span>ode   <span class="u">F</span>loating   <span class="act"> Tiling </span>   <span class="u">H</span>elp ▾   <span class="u">Q</span>uit                                                         </span>
                                                                                                     
                                                                                                     
-                                                                                                    
-                                                                                                    
-      <span class="a">╭─ Save the tiling order? ───────────────────────────────────────────────────────────╮</span>        
-      <span class="a">│</span>                                                                                    <span class="a">│</span>        
-      <span class="a">│</span> <span class="m">Window   1   2   3   4   5   6   7   8   9</span>                                         <span class="a">│</span>        
-      <span class="a">│</span> <span class="d">────────────────────────────────────────────────────────────────────────</span>           <span class="a">│</span>        
-      <span class="a">│</span> Before   M   L   R   L   R   L   R   M   M     <span class="d">M Middle · L Left · R Right</span>         <span class="a">│</span>        
-      <span class="a">│</span> Now      M   L   R   <span class="ok">M   L   R   L   R</span>   M     <span class="d">you moved the Middle&#x27;s</span>              <span class="a">│</span>        
-      <span class="a">│</span>                                                <span class="d">split up, from 8 to 4</span>               <span class="a">│</span>        
-      <span class="a">│</span>                                                                                    <span class="a">│</span>        
-      <span class="a">│</span> <span class="m">Written to</span>    ~/.config/hypeforge/applets/placement.toml                           <span class="a">│</span>        
-      <span class="a">│</span> <span class="m">Backup first</span>  ~/.config/windowforge/backups/   <span class="d">the last 20 are kept</span>                <span class="a">│</span>        
-      <span class="a">│</span> <span class="m">Then</span>          Window Placement reloads: the next window you open                   <span class="a">│</span>        
-      <span class="a">│</span>               follows the new order (open windows stay where they are)             <span class="a">│</span>        
-      <span class="a">│</span>                                                                                    <span class="a">│</span>        
-      <span class="a">│</span>                   <span class="pri"> Save (Enter) </span>    <span class="btn"> Cancel (Esc) </span>                                 <span class="a">│</span>        
-      <span class="a">│</span>                                                                                    <span class="a">│</span>        
-      <span class="a">╰────────────────────────────────────────────────────────────────────────────────────╯</span>        
-                                                                                                    
+  <span class="a">╭─ Save the tiling order? ─────────────────────────────────────────────────────────────────────╮</span>  
+  <span class="a">│</span>                                                                                              <span class="a">│</span>  
+  <span class="a">│</span> <span class="m">Before</span>                                       <span class="m">Now</span>                                             <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">Left          Middle        Right</span>           <span class="d">Left          Middle        Right</span>                <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">┌─────┬──────┐</span> <span class="d">┌─────┬──────┐</span> <span class="d">┌─────┬──────┐</span>    <span class="d">┌─────┬──────┐</span> <span class="d">┌─────┬──────┐</span> <span class="d">┌─────┬──────┐</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span>    <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">│     │  </span><span class="v b">4</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">8</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">5</span><span class="d">   │</span>    <span class="d">│     │  </span><span class="v b">4</span><span class="d">   │</span> <span class="d">│  </span><span class="v b">1</span><span class="d">  │  </span><span class="v b">8</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">5</span><span class="d">   │</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">│  </span><span class="v b">2</span><span class="d">  ├──────┤</span> <span class="d">│  </span><span class="v b">1</span><span class="d">  ├──────┤</span> <span class="d">│  </span><span class="v b">3</span><span class="d">  ├──────┤</span>    <span class="d">│  </span><span class="v b">2</span><span class="d">  ├──────┤</span> <span class="d">├─────┼──────┤</span> <span class="d">│  </span><span class="v b">3</span><span class="d">  ├──────┤</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">│     │  </span><span class="v b">6</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">9</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">7</span><span class="d">   │</span>    <span class="d">│     │  </span><span class="v b">6</span><span class="d">   │</span> <span class="d">│ </span><span class="ok b">10</span><span class="d">  │  </span><span class="v b">9</span><span class="d">   │</span> <span class="d">│     │  </span><span class="v b">7</span><span class="d">   │</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span>    <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="d">│     │      │</span> <span class="a">│</span>  
+  <span class="a">│</span> <span class="d">└─────┴──────┘</span> <span class="d">└─────┴──────┘</span> <span class="d">└─────┴──────┘</span>    <span class="d">└─────┴──────┘</span> <span class="d">└─────┴──────┘</span> <span class="d">└─────┴──────┘</span> <span class="a">│</span>  
+  <span class="a">│</span>                                                                                              <span class="a">│</span>  
+  <span class="a">│</span> <span class="ok">You added window 10:</span> Middle, bottom left. It splits window 1&#x27;s side.                         <span class="a">│</span>  
+  <span class="a">│</span> A backup of the old order is kept; the next window you open follows the new one.             <span class="a">│</span>  
+  <span class="a">│</span> Open windows stay where they are.                                                            <span class="a">│</span>  
+  <span class="a">│</span>                                                                                              <span class="a">│</span>  
+  <span class="a">│</span>                          <span class="pri"> Save (Enter) </span>    <span class="btn"> Cancel (Esc) </span>                                    <span class="a">│</span>  
+  <span class="a">│</span>                                                                                              <span class="a">│</span>  
+  <span class="a">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</span>  
                                                                                                     
                                                                                                     
                                                                                                     
@@ -289,7 +319,7 @@ td code { white-space: nowrap; }
                                                                                                     
                                                                                                     
 <span class="hdr"> <span class="a">Enter</span> <span class="d">save</span>  ·  <span class="a">Esc</span> <span class="d">cancel: nothing is written</span>                                                      </span></pre></div>
-  
+  <div class="q note" data-doc="r3-s-save"><label class="say">Your comments on this screen: what you see, what you'd change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label><p class="saved" aria-live="polite"></p></div>
 </section>
 
 <section id="runs">

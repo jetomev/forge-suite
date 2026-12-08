@@ -4,6 +4,9 @@
 
 ## 2026-12-08
 
+### D-4 · How a 2x2 screen fills, and the undo button (Javier, 8 December, round 2 on the page)
+*"1. Solo window - full screen 2. Solo window: if next window is to the top-left, or top-right it pushes the solo window to the opposite side right or left, and both fill right or left top to bottom. 3. Solo window: next window is to the bottom-left or bottom-right it pushes the solo window to the top and the new one opens on the bottom, and they cover horizontally the window left to right respectively top or bottom. 4. Next ones, well they open where they go, and they push their respective neighbor right or left."* So the first window on a screen has no quarter of its own: it ends in whichever is left over. Drawn step by step on the design page (How a screen fills) for his check. Q7: **keep "Back to my saved order"** (puts the last saved order back).
+
 ### D-3 · Javier's review of the design page, round 1 (Javier, 8 December, on the page)
 **Answered:** three pages, *"Mode the switch, floating (its options), tiling (its options - including placement)"* (Q1) · the switch acts at once (Q2) · which monitor is screen 1/2/3 on the Tiling page (Q5) · Settings page **Windows** under Look (Q8) · Window Rules in a later version (Q9) · 0.1.0 → 1.0.0 → AUR (Q10).
 **Mode drawing:** *"Great as is."*

@@ -9,11 +9,9 @@ T = lambda k: build.term(S[k])
 
 # Each question: its text, then the picks (my recommendation first). Answers save to the page's own
 # store, collection "review", one document per question (q1..q10) and per drawing (s-mode..s-save).
-QS = [   # round 2 (round 1's answers are in docs/DECISIONS.md, D-3; old questions come off, Javier 12/08)
-    ("<b>Tiling, 2x2 on every screen: what does a lonely window do?</b> Every screen gets four quarters and you set the order they fill. When a screen has only one window so far, where does it go? Today the first window takes the whole screen.",
-     ["It fills the free space: 1 window = whole screen, 2 = halves, 3 and 4 = quarters", "Always a quarter, even alone; the rest stay empty"]),
-    ("<b>An undo button for the order.</b> Your order today is the one you set up on October 7. If you play with the order and make a mess, one press puts your last saved order back. Name it <b>\u201cBack to my saved order\u201d</b>?",
-     ["Keep it, with that name", "Drop it, not needed"]),
+QS = [   # round 3 (rounds 1 and 2 are in docs/DECISIONS.md, D-3 and D-4; old questions come off, Javier 12/08)
+    ("<b>Is the drawing in <a href=\"#fill\">How a screen fills</a> your rule?</b> The same rule runs the Tiling page and the save pop-up below.",
+     ["Yes, that's it", "Not quite (I'll say what below)"]),
 ]
 
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
@@ -23,15 +21,14 @@ def question(n, text, picks):
     buttons = "".join(
         f'<button type="button" class="pick" data-pick="{esc(p)}" aria-pressed="false">'
         f'{esc(p)}{" <small>my pick</small>" if i == 0 else ""}</button>' for i, p in enumerate(picks))
-    return (f'<div class="q" data-doc="r2q{n}"><p class="qtext"><span class="qn">{n}</span> {text}</p>'
+    return (f'<div class="q" data-doc="r3q{n}"><p class="qtext"><span class="qn">{n}</span> {text}</p>'
             f'<div class="picks" role="group" aria-label="Question {n} picks">{buttons}</div>'
             f'<label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label>'
             f'<p class="saved" aria-live="polite"></p></div>')
 
 
 def NOTE(doc):
-    return ''   # round 2: back with the redrawn screens
-    return (f'<div class="q note" data-doc="{doc}"><label class="say">Your comments on this screen: what you see, '
+    return (f'<div class="q note" data-doc="r3-{doc}"><label class="say">Your comments on this screen: what you see, '
             f'what you\'d change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label>'
             f'<p class="saved" aria-live="polite"></p></div>')
 
@@ -138,16 +135,16 @@ body = f'''
   <p class="lede prose">How windows open and where they go: floating or tiling, and the options for each. In the terminal, like every Forge app, and the <b>Windows</b> page of hypeForge Settings.</p>
   <p class="prose">Today the floating or tiling switch sits on the bar and in themeForge's Theme Picker. The tiling order is written in a file nobody can edit without a text editor (<code>placement.toml</code>, your order of 7 October). The floating options are fixed in the code. The drawings use your real values today. Every drawing is exactly <b>100 columns</b> wide.</p>
   <nav class="toc" aria-label="Contents">
-    <a href="#questions">Questions</a><a href="#mode">Mode</a><a href="#floating">Floating</a><a href="#tiling">Tiling</a><a href="#save">Save</a><a href="#runs">Where it runs</a><a href="#plan">How it gets built</a>
+    <a href="#questions">Questions</a><a href="#mode">Mode</a><a href="#floating">Floating</a><a href="#tiling">Tiling</a><a href="#fill">How a screen fills</a><a href="#save">Save</a><a href="#runs">Where it runs</a><a href="#plan">How it gets built</a>
   </nav>
 </header>
 
 <section id="questions" class="stack">
   <div class="decide">
-    <h3>Round 1, done · thank you</h3>
-    <p>Your answers are written into windowForge's decisions (D-3). Coming next, after these two: the Floating page with each note beside its setting and no tuck-away, the Tiling page as 2x2 on every screen with the order set freely, and the save pop-up as pictures of your screens. The drawings below are still the old ones.</p>
+    <h3>Rounds 1 and 2, done · thank you</h3>
+    <p>Your answers are in windowForge's decisions (D-3, D-4). Redrawn from them: <b>Floating</b> (notes beside each setting, no tuck-away), <b>Tiling</b> (2x2 on every screen, the order set freely, the "Back to my saved order" button), <b>How a screen fills</b> (new: your rule, step by step) and <b>Saving the order</b> (pictures of your screens). Mode stays as it was. Each redrawn drawing has a comments box under it.</p>
   </div>
-  <h2>Two more questions</h2>
+  <h2>One question</h2>
   <p class="prose">Each one has my picks as buttons, my recommendation first, plus a box for your own words. Pick one, write, or both; tap a picked button again to un-pick it. Everything saves on its own as you go, and I read it straight from this page.</p>
   <p id="save-status" class="status" role="status">Connecting so your answers can save…</p>
   {QUESTIONS}
@@ -157,26 +154,32 @@ body = f'''
   <h2>1 · Mode</h2>
   <p class="prose">The one switch, and what each mode means. Switching moves the open windows too, exactly like the bar's button does today.</p>
   {T("mode")}
-  {NOTE("s-mode")}
 </section>
 
 <section id="floating">
   <h2>2 · Floating</h2>
-  <p class="prose">The things floating mode does that you can now turn or tune. The "Always on" box lists what isn't a setting, so you know it's there.</p>
+  <p class="prose">The two things you can tune in floating mode, each with its note beside it. The "Always on" box lists what isn't a setting, so you know it's there.</p>
   {T("floating")}
   {NOTE("s-floating")}
 </section>
 
 <section id="tiling">
   <h2>3 · Tiling</h2>
-  <p class="prose">Window Placement on or off, which monitor is which, and the fill order. The list on the left is the order; the drawing on the right shows where each window lands on your three screens, and changes as you edit the list.</p>
+  <p class="prose">Window Placement on or off, which monitor is which, and the fill order. Every screen is 2x2; you pick each window's screen and quarter. The list on the left is your order of 7 October, written in quarters (it lands exactly where it does today); the drawing on the right changes as you edit the list.</p>
   {T("tiling")}
   {NOTE("s-tiling")}
 </section>
 
+<section id="fill">
+  <h2>How a screen fills</h2>
+  <p class="prose">Not a page of the app: your rule from round 2, drawn on one screen, two ways. The newest window in each step is green.</p>
+  {T("fill")}
+  {NOTE("s-fill")}
+</section>
+
 <section id="save">
   <h2>Saving the order</h2>
-  <p class="prose">A pop-up, like nightForge's. Here you moved the middle screen's split up, from window 8 to window 4.</p>
+  <p class="prose">A pop-up, like nightForge's, with your screens before and after. Here you added a tenth window, on the middle screen's bottom left.</p>
   {T("save")}
   {NOTE("s-save")}
 </section>

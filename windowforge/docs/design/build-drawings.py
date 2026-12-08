@@ -118,78 +118,135 @@ def s_mode():
 def s_floating():
     L = header("Floating")
     L += [blank,
-          line("  {b:Where new windows open}"),
-          line("    {m:Top-left, under the bar}     {d:your pick, 12/08: the first 16 px in from the corner}"),
-          line("    {b:Step to the next one}        " + choice(["Small", "Medium", "Large"], "Medium")),
-          line("                                {d:24 · 32 (today) · 48 px down and to the right}"),
+          line("  {b:Step to the next one}   " + choice(["Small", "Medium", "Large"], "Medium") +
+               "   {d:24 · 32 · 48 px}"),
+          line("                         {d:each new window opens this far down and to the right of the last}"),
           blank,
-          line("  {b:Win + arrows snap}           " + toggle(True) +
-               "   {d:Win + ← → ↑ ↓ puts the window on that half}"),
-          line("                                       {d:of its screen. Off: they move the focus}"),
-          blank,
-          line("  {b:Tuck away}                   " + toggle(True) +
-               "   {d:click a window in the grid and the floating}"),
-          line("                                       {d:ones covering it step aside (like minimised);}"),
-          line("                                       {d:the taskbar or Win + − brings them back}"),
+          line("  {b:Win + arrows snap}      " + toggle(True) + "   {d:Win + ← → ↑ ↓ puts the window on that half of its screen}"),
+          line("                                    {d:Off: those keys are free for something else}"),
           blank]
     L += [line("  " + r) for r in box("Always on", [
-        "{m:A program's own buttons:} Chrome's and Claude's minimise and maximise work (our Sway).",
-        "{m:Our title bar:} drag to move · middle click tucks away · right click = the window menu.",
+        "{m:New windows:} open near the top-left, on top of the others.",
+        "{m:A click on a window:} brings it to the front; the others go behind it. Nothing is minimised.",
+        "{m:Our title bar:} drag to move · right click = the window menu.",
         "{m:Win + Shift + Space:} floats or un-floats one window by hand, in either mode."], 96)]
     L += [blank, hint("{a:↑ ↓} {d:pick}  ·  {a:← →} {d:choose}  ·  {a:o} {d:on/off}  ·  {a:m t} {d:other pages}  ·  {a:F1} {d:help}")]
     return pad(L)
 
 
-# ---- 3 · Tiling: the screens and the fill order -----------------------------------------------------
+# ---- 3 · Tiling: 2x2 on every screen, the order set freely (D-3) ------------------------------------
 
 NAMES = {1: "Middle", 2: "Left", 3: "Right"}
-SPOT = ["whole screen", "right half", "bottom right"]
-ORDER = [1, 2, 3, 2, 3, 2, 3, 1, 1]   # Javier's order, 10-07: the screens; the spot follows
+Q = {"TL": (0, 0), "TR": (0, 1), "BL": (1, 0), "BR": (1, 1)}
+QWORDS = {"TL": "top left", "TR": "top right", "BL": "bottom left", "BR": "bottom right", None: "whole screen"}
+# Javier's order of 10-07 in quarters: the same places as today (right half = top right, then bottom right)
+ORDER = [(1, None), (2, None), (3, None), (2, "TR"), (3, "TR"), (2, "BR"), (3, "BR"), (1, "TR"), (1, "BR")]
 
 
-def spots(order):
-    seen, out = {}, []
-    for s in order:
-        k = seen.get(s, 0)
-        seen[s] = k + 1
-        out.append((s, SPOT[k]))
+def fill(order, screen):
+    """Javier's rule (D-3): alone = whole screen; the 2nd to a top quarter splits the screen left|right
+    (the first moves to the other side), to a bottom quarter splits it top/bottom (the first moves up);
+    after that each new one takes its quarter and pushes the window that covered it to the other half
+    of that window's room. Returns {(row, col): window number}."""
+    own = {}
+    for n, (s, q) in enumerate(order, 1):
+        if s != screen:
+            continue
+        if not own:
+            own = {c: n for c in Q.values()}
+            continue
+        r, c = Q[q]
+        old = own[(r, c)]
+        cells = [k for k, v in own.items() if v == old]
+        if len(cells) == 4:          # the second window: split by the row it goes to
+            keep = [(r, 1 - c), (1 - r, 1 - c)] if r == 0 else [(0, 0), (0, 1)]
+            mine = [(1 - r, c), (r, c)] if r == 0 else [(1, 0), (1, 1)]
+        else:                        # later: split the room it lands in
+            mine = [(r, c)]
+            keep = [k for k in cells if k != (r, c)]
+        for k in mine:
+            own[k] = n
+        for k in keep:
+            own[k] = old
+    return own
+
+
+def monitor(own, w=18, hi=()):
+    """A screen drawn w × 7 from {(row, col): window}; window numbers in `hi` in green."""
+    H, lw = 7, w // 2 - 1
+    g = [[" "] * w for _ in range(H)]
+    border = [[False] * w for _ in range(H)]
+    for x in range(w):
+        border[0][x] = border[H - 1][x] = True
+    for y in range(H):
+        border[y][0] = border[y][w - 1] = True
+    o = lambda r, c: own.get((r, c))
+    if o(0, 0) != o(0, 1):
+        border[1][lw] = border[2][lw] = True
+    if o(1, 0) != o(1, 1):
+        border[4][lw] = border[5][lw] = True
+    if border[2][lw] or border[4][lw]:
+        border[3][lw] = True
+    if o(0, 0) != o(1, 0):
+        for x in range(0, lw + 1):
+            border[3][x] = True
+    if o(0, 1) != o(1, 1):
+        for x in range(lw, w):
+            border[3][x] = True
+    if not (border[2][lw] or border[4][lw]) and border[3][lw - 1] != border[3][lw + 1]:
+        border[3][lw] = border[3][lw - 1] and border[3][lw + 1]
+    CH = {(0, 1, 0, 1): "─", (1, 0, 1, 0): "│", (0, 1, 1, 0): "┌", (0, 0, 1, 1): "┐", (1, 1, 0, 0): "└",
+          (1, 0, 0, 1): "┘", (1, 1, 1, 0): "├", (1, 0, 1, 1): "┤", (0, 1, 1, 1): "┬", (1, 1, 0, 1): "┴",
+          (1, 1, 1, 1): "┼", (0, 1, 0, 0): "─", (0, 0, 0, 1): "─", (1, 0, 0, 0): "│", (0, 0, 1, 0): "│"}
+    for y in range(H):
+        for x in range(w):
+            if border[y][x]:
+                up = y > 0 and border[y - 1][x]
+                rt = x < w - 1 and border[y][x + 1]
+                dn = y < H - 1 and border[y + 1][x]
+                lf = x > 0 and border[y][x - 1]
+                g[y][x] = CH.get((int(up), int(rt), int(dn), int(lf)), "·")
+    labels = {}
+    for n in set(own.values()):
+        cells = [k for k, v in own.items() if v == n]
+        rows = {k[0] for k in cells}
+        cols = {k[1] for k in cells}
+        y = 3 if len(rows) == 2 else (2 if 0 in rows else 4)
+        x0, x1 = (1, w - 1) if len(cols) == 2 else ((1, lw) if 0 in cols else (lw + 1, w - 1))
+        t = str(n)
+        x = x0 + (x1 - x0 - len(t)) // 2
+        labels[(y, x)] = t
+    if not own:
+        labels[(3, w // 2 - 1)] = "·"
+    out = []
+    for y in range(H):
+        row, x = "", 0
+        while x < w:
+            if (y, x) in labels:
+                t = labels[(y, x)]
+                st = "ok b" if t in hi else ("d" if t == "·" else "v b")
+                row += "{" + st + ":" + t + "}"
+                x += len(t)
+            else:
+                j = x
+                while j < w and (y, j) not in labels:
+                    j += 1
+                seg = "".join(g[y][x:j])
+                row += "{d:" + seg + "}" if seg.strip() else seg
+                x = j
+        out.append(row)
     return out
 
 
-def monitor(screen, order, w=18):
-    """One screen drawn 18 × 7: the numbers of the windows that land in each spot."""
-    nums = {spot: str(i) for i, (s, spot) in enumerate(spots(order), 1) if s == screen}
-    a, b, c = nums.get("whole screen", "·"), nums.get("right half", ""), nums.get("bottom right", "")
-    lw = w // 2 - 1
-    rw = w - lw - 3
-    def cell(t, width):
-        t = t.center(width)
-        return t.replace(t.strip(), "{v b:" + t.strip() + "}") if t.strip() and t.strip() != "·" else t
-    if not b:   # one window: the whole screen
-        rows = ["┌" + "─" * (w - 2) + "┐"] + ["│" + " " * (w - 2) + "│"] * 2 + \
-               ["│" + cell(a, w - 2) + "│"] + ["│" + " " * (w - 2) + "│"] * 2 + ["└" + "─" * (w - 2) + "┘"]
-    else:
-        top = cell(b, rw)
-        bot = cell(c, rw) if c else " " * rw
-        mid = "├" + "─" * rw + "┤" if c else "│" + " " * rw + "│"
-        rows = ["┌" + "─" * lw + "┬" + "─" * rw + "┐",
-                "│" + " " * lw + "│" + top + "│",
-                "│" + " " * lw + mid,
-                "│" + cell(a, lw) + "│" + " " * rw + "│",
-                "│" + " " * lw + "│" + bot + "│",
-                "│" + " " * lw + "│" + " " * rw + "│",
-                "└" + "─" * lw + "┴" + "─" * rw + "┘"]
-        rows[2] = "│" + " " * lw + mid
-    return rows
+def three(order, w=18, gap="  ", hi=()):
+    m = [monitor(fill(order, k), w, hi) for k in (2, 1, 3)]
+    return [gap.join(r[i] for r in m) for i in range(7)]
 
 
 def screens_picture(order):
-    out = ["{m:   Left · DP-2         Middle · DP-3       Right · DP-1}",
-           "{d:   screen 2            screen 1            screen 3}"]
-    m = [monitor(2, order), monitor(1, order), monitor(3, order)]
-    for i in range(7):
-        out.append("  " + "  ".join("{d:" + r[i] + "}" if "{" not in r[i] else r[i] for r in (m[0], m[1], m[2])))
-    return out
+    return (["{m:   Left · DP-2         Middle · DP-3       Right · DP-1}",
+             "{d:   screen 2            screen 1            screen 3}"] +
+            ["  " + r for r in three(order)])
 
 
 def s_tiling():
@@ -198,50 +255,77 @@ def s_tiling():
           line("  {b:Window Placement}  " + toggle(True) + "   {d:Off: Sway's own way (each new window splits the one in focus)}"),
           line("  {b:Your screens}      {fld: 1 · Middle · DP-3 }  {fld: 2 · Left · DP-2 }  {fld: 3 · Right · DP-1 }   {btn: Change (s) }"),
           blank]
-    rows = ["{m:    #   Screen    Spot}"]
-    for i, (s, spot) in enumerate(spots(ORDER), 1):
-        txt = f" {i:>3}   {NAMES[s]:<8}  {spot:<13}"
+    rows = ["{m:    #   Screen   Quarter}"]
+    for i, (s, q) in enumerate(ORDER, 1):
+        txt = f" {i:>3}   {NAMES[s]:<7}  {QWORDS[q]:<13} "
         rows.append("{sel:" + txt + "}" if i == 4 else txt)
     pic = screens_picture(ORDER)
     for i in range(max(len(rows), len(pic))):
         a = rows[i] if i < len(rows) else ""
         b = pic[i] if i < len(pic) else ""
         L.append(line(" " + a + " " * (32 - len(vis(a))) + "{d:│} " + b))
-    L += [line("  {btn: Move Up (+) } {btn: Move Down (-) } {btn: Add (a) } {btn: Remove (d) } {btn: Your 10/07 Order (r) }")]
+    L += [line("  {btn: Move Up (+) } {btn: Move Down (-) } {btn: Add (a) } {btn: Remove (d) } {btn: Back to my saved order (r) }")]
     L += [blank,
-          line("  {d:You pick the screen; the spot follows by itself: a screen's first window takes the whole screen,}"),
-          line("  {d:its second the right half, its third the bottom right. Once every spot is taken, new windows}"),
-          line("  {d:stack as tabs, round the same order. A screen listed once is never split.}")]
-    L += [blank, hint("{a:↑ ↓} {d:pick}  ·  {a:← →} {d:screen}  ·  {a:+ -} {d:move}  ·  {a:a d} {d:add/remove}  ·  {a:F10} {d:save}  ·  {a:F1} {d:help}")]
+          line("  {d:Every screen is 2x2. Pick each window's screen and quarter, in any order; up to four per screen.}"),
+          line("  {d:A screen's first window takes the whole screen; the next ones split it (see How a screen fills).}"),
+          line("  {d:Once every quarter is taken, new windows stack as tabs, round the same order.}")]
+    L += [blank, hint("{a:↑ ↓} {d:pick}  ·  {a:← →} {d:screen}  ·  {a:Space} {d:quarter}  ·  {a:+ -} {d:move}  ·  {a:a d} {d:add/remove}  ·  {a:F10} {d:save}")]
     return pad(L)
 
 
-# ---- Save: a pop-up review, then a backup, then Placement reloads ------------------------------------
+def s_fill():
+    """Not a screen of the app: Javier's rule (D-3) drawn step by step, one screen, two ways."""
+    def strip(order, title):
+        steps = [order[:k] for k in range(1, 5)]
+        mons = [monitor(fill(st, 1), 18, hi=(str(len(st)),)) for st in steps]
+        heads = []
+        for k, st in enumerate(steps, 1):
+            q = st[-1][1]
+            heads.append(f"{k} · " + ("alone" if q is None else QWORDS[q]))
+        out = [line("  {b:" + title + "}"),
+               line("  " + "    ".join("{m:" + h.ljust(18) + "}" for h in heads))]
+        for i in range(7):
+            arrow = " →  " if i == 3 else "    "
+            out.append(line("  " + ("{d:" + arrow + "}").join(m[i] for m in mons)))
+        return out
+    L = [blank]
+    L += strip([(1, None), (1, "TL"), (1, "BL"), (1, "TR")],
+               "The second window goes to a top quarter: the screen splits left | right")
+    L += [line("  {d:Window 2 takes the left side, top to bottom, and pushes window 1 to the right. Window 3 splits}"),
+          line("  {d:the left side; window 4 splits the right, and window 1 ends in the quarter left over.}"), blank]
+    L += strip([(1, None), (1, "BR"), (1, "BL"), (1, "TR")],
+               "The second window goes to a bottom quarter: the screen splits top / bottom")
+    L += [line("  {d:Window 2 takes the bottom, left to right, and pushes window 1 up. Window 3 splits the bottom;}"),
+          line("  {d:window 4 splits the top. The newest window is green.}"), blank]
+    return L
+
+
+# ---- Save: a pop-up review with the screens before and after, then a backup, then Placement reloads --
+
+NOW = ORDER + [(1, "BL")]
+
 
 def s_save():
     L = header("Tiling", right="KognogOS · javier · the order changed")
-    L += [blank] * 4
-    L += [line("      " + r) for r in box("Save the tiling order?", [
-        "",
-        "{m:Window   1   2   3   4   5   6   7   8   9}",
-        "{d:────────────────────────────────────────────────────────────────────────}",
-        "Before   M   L   R   L   R   L   R   M   M     {d:M Middle · L Left · R Right}",
-        "Now      M   L   R   {ok:M   L   R   L   R}   M     {d:you moved the Middle's}",
-        "                                               {d:split up, from 8 to 4}",
-        "",
-        "{m:Written to}    ~/.config/hypeforge/applets/placement.toml",
-        "{m:Backup first}  ~/.config/windowforge/backups/   {d:the last 20 are kept}",
-        "{m:Then}          Window Placement reloads: the next window you open",
-        "              follows the new order (open windows stay where they are)",
-        "",
-        "                  {pri: Save (Enter) }    {btn: Cancel (Esc) }",
-        ""], 86, "a")]
-    L += [blank] * 5
+    L += [blank] * 2
+    before, now = three(ORDER, 14, " "), three(NOW, 14, " ", hi=("10",))
+    rows = ["",
+            "{m:Before}" + " " * 39 + "{m:Now}",
+            "{d:Left          Middle        Right}" + " " * 11 + "{d:Left          Middle        Right}"]
+    rows += [before[i] + "    " + now[i] for i in range(7)]
+    rows += ["",
+             "{ok:You added window 10:} Middle, bottom left. It splits window 1's side.",
+             "A backup of the old order is kept; the next window you open follows the new one.",
+             "Open windows stay where they are.",
+             "",
+             "                         {pri: Save (Enter) }    {btn: Cancel (Esc) }",
+             ""]
+    L += [line("  " + r) for r in box("Save the tiling order?", rows, 96, "a")]
     L += [hint("{a:Enter} {d:save}  ·  {a:Esc} {d:cancel: nothing is written}")]
     return pad(L)
 
 
-SCREENS = {"mode": s_mode(), "floating": s_floating(), "tiling": s_tiling(), "save": s_save()}
+SCREENS = {"mode": s_mode(), "floating": s_floating(), "tiling": s_tiling(), "save": s_save(), "fill": s_fill()}
 
 if __name__ == "__main__":
     for k, v in SCREENS.items():
