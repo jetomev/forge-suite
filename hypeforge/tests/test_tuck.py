@@ -65,3 +65,47 @@ class Tuck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewWindowsInFloatingMode(unittest.TestCase):
+    """Javier, 2026-12-08: "I opened Chrome. Claude minimized by itself … Then I open alacritty, and also the
+    chrome window minimized". A new window is tiled for a moment before the window mode floats it."""
+
+    def setUp(self):
+        self.t = load()
+
+    class Control:
+        def __init__(self, trees):
+            self.trees = list(trees)
+
+        def ask(self, kind, payload=""):
+            return self.trees.pop(0) if len(self.trees) > 1 else self.trees[0]
+
+    def floating_mode(self, mode):
+        from unittest import mock
+        return mock.patch.object(self.t.hfmode, "mode", return_value=mode)
+
+    def test_a_new_window_floated_meanwhile_tucks_nothing(self):
+        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
+        new_tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
+        new_floated = win(2, "Alacritty", 24, 52, 1500, 900, focused=True)
+        waited = []
+        assert self.t.to_tuck(tree([new_tiled], [chrome])) == [1]   # deciding at once: Chrome would vanish
+        control = self.Control([tree([], [chrome, new_floated])])     # what Sway says after the wait
+        with self.floating_mode("floating"):
+            self.assertEqual(self.t.after_focus(control, sleep=waited.append), [])
+        self.assertEqual(waited, [self.t.SETTLE])
+
+    def test_a_really_tiled_window_still_tucks_what_covers_it(self):
+        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
+        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
+        with self.floating_mode("floating"):
+            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=lambda s: None), [1])
+
+    def test_tiling_mode_decides_at_once(self):
+        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
+        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
+        waited = []
+        with self.floating_mode("tiling"):
+            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=waited.append), [1])
+        self.assertEqual(waited, [])
