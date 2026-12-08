@@ -31,7 +31,7 @@ tooltip label { color: @hf_text; }
   border-radius: 4px;
   color: @hf_text;
 }
-#custom-emblem:hover, #custom-clipboard:hover, #custom-layout:hover, #custom-drives:hover, #custom-printers:hover,
+#custom-emblem:hover, #custom-clipboard:hover, #custom-drives:hover, #custom-printers:hover,
 #custom-nightlight:hover, #datetime:hover, #quick:hover { background-color: @hf_pill_hover; }
 
 #custom-emblem {
@@ -60,7 +60,7 @@ tooltip label { color: @hf_text; }
 /* sound, network, Bluetooth: one soft square that opens Quick Settings (K-5) */
 #quick { margin: 4px 1px; border-radius: 4px; }
 #quick > * { margin: 0; padding: 0 6px; }
-#network, #wireplumber, #bluetooth { margin: 0; }
+#network, #wireplumber, #bluetooth, #custom-layout { margin: 0; }
 /* the date, time and bell: one soft square too (D-96) */
 #datetime { margin: 4px 6px 4px 1px; border-radius: 4px; }
 #datetime > * { margin: 0; }

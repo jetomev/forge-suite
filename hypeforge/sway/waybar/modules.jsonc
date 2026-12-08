@@ -12,6 +12,7 @@
   "group/quick": {
     "orientation": "inherit",
     "modules": [
+      "custom/layout",
       "bluetooth",
       "network",
       "wireplumber"

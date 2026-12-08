@@ -8,7 +8,7 @@ window takes the next free spot, side by side (Window Placement's order).
 
 ## How to switch
 
-- **The button on the bar**, next to the clipboard: stacked windows when floating, a grid when tiling.
+- **The button on the bar**, in the group with Bluetooth, network and volume (its first icon, on the left): stacked windows when floating, a grid when tiling.
   One click switches to the other mode; a small message says which one is on now.
 - **Settings → Look** (themeForge): the **Windows** drop-down, then **Apply (F10)**. Switching only the
   windows doesn't restart the bar.

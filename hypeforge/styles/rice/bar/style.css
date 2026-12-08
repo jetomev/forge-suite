@@ -50,7 +50,7 @@ tooltip label { color: @hf_text; }
 }
 #clock { color: @hf_text; font-weight: bold; }
 #mpris { color: @hf_subtext; }
-#custom-cpu:hover, #custom-memory:hover, #custom-disk:hover, #custom-gpu:hover, #custom-temperature:hover, #quick:hover, #custom-clipboard:hover, #custom-layout:hover,
+#custom-cpu:hover, #custom-memory:hover, #custom-disk:hover, #custom-gpu:hover, #custom-temperature:hover, #quick:hover, #custom-clipboard:hover,
 #custom-drives:hover, #custom-printers:hover, #custom-power-panel:hover,
 #custom-nightlight:hover, #custom-tucked:hover, #datetime:hover {
   background-color: @hf_pill_hover; border-radius: 8px;

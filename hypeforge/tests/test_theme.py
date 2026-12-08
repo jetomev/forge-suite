@@ -229,7 +229,8 @@ class TheBarFollowsTheStyle(Base):
         import json
         bar = self.bar_tool()
         shared = json.loads(bar.strip_comments((Path(ht.REPO) / "sway/waybar/modules.jsonc").read_text()))
-        self.assertEqual(shared["group/quick"]["modules"], ["bluetooth", "network", "wireplumber"])
+        # D-130 (Javier, 2026-12-08): the window-mode button joins the group, left of Bluetooth
+        self.assertEqual(shared["group/quick"]["modules"], ["custom/layout", "bluetooth", "network", "wireplumber"])
         self.assertEqual(shared["group/datetime"]["modules"], ["clock", "custom/notifications"])
 
     def test_every_style_places_the_three_shared_pieces_and_none_redefines_their_clicks(self):
