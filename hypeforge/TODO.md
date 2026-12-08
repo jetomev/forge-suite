@@ -24,6 +24,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-08 Win + arrow snaps a floating window to that half of its screen (KDE Plasma's way, his ask), `5fc72c0`; VM exact; live, Sway reloaded (419 tests)
   - [x] 2026-12-08 a program's own minimise / maximise buttons (Chrome, Claude Desktop): our Sway's patch 6, `26f8dcb`; VM proven; on his desktop the new Sway is swapped in (old kept as `sway.before-p6`), starts at his next login
   - [x] 2026-12-08 his first login on it: Claude's own buttons work ✅; found: a new window made the open ones vanish (tuck-away took the new window's tiled moment for a click), fixed `2a59f79`, checked on the desktop
+  - [x] 2026-12-08 where new windows open: Javier picked **top-left, as now** (each next one a step down and right; nothing hidden)
   - [ ] his check on the desktop (B1-B4 in the test sheet, the bar button's two clicks, the four snaps, Chrome's and Claude's own buttons after a logout) **(waiting on Javier)**; then merge into main and the README
   - [ ] the VM: put back its package Sway (`/opt/sway-hypeforge/bin/sway.before-p6`) or rebuild the package with patch 6
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
