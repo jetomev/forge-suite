@@ -221,3 +221,32 @@ def write_checked(path: Path, text: str, same, backups: Path = BACKUPS) -> Path 
         raise OSError("the new file did not read back the same; nothing was changed")
     os.replace(tmp, path)
     return backup
+
+
+def tidy_edit(order: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """The order after an edit in the list (move up/down, another screen), made right again: a screen's
+    first window takes the whole screen; one that stops being first gets the quarter the new first one
+    left, else the first free one. A window that no longer fits (a 5th on a screen) is dropped."""
+    out, seen, spare = [], {}, {}
+    for s, spot in order:
+        mine = seen.setdefault(s, [])
+        if not mine:
+            if spot != WHOLE:
+                spare[s] = spot
+            spot = WHOLE
+        elif spot == WHOLE or spot in mine:
+            free = [q for q in QUARTERS if q not in mine]
+            if not free:
+                continue
+            spot = spare.pop(s) if spare.get(s) in free else free[0]
+        elif len(mine) >= PER_SCREEN:
+            continue
+        mine.append(spot)
+        out.append((s, spot))
+    return out
+
+
+def free_quarters(order: list[tuple[int, str]], screen: int, skip: int | None = None) -> list[str]:
+    """The quarters of a screen no window of the order takes (leaving out entry `skip`, 0-based)."""
+    used = {spot for i, (s, spot) in enumerate(order) if s == screen and i != skip}
+    return [q for q in QUARTERS if q not in used]

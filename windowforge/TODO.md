@@ -16,8 +16,9 @@
 - [x] hypeForge Placement: every screen 2x2, his split rule (D-4), tabs round the leftover quarter; `tests/test_quarters.py` (13, seen failing first)
 - [x] Tuck-away: never in floating mode, no longer an option (D-3)
 - [ ] Ask Javier: the manual tuck-away (middle click on the title bar, the window menu's "Tuck away") in floating mode, keep or drop? (the design dropped the middle-click line without his word)
-- [ ] The three pages and the save pop-up, on forgekit
+- [x] The three pages and the save pop-up, on forgekit (2026-12-08): Mode and Floating act at once (hypeForge's own switch; the file, read fresh by hypeForge); Tiling: Your screens (s), the order list (↑↓ ←→ Space + - a d r) beside the screens drawn, problems shown; Save = Before/Now pictures; then Placement reloads. Manual (4 pages), `main.py --hypeforge`
+- [x] Tests: `tests/test_app.py` (11 Pilot tests, nothing written for real) + settings = 21, all pass; pictures in `docs/screenshots/` (the Save pop-up's first draw wrapped and hid its buttons: widened, seen fixed)
 - [ ] hypeForge Settings: the Windows page under Look; Help
 - [ ] themeForge: the Windows drop-down leaves the Theme Picker (D-1)
-- [ ] Tests seen failing first; pictures; the test computer; then Javier's desktop
+- [ ] The test computer (VM `kognog-hypeforge`), live: the switch, a save + reload; then Javier's desktop
 - [ ] Javier's run → 1.0.0 → release → AUR after his install test
