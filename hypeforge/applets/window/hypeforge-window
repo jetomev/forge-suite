@@ -6,14 +6,17 @@
                                     (a key, the menu, a window rule); Sway itself only gives one to windows
                                     that open floating
     hypeforge-window menu           the title bar's right click: the window menu, by the window
+    hypeforge-window middle         the title bar's middle click: the window in use is tucked away, in the
+                                    tiling mode only (windowForge D-6: never in the floating mode)
     hypeforge-window ACTION ID      what the menu's entries do, to window ID (Sway's con_id):
                                       float · tile · fullscreen · sticky · tuck · close · to N (workspace N)
     hypeforge-window maximize [ID]  the title bar's □ button (our own Sway build, D-111): a floating window
                                     fills its screen's free room (under the bar, inside the gaps); again,
                                     it goes back where it was. No ID: the window in use (the click focused it)
 
-On the title bar (sway/config): a left drag moves the window (Sway's own), a middle click tucks it away
-(our minimise, D-82), a right click opens the menu. Apps that draw their own bar (GNOME's, Claude
+On the title bar (sway/config): a left drag moves the window (Sway's own), a double click maximises it and
+back (our Sway build, D-131), a middle click tucks it away in the tiling mode (our minimise, D-82), a right
+click opens the menu. Apps that draw their own bar (GNOME's, Claude
 Desktop) keep it: Sway marks them "csd" and draws nothing — this never gives them one.
 """
 
@@ -30,6 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "common"))
 from hfsway import GET_TREE, SUBSCRIBE, EVENT_WINDOW, EVENT_WORKSPACE, Sway  # noqa: E402
+import hfmode  # noqa: E402
 
 PANEL = HERE.parent / "panels/hypeforge-panel"
 PIDFILE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "hypeforge-window.pid"
@@ -248,12 +252,23 @@ def act(action: str, con_id: int, workspace: str | None = None) -> bool:
     return all(r.get("success") for r in reply)
 
 
+def middle(mode=None, sway=None) -> bool:
+    """The title bar's middle click (the click focused the window): tuck it away, in the tiling mode only.
+    Javier, 2026-12-08 (windowForge D-6): "tuck-away in floating: no". Returns whether it tucked."""
+    if (mode or hfmode.mode()) == "floating":
+        return False
+    reply = (sway or Sway()).run("move scratchpad")
+    return all(r.get("success") for r in reply)
+
+
 def main() -> int:
     a = sys.argv[1:]
     if a == ["watch"]:
         return watch()
     if a == ["menu"]:
         return menu()
+    if a == ["middle"]:
+        return 0 if middle() else 1
     if a and a[0] == "maximize" and (len(a) == 1 or (len(a) == 2 and a[1].isdigit())):
         return 0 if maximize(int(a[1]) if len(a) == 2 else None) else 1
     if len(a) == 2 and a[0] in COMMANDS and a[1].isdigit():

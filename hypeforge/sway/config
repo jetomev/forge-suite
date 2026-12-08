@@ -239,11 +239,13 @@ input type:keyboard {
     bindsym $mod+a focus parent
 #
 # Title bars (D-110, Javier 2026-10-17): a floating window's title bar, clicked —
-#   left drag: move it (Sway's own) · middle click: tuck it away (our minimise; the bar's tucked icon
-#   brings it back) · right click: the window menu (float / back into the grid, full screen, every
-#   workspace, move to a workspace, tuck away, close). Mouse bindings act on the title bar only.
+#   left drag: move it (Sway's own) · double click (our Sway build, D-131): maximise, again: back ·
+#   middle click: tuck it away (our minimise; the bar's tucked icon brings it back), in the tiling mode
+#   only (windowForge D-6: never in the floating mode) · right click: the window menu (float / back
+#   into the grid, full screen, every workspace, move to a workspace, tuck away, close).
+#   Mouse bindings act on the title bar only.
 #
-    bindsym button2 move scratchpad
+    bindsym button2 focus, exec ~/Programs/forge-suite/hypeforge/applets/window/hypeforge-window middle
     bindsym button3 focus, exec ~/Programs/forge-suite/hypeforge/applets/window/hypeforge-window menu
 
 #

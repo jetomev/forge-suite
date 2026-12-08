@@ -5,7 +5,7 @@ with soft lines between its groups, like the tray's menus (D-105), opening at th
   - a head: the app's icon, the window's title, the app's name
   - Float / Back into the grid · Full screen · Show on every workspace (a floating window)
   - Move to workspace ▸ (every workspace by its name; the one it is on, marked)
-  - Tuck away (our minimise; the bar's tucked icon brings it back) · Close
+  - Tuck away (our minimise; the bar's tucked icon brings it back; tiling mode only, windowForge D-6) · Close
 
 Each entry runs `applets/window/hypeforge-window ACTION ID`, and the menu closes.
 """
@@ -23,6 +23,7 @@ from gi.repository import Gdk, GdkPixbuf, Gtk, Pango  # noqa: E402
 
 sys.path.insert(0, str(panelkit.APPLETS / "common"))
 from hfapps import Matcher, apps  # noqa: E402
+import hfmode  # noqa: E402
 from hficons import Icons  # noqa: E402
 
 WINDOW = panelkit.APPLETS / "window/hypeforge-window"
@@ -191,7 +192,8 @@ def build(look: panelkit.Look, args) -> panelkit.Panel:
 
         # ---- away
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        box.pack_start(entry("Tuck away", run("tuck"), key="middle click"), False, False, 0)
+        if hfmode.mode() != "floating":     # windowForge D-6 (Javier, 2026-12-08): "tuck-away in floating: no"
+            box.pack_start(entry("Tuck away", run("tuck"), key="middle click"), False, False, 0)
         box.pack_start(entry("Close", run("close"), key="Win + Shift + Q", danger=True), False, False, 0)
         root.pack_start(line(), False, False, 0)
         root.pack_start(box, False, False, 0)

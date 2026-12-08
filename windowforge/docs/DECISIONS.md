@@ -4,6 +4,9 @@
 
 ## 2026-12-08
 
+### D-6 · Floating mode: no tuck-away by hand either; a double click on the title bar maximizes (Javier, 8 December, in chat)
+Asked whether the manual tuck-away (a middle click on the title bar, the window menu's "Tuck away") stays in floating mode: *"tuck-away in floating: no"*. And, new: *"in floating, in the top bar double click should maximize the window, and then when maximize double click should bring it to floating again."* So in floating mode the middle click does nothing and the window menu has no "Tuck away" (both stay in tiling mode); a double click on our title bar runs the title bar's maximize button, a second double click puts the window back where it was. Built in hypeForge as D-131 (our Sway's patch 7). Still to ask him: the title bar's own "_" button and a program's own minimize button (patch 6) still tuck away in floating mode.
+
 ### D-5 · The design is approved (Javier, 8 December, in chat)
 On the redrawn page (Floating, Tiling 2x2, How a screen fills, Save with pictures): *"yes! they look good! let's go!"* The design page is done; per his rule it comes down once answered (the drawings stay here in `docs/design/`). Building starts.
 

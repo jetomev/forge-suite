@@ -1,0 +1,124 @@
+From hypeForge (D-131, 2026-12-08): a double click on a floating window's title bar runs `titlebar_double_click`.
+
+diff --git a/include/sway/commands.h b/include/sway/commands.h
+index 439ac65..8b63256 100644
+--- a/include/sway/commands.h
++++ b/include/sway/commands.h
+@@ -191,6 +191,7 @@ sway_cmd cmd_title_align;
+ sway_cmd cmd_titlebar_button;
+ sway_cmd cmd_titlebar_button_hover;
+ sway_cmd cmd_titlebar_buttons;
++sway_cmd cmd_titlebar_double_click;
+ sway_cmd cmd_title_format;
+ sway_cmd cmd_titlebar_border_thickness;
+ sway_cmd cmd_titlebar_padding;
+diff --git a/include/sway/config.h b/include/sway/config.h
+index 9874378..c8eb715 100644
+--- a/include/sway/config.h
++++ b/include/sway/config.h
+@@ -559,6 +559,8 @@ struct sway_config {
+ 	enum titlebar_buttons_mode titlebar_buttons;
+ 	char *titlebar_button_glyph[TITLEBAR_BUTTON_COUNT];
+ 	char *titlebar_button_command[TITLEBAR_BUTTON_COUNT];
++	// hypeForge (D-131): a double click on a floating window's title bar runs this (NULL: nothing)
++	char *titlebar_double_click_command;
+ 	// hypeForge (D-111, patch 2): the button under the pointer lights up; close in its own colours
+ 	bool titlebar_button_hover_set;
+ 	float titlebar_button_hover_bg[4], titlebar_button_hover_text[4];
+diff --git a/sway/commands.c b/sway/commands.c
+index b7c049e..dcd78d3 100644
+--- a/sway/commands.c
++++ b/sway/commands.c
+@@ -93,6 +93,7 @@ static const struct cmd_handler handlers[] = {
+ 	{ "titlebar_button", cmd_titlebar_button },
+ 	{ "titlebar_button_hover", cmd_titlebar_button_hover },
+ 	{ "titlebar_buttons", cmd_titlebar_buttons },
++	{ "titlebar_double_click", cmd_titlebar_double_click },
+ 	{ "titlebar_padding", cmd_titlebar_padding },
+ 	{ "unbindcode", cmd_unbindcode },
+ 	{ "unbindgesture", cmd_unbindgesture },
+diff --git a/sway/commands/titlebar_buttons.c b/sway/commands/titlebar_buttons.c
+index f428d8b..919a7d7 100644
+--- a/sway/commands/titlebar_buttons.c
++++ b/sway/commands/titlebar_buttons.c
+@@ -82,3 +82,19 @@ struct cmd_results *cmd_titlebar_button_hover(int argc, char **argv) {
+ 	config->titlebar_button_hover_set = true;
+ 	return cmd_results_new(CMD_SUCCESS, NULL);
+ }
++
++// hypeForge (D-131, Javier 2026-12-08): "in the top bar double click should maximize the window, and
++// then when maximize double click should bring it to floating again."
++//
++//   titlebar_double_click <command…>
++//       the Sway command a double click on a floating window's title bar runs, on that window
++//       (not on its buttons; a single click and a drag stay Sway's own: they move the window)
++struct cmd_results *cmd_titlebar_double_click(int argc, char **argv) {
++	struct cmd_results *error = NULL;
++	if ((error = checkarg(argc, "titlebar_double_click", EXPECTED_AT_LEAST, 1))) {
++		return error;
++	}
++	free(config->titlebar_double_click_command);
++	config->titlebar_double_click_command = join_args(argv, argc);
++	return cmd_results_new(CMD_SUCCESS, NULL);
++}
+diff --git a/sway/config.c b/sway/config.c
+index f4d5632..93467a4 100644
+--- a/sway/config.c
++++ b/sway/config.c
+@@ -111,6 +111,7 @@ void free_config(struct sway_config *config) {
+ 		free(config->titlebar_button_glyph[i]);
+ 		free(config->titlebar_button_command[i]);
+ 	}
++	free(config->titlebar_double_click_command);
+ 
+ 	// TODO: handle all currently unhandled lists as we add implementations
+ 	if (config->symbols) {
+@@ -287,6 +288,7 @@ static void config_defaults(struct sway_config *config) {
+ 	config->title_align = ALIGN_LEFT;
+ 	// hypeForge (D-111): off unless the config says `titlebar_buttons floating|all`
+ 	config->titlebar_buttons = TITLEBAR_BUTTONS_NONE;
++	config->titlebar_double_click_command = NULL;
+ 	config->titlebar_button_hover_set = false;
+ 	config->titlebar_button_glyph[TITLEBAR_BUTTON_MINIMIZE] = strdup("\u2013");
+ 	config->titlebar_button_glyph[TITLEBAR_BUTTON_MAXIMIZE] = strdup("\u25a1");
+diff --git a/sway/input/seatop_default.c b/sway/input/seatop_default.c
+index 4aef283..ac5bd1d 100644
+--- a/sway/input/seatop_default.c
++++ b/sway/input/seatop_default.c
+@@ -474,6 +474,36 @@ static void handle_button(struct sway_seat *seat, uint32_t time_msec,
+ 		}
+ 	}
+ 
++	// hypeForge (D-131): a second left press on the same floating window's title bar, soon and
++	// close to the first, runs `titlebar_double_click` on it instead of starting a move. The first
++	// press still starts a move, so a single click and a drag behave as they always did.
++	if (cont && on_titlebar && is_floating_or_child && !is_fullscreen_or_child &&
++			button == BTN_LEFT && state == WL_POINTER_BUTTON_STATE_PRESSED &&
++			config->titlebar_double_click_command) {
++		static size_t last_id = 0;
++		static uint32_t last_msec = 0;
++		static double last_x = 0, last_y = 0;
++		struct sway_container *top = container_toplevel_ancestor(cont);
++		double x = cursor->cursor->x, y = cursor->cursor->y;
++		double dx = x - last_x, dy = y - last_y;
++		if (last_id == top->node.id && time_msec - last_msec <= 400 &&
++				dx >= -6 && dx <= 6 && dy >= -6 && dy <= 6) {
++			last_id = 0;
++			list_t *res_list = execute_command(
++				config->titlebar_double_click_command, seat, top);
++			for (int i = 0; i < res_list->length; ++i) {
++				free_cmd_results(res_list->items[i]);
++			}
++			list_free(res_list);
++			transaction_commit_dirty();
++			return;
++		}
++		last_id = top->node.id;
++		last_msec = time_msec;
++		last_x = x;
++		last_y = y;
++	}
++
+ 	// Handle beginning floating move
+ 	if (cont && is_floating_or_child && !is_fullscreen_or_child &&
+ 			state == WL_POINTER_BUTTON_STATE_PRESSED &&

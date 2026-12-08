@@ -296,7 +296,8 @@ class FloatingView(VerticalScroll):
         box = Static("[$forge-muted]New windows:[/] open near the top-left, on top of the others.\n"
                      "[$forge-muted]A click on a window:[/] brings it to the front; the others go behind it. "
                      "Nothing is minimised.\n"
-                     "[$forge-muted]Our title bar:[/] drag to move · right click = the window menu.\n"
+                     "[$forge-muted]Our title bar:[/] drag to move · double click = maximize, again = back · "
+                     "right click = the window menu.\n"
                      "[$forge-muted]Win + Shift + Space:[/] floats or un-floats one window by hand, in either mode.",
                      classes="wf-box")
         box.border_title = "Always on"

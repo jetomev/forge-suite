@@ -6,7 +6,7 @@ program (10-10: a click on macOS's menu bar opened nothing on the hidden screen)
 Wayland protocol directly (the zwlr_virtual_pointer_v1 extension, which Sway offers), so the bar
 and the panels get a real pointer, exactly as from a mouse. Python standard library only.
 
-    fake-pointer.py X Y [--click] [--button left|middle|right] [--drag X2 Y2] [--hold S] [--rest S] [--width W --height H]
+    fake-pointer.py X Y [--click] [--button left|middle|right] [--drag X2 Y2] [--double] [--hold S] [--rest S] [--width W --height H]
                                                                        (X, Y in the screens' layout, pixels)
 
 --drag presses at X Y, moves to X2 Y2 in small steps and lets go there (a window dragged by its title
@@ -77,6 +77,7 @@ def main() -> int:
     ap.add_argument("--click", action="store_true")
     ap.add_argument("--button", choices=list(BUTTONS), default="left")
     ap.add_argument("--drag", type=int, nargs=2, metavar=("X2", "Y2"))
+    ap.add_argument("--double", action="store_true", help="two quick clicks (a double click)")
     ap.add_argument("--width", type=int, default=2560, help="the screens' layout, all screens together")
     ap.add_argument("--height", type=int, default=1440)
     ap.add_argument("--hold", type=float, default=0.5, help="seconds the mouse stays plugged in afterwards")
@@ -115,7 +116,14 @@ def main() -> int:
         w.roundtrip(next(sync))
 
     move(a.x, a.y)
-    if a.click or a.drag:
+    if a.double:
+        time.sleep(a.rest)
+        for _ in range(2):
+            button(1)
+            time.sleep(0.05)
+            button(0)
+            time.sleep(0.08)
+    elif a.click or a.drag:
         time.sleep(a.rest)
         button(1)
         time.sleep(0.15)

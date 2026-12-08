@@ -67,7 +67,7 @@ class TheClicks(unittest.TestCase):
         self.conf = (REPO / "sway/config").read_text()
 
     def test_the_title_bar_clicks(self):
-        self.assertRegex(self.conf, r"\n\s*bindsym button2 move scratchpad\n")
+        self.assertRegex(self.conf, r"\n\s*bindsym button2 focus, exec \S*applets/window/hypeforge-window middle\n")
         self.assertRegex(self.conf, r"\n\s*bindsym button3 focus, exec \S*applets/window/hypeforge-window menu\n")
         self.assertNotRegex(self.conf, r"bindsym (--whole-window|--border) button[23]",
                             "the clicks are for the title bar only, never inside a window")
@@ -83,3 +83,34 @@ class TheClicks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheMiddleClick(unittest.TestCase):
+    """windowForge D-6 / D-131 (Javier, 2026-12-08): "tuck-away in floating: no"."""
+
+    class FakeSway:
+        def __init__(self):
+            self.sent = []
+
+        def run(self, cmd):
+            self.sent.append(cmd)
+            return [{"success": True}]
+
+    def test_floating_mode_tucks_nothing(self):
+        s = self.FakeSway()
+        self.assertFalse(win.middle("floating", s))
+        self.assertEqual(s.sent, [])
+
+    def test_tiling_mode_tucks_the_window_away(self):
+        s = self.FakeSway()
+        self.assertTrue(win.middle("tiling", s))
+        self.assertEqual(s.sent, ["move scratchpad"])
+
+
+class TheDoubleClick(unittest.TestCase):
+    def test_the_title_bar_double_click_maximizes(self):
+        conf = (REPO / "sway/config-buttons").read_text()
+        self.assertRegex(conf, r"\n\s*titlebar_double_click exec \S*applets/window/hypeforge-window maximize\n")
+
+    def test_our_sway_carries_the_patch(self):
+        self.assertTrue((REPO / "sway-hypeforge/0007-titlebar-double-click.patch").is_file())

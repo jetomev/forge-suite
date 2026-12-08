@@ -26,6 +26,8 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-08 his first login on it: Claude's own buttons work ✅; found: a new window made the open ones vanish (tuck-away took the new window's tiled moment for a click), fixed `2a59f79`, checked on the desktop
   - [x] 2026-12-08 where new windows open: Javier picked **top-left, as now** (each next one a step down and right; nothing hidden)
   - [ ] his check on the desktop (B1-B4 in the test sheet, the bar button's two clicks, the four snaps, Chrome's and Claude's own buttons after a logout) **(waiting on Javier)**; then merge into main and the README
+  - [x] 2026-12-08 D-131: double click on a floating title bar maximizes / restores (patch 7), no tuck-away by hand in floating mode; bench 33/33 hidden; built and installed on his desktop (old kept as `1.12.before-d131`), on branch `feat/windowforge`
+  - [ ] D-131 on his desktop: his relogin, then the double click and middle click switched on live **(waiting on Javier, 2026-12-08)**; merge into main afterwards
   - [ ] the VM: put back its package Sway (`/opt/sway-hypeforge/bin/sway.before-p6`) or rebuild the package with patch 6
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new

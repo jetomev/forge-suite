@@ -7,8 +7,8 @@ real watcher (applets/window/hypeforge-window watch), stand-in windows and a fak
   - a window made to float by a rule, or by Win + Shift + Space, gets the title bar; back in the grid it
     loses it; a window that draws its own bar never gets ours, but Alacritty (every Forge app), which
     asks to and draws none, does
-  - left drag on the title bar moves the window; a middle click tucks it away (a tiled window's top
-    edge does nothing); a right click opens the window menu for that window, a right click inside the
+  - left drag on the title bar moves the window; a middle click tucks it away in the tiling mode only
+    (D-6; a tiled window's top edge does nothing); a right click opens the window menu for that window, a right click inside the
     window doesn't
   - the menu's actions: back into the grid, float, to workspace 2
   - the real desktop is untouched
@@ -17,7 +17,8 @@ real watcher (applets/window/hypeforge-window watch), stand-in windows and a fak
 
 --ours (D-111): hypeForge's own Sway build (~/.local/opt/sway-hypeforge/current) with the real button lines
 (sway/config-buttons): the three buttons drawn; close, minimise, maximise and back again by a click; a
-drag between them still moves the window.
+double click on the title bar maximises and back (D-131), a single one doesn't; a drag between them still
+moves the window. HYPEFORGE_SWAY_BIN=<path> tests a build not yet installed.
 
 Writes logs/titlebar-bench.png (the window menu open) for a look.
 """
@@ -48,17 +49,23 @@ def title_bar_lines() -> str:
     text = (HERE / "sway/config").read_text()
     keep = [l.strip() for l in text.splitlines()
             if re.match(r"\s*(bindsym (button2|button3|\$mod\+Shift\+space)|floating_modifier)\b", l)]
-    return "set $mod Mod4\n" + "\n".join(keep) + "\n"
+    return here("set $mod Mod4\n" + "\n".join(keep) + "\n")
 
 
-OURS = Path.home() / ".local/opt/sway-hypeforge/current/bin/sway"
+def here(lines: str) -> str:
+    """The config's applet paths pointed at this copy of hypeForge, so the bench tests the code beside it."""
+    return lines.replace("~/Programs/forge-suite/hypeforge", str(HERE))
+
+
+# HYPEFORGE_SWAY_BIN: a build not yet installed (a patch being made), instead of the installed one
+OURS = Path(os.environ.get("HYPEFORGE_SWAY_BIN") or Path.home() / ".local/opt/sway-hypeforge/current/bin/sway")
 
 
 def button_lines() -> str:
     """sway/config-buttons without its include: the lines only our build reads (their colours are the
     theme's $hf_… variables, set by the look's sway.conf the bench includes first)."""
-    return "\n".join(l for l in (HERE / "sway/config-buttons").read_text().splitlines()
-                     if l.startswith("titlebar_button")) + "\n"
+    return here("\n".join(l for l in (HERE / "sway/config-buttons").read_text().splitlines()
+                          if l.startswith("titlebar_")) + "\n")
 
 
 def main() -> int:
@@ -221,7 +228,11 @@ def main() -> int:
         mouse(t0["rect"]["x"] + 60, t0["rect"]["y"] + 1, "--click", "--button", "middle")
         check(not wins()["tiled"]["scratch"], "a middle click at a tiled window's top edge does nothing")
         mouse(x, y, "--click", "--button", "middle")
-        check(wins()["by-rule"]["scratch"], "a middle click on the title bar tucks it away")
+        check(not wins()["by-rule"]["scratch"], "floating mode: a middle click on the title bar tucks nothing (D-6)")
+        (conf / "hypeforge/applets/layout.toml").write_text('mode = "tiling"\n')
+        mouse(x, y, "--click", "--button", "middle")
+        check(wins()["by-rule"]["scratch"], "tiling mode: a middle click on the title bar tucks it away")
+        (conf / "hypeforge/applets/layout.toml").unlink()
         msg('[app_id="by-rule"] scratchpad show')
         time.sleep(0.5)
 
@@ -270,6 +281,21 @@ def main() -> int:
             back = wins()["by-rule"]["rect"]
             check(abs(back["x"] - before["x"]) <= 2 and abs(back["y"] - before["y"]) <= 2 and abs(back["width"] - before["width"]) <= 4,
                   f"□ again puts it back ({back['x']},{back['y']} {back['width']}×{back['height']} vs {before['x']},{before['y']} {before['width']}×{before['height']})")
+            # a double click on the title bar (patch 7, D-131): maximise, and again: back
+            n = wins()["by-rule"]
+            x, y = n["rect"]["x"] + 60, n["rect"]["y"] - n["deco_rect"]["height"] // 2
+            mouse(x, y, "--double")
+            big = wins()["by-rule"]["rect"]
+            check(big["width"] > 1100 and big["height"] > 550, f"a double click on the title bar maximises it ({big['width']}×{big['height']})")
+            m = wins()["by-rule"]
+            mouse(m["rect"]["x"] + 60, m["rect"]["y"] - m["deco_rect"]["height"] // 2, "--double")
+            back = wins()["by-rule"]["rect"]
+            check(abs(back["x"] - before["x"]) <= 2 and abs(back["y"] - before["y"]) <= 2 and abs(back["width"] - before["width"]) <= 4,
+                  f"a double click again puts it back ({back['x']},{back['y']} {back['width']}×{back['height']})")
+            mouse(x, y, "--click")
+            time.sleep(0.5)
+            one = wins()["by-rule"]["rect"]
+            check(one == back, "a single click maximises nothing")
             n = wins()["by-rule"]
             x, y = n["rect"]["x"] + 60, n["rect"]["y"] - n["deco_rect"]["height"] // 2
             mouse(x, y, "--drag", x + 80, y + 40)

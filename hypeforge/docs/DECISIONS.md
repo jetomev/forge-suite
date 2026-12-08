@@ -5,7 +5,15 @@
 
 ---
 
-## 2026-12-07
+## 2026-12-08
+
+### D-131 · A double click on a floating window's title bar maximizes it, again puts it back; no tuck-away by hand in floating mode (Javier)
+Javier, 2026-12-08 (windowForge D-6): *"tuck-away in floating: no"* and *"in floating, in the top bar double click should maximize the window, and then when maximize double click should bring it to floating again."*
+- **Our Sway's patch 7** (`sway-hypeforge/0007-titlebar-double-click.patch`): a new config command `titlebar_double_click <command>`. Two left presses on the same floating window's title bar within 400 ms and 6 px run it; a single press still starts the drag. Stock Sway has no double click at all.
+- `sway/config-buttons`: `titlebar_double_click exec … hypeforge-window maximize`, the same toggle as the title bar's maximize button (D-110).
+- Floating mode: the middle click on the title bar does nothing (`hypeforge-window middle`), the window menu shows no "Tuck away"; tiling mode keeps both.
+- A Sway without patch 7 shows its red error bar for the unknown line, so the new build goes in before the line goes live. Bench: `scripts/titlebar-bench.py --ours` (double click maximizes, again restores, one click doesn't; middle click in both modes).
+
 
 ### D-130 · Floating windows by default; one switch for floating or tiling, on the bar and on the Look page (Javier)
 Javier, 2026-12-07 (through the HomeLab: Middle-Earth session): *"Can we make by default sway, have floating windows from the gecko, and in the Look settings have a way to switch to tiling? and also have an icon in the tray to switch between tiling and floating, please. I would really like to have floating windows to accommodate to my liking."* Then, on the plan: *"Let's go!"* and *"remember we have the Virtual Machines to test first"*.

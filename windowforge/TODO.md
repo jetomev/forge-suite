@@ -15,7 +15,9 @@
 - [x] hypeForge reads the floating options: the step, snapping on/off; hfmode keeps them when the bar's button switches the mode
 - [x] hypeForge Placement: every screen 2x2, his split rule (D-4), tabs round the leftover quarter; `tests/test_quarters.py` (13, seen failing first)
 - [x] Tuck-away: never in floating mode, no longer an option (D-3)
-- [ ] Ask Javier: the manual tuck-away (middle click on the title bar, the window menu's "Tuck away") in floating mode, keep or drop? (the design dropped the middle-click line without his word)
+- [x] Asked Javier 2026-12-08: the manual tuck-away in floating mode → **no** (D-6); and new: double click on the title bar = maximize, again = back (hypeForge D-131, our Sway's patch 7; bench 33/33 on a hidden screen)
+- [ ] Ask Javier: the title bar's "_" button and a program's own minimize button (patch 6) still tuck away in floating mode — keep or stop? (asked 2026-12-08)
+- [ ] His try on this desktop: the patched Sway installed 2026-12-08 (old kept as `1.12.before-d131`); after his relogin, the double click and middle click switched on live from this copy **(waiting on Javier)**
 - [x] The three pages and the save pop-up, on forgekit (2026-12-08): Mode and Floating act at once (hypeForge's own switch; the file, read fresh by hypeForge); Tiling: Your screens (s), the order list (↑↓ ←→ Space + - a d r) beside the screens drawn, problems shown; Save = Before/Now pictures; then Placement reloads. Manual (4 pages), `main.py --hypeforge`
 - [x] Tests: `tests/test_app.py` (11 Pilot tests, nothing written for real) + settings = 21, all pass; pictures in `docs/screenshots/` (the Save pop-up's first draw wrapped and hid its buttons: widened, seen fixed)
 - [ ] hypeForge Settings: the Windows page under Look; Help

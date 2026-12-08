@@ -9,4 +9,5 @@ These act **at once**; no Save needed.
 
 - New windows open near the top-left, on top of the others.
 - A click on a window brings it to the front; the others go behind it. Nothing is minimised.
-- Our title bar: drag to move, right click for the window menu.
+- Our title bar: drag to move, double click to maximize (double click again to put it back), right click for the window menu.
+- Nothing is tucked away: a middle click on the title bar does nothing, and the window menu has no "Tuck away" (both are for tiling mode).
