@@ -8,12 +8,14 @@
 - [x] Javier's review, round 1 (D-3): 6 answered, 4 drawings commented
 - [x] Round 2 (D-4): how a 2x2 screen fills; keep "Back to my saved order"
 - [x] Redrawn: Floating (notes beside, no tuck-away), Tiling (2x2, free order), How a screen fills (new), Save (pictures)
-- [ ] Round 3: his check of the redraw **(waiting on Javier)**
-- [ ] Build follow-ups from D-3/D-4: `settings.py` order becomes (screen, quarter) pairs; hypeForge Placement learns quarters and the split rule; tuck-away off in floating mode
+- [x] Round 3: approved, "yes! they look good! let's go!" (D-5); the page taken down
 
 ## Phase 1 · Build
-- [ ] The settings: the mode and floating options (`layout.toml`, shared with hfmode), Placement's file (screens, the fill order as screens, D-2), backups
-- [ ] hypeForge reads the floating options: the step, snapping on/off, tuck-away on/off; hfmode keeps them when the bar's button switches the mode
+- [x] The settings: the mode and floating options (`layout.toml`, shared with hfmode), Placement's file (screens, each window's screen + quarter, D-3/D-4; old names still read), backups
+- [x] hypeForge reads the floating options: the step, snapping on/off; hfmode keeps them when the bar's button switches the mode
+- [x] hypeForge Placement: every screen 2x2, his split rule (D-4), tabs round the leftover quarter; `tests/test_quarters.py` (13, seen failing first)
+- [x] Tuck-away: never in floating mode, no longer an option (D-3)
+- [ ] Ask Javier: the manual tuck-away (middle click on the title bar, the window menu's "Tuck away") in floating mode, keep or drop? (the design dropped the middle-click line without his word)
 - [ ] The three pages and the save pop-up, on forgekit
 - [ ] hypeForge Settings: the Windows page under Look; Help
 - [ ] themeForge: the Windows drop-down leaves the Theme Picker (D-1)

@@ -92,30 +92,17 @@ class NewWindowsInFloatingMode(unittest.TestCase):
         from unittest import mock
         return mock.patch.object(self.t.hfmode, "mode", return_value=mode)
 
-    def test_a_new_window_floated_meanwhile_tucks_nothing(self):
+    def test_floating_mode_never_tucks_anything(self):
+        """windowForge D-3 (Javier, 2026-12-08): "Tuck away: No. There is no real grid, it is just snapping.
+        New windows open on top of others, clicking on windows bring them to the front, and the others to
+        the back, no minimizing." Even a window really tiled (floated back by hand) tucks nothing."""
         chrome = win(1, "google-chrome", 0, 0, 1500, 900)
-        new_tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
-        new_floated = win(2, "Alacritty", 24, 52, 1500, 900, focused=True)
+        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
+        assert self.t.to_tuck(tree([tiled], [chrome])) == [1]        # tiling mode would tuck Chrome
         waited = []
-        assert self.t.to_tuck(tree([new_tiled], [chrome])) == [1]   # deciding at once: Chrome would vanish
-        control = self.Control([tree([], [chrome, new_floated])])     # what Sway says after the wait
         with self.floating_mode("floating"):
-            self.assertEqual(self.t.after_focus(control, sleep=waited.append), [])
-        self.assertEqual(waited, [self.t.SETTLE])
-
-    def test_a_really_tiled_window_still_tucks_what_covers_it(self):
-        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
-        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
-        with self.floating_mode("floating"):
-            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=lambda s: None), [1])
-
-    def test_tuck_away_switched_off_in_windowforge_tucks_nothing(self):
-        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
-        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
-        from unittest import mock
-        with self.floating_mode("tiling"), \
-                mock.patch.object(self.t.hfmode, "options", lambda: {"step": 32, "snap": True, "tuck": False}):
-            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=lambda s: None), [])
+            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=waited.append), [])
+        self.assertEqual(waited, [], "and it doesn't wait first")
 
     def test_tiling_mode_decides_at_once(self):
         chrome = win(1, "google-chrome", 0, 0, 1500, 900)

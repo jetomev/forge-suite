@@ -12,11 +12,9 @@ The rule, on every focus change to a TILED window:
   - one of the same app (a "Save as…" dialog of the window clicked) stays — dialogs never vanish;
   - a sticky window (shown on every workspace) stays.
 
-While the window mode is floating (D-130), a brand-new window starts tiled for a moment, filling the
-screen, until the Window mode applet floats it. Taken for a click, that moment tucked away every window
-already open (Javier, 2026-12-08: "Claude minimized by itself … the chrome window minimized"). So in
-floating mode the rule waits a moment and looks again: a new window is floating by then, and nothing is
-tucked; a window really tiled (floated back by hand) still is.
+Only in the tiling mode. In the floating mode (D-130) nothing is ever tucked away (windowForge D-3,
+Javier, 2026-12-08: "Tuck away: No. There is no real grid, it is just snapping. New windows open on top
+of others, clicking on windows bring them to the front, and the others to the back, no minimizing.").
 
 It also keeps two small records for the rest of the desktop (Javier, 2026-10-11: on the Rice a tucked
 window had no way back you could see):
@@ -50,7 +48,6 @@ TUCKED = RUNTIME / "hypeforge-tucked.json"      # the bar's icon for the tucked 
 SCRATCH = "__i3_scratch"
 BAR_SIGNAL = 14                                 # Waybar redraws the tucked icon on SIGRTMIN+14 (8-13 are taken)
 KEEP_RECENT = 64
-SETTLE = 0.3                                    # seconds, floating mode only: a new window is floated by then
 ICON = "\U000F05B2"                             # nerd font: window-restore (two windows, one coming forward)
 PANEL = Path(os.path.realpath(__file__)).parent.parent / "panels/hypeforge-panel"
 
@@ -106,12 +103,9 @@ def to_tuck(tree: dict) -> list[int]:
 
 
 def after_focus(control, sleep=time.sleep) -> list[int]:
-    """A tiled window got the focus: what to tuck away. In floating mode, only once a new window has had
-    its moment to float (see the top of this file). Nothing when tuck-away is switched off in windowForge."""
-    if not hfmode.options()["tuck"]:
-        return []
+    """A tiled window got the focus: what to tuck away. Nothing in the floating mode (windowForge D-3)."""
     if hfmode.mode() == "floating":
-        sleep(SETTLE)
+        return []
     return to_tuck(control.ask(GET_TREE))
 
 

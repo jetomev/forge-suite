@@ -5,7 +5,7 @@ windowForge edits; hypeForge's applets do the work (D-1, like workspaceForge):
   layout.toml     the window mode (hypeForge D-130) and the floating options. The bar's button and
                   `hypeforge-layout float|tile` write the mode into the same file, keeping the options.
   placement.toml  Window Placement (hypeForge D-47, D-50): on or off, which monitor is screen 1, 2, 3,
-                  and the fill order. Here the order is a list of screens; the spot follows (D-2).
+                  and the fill order: each window's screen and quarter, every screen 2x2 (D-3, D-4).
 
 Python standard library only.
 """
@@ -25,13 +25,17 @@ KEEP_BACKUPS = 20
 
 MODES = ("floating", "tiling")
 STEPS = {"Small": 24, "Medium": 32, "Large": 48}    # px between one new floating window and the next
-SPOTS = ("fill", "right", "under-right")             # a screen's 1st, 2nd and 3rd window (Placement's)
-SPOT_WORDS = {"fill": "whole screen", "right": "right half", "under-right": "bottom right"}
-PER_SCREEN = len(SPOTS)
+QUARTERS = ("top-left", "top-right", "bottom-left", "bottom-right")
+WHOLE = "whole"                                      # a screen's first window: the whole screen (D-4)
+OLD_NAMES = {"fill": WHOLE, "right": "top-right", "under-right": "bottom-right"}   # the same places
+SPOT_WORDS = {WHOLE: "whole screen", "top-left": "top left", "top-right": "top right",
+              "bottom-left": "bottom left", "bottom-right": "bottom right"}
+PER_SCREEN = 4
 
-# Javier's order of 2026-10-07 (placement.toml): the three screens, the right halves of 2 and 3,
-# their bottoms, the main screen split last. As screens; the spots follow.
-HIS_ORDER = [1, 2, 3, 2, 3, 2, 3, 1, 1]
+# Javier's order of 2026-10-07 (placement.toml), in quarters: the same places as today. The three
+# screens, the right halves of 2 and 3, their bottoms, the main screen split last.
+HIS_ORDER = [(1, WHOLE), (2, WHOLE), (3, WHOLE), (2, "top-right"), (3, "top-right"),
+             (2, "bottom-right"), (3, "bottom-right"), (1, "top-right"), (1, "bottom-right")]
 
 
 # ---- the mode and the floating options (layout.toml) -------------------------------------------------
@@ -49,7 +53,6 @@ class Windows:
     mode: str = "floating"     # hypeForge's default since 2026-12-07
     step: int = 32             # px: each new floating window this far down and right of the last
     snap: bool = True          # Win + arrows put a floating window on half its screen
-    tuck: bool = True          # a click on a grid window tucks the floating ones covering it
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Windows":
@@ -63,9 +66,8 @@ class Windows:
             w.mode = data["mode"]
         if isinstance(data.get("step"), int) and 8 <= data["step"] <= 200:
             w.step = data["step"]
-        for k in ("snap", "tuck"):
-            if isinstance(data.get(k), bool):
-                setattr(w, k, data[k])
+        if isinstance(data.get("snap"), bool):
+            w.snap = data["snap"]
         return w
 
     def to_toml(self) -> str:
@@ -75,9 +77,7 @@ class Windows:
                 "# step: px each new window opens down and to the right of the last (24, 32 or 48)\n"
                 f"step = {self.step}\n"
                 "# snap: Win + arrows put a floating window on that half of its screen (false: they move the focus)\n"
-                f"snap = {b(self.snap)}\n"
-                "# tuck: a click on a window in the grid tucks away the floating ones covering it\n"
-                f"tuck = {b(self.tuck)}\n")
+                f"snap = {b(self.snap)}\n")
 
     def save(self, path: Path | None = None, backups: Path = BACKUPS) -> Path | None:
         path = path or APPLETS / "layout.toml"
@@ -94,8 +94,9 @@ PLACEMENT_HEADER = """\
 #
 # Every new window goes to the next free spot, in this order, in whatever workspace is on
 # screen. Once every spot is taken, the next windows go round the same order again as TABS.
-# On each screen the spots come in one order: the whole screen ("fill"), the right half
-# beside it ("right"), the bottom of the right half ("under-right").
+# Every screen is 2x2 (windowForge D-3, D-4): a screen's first window takes the whole screen;
+# the second splits it by where it goes (a top quarter: left | right, a bottom one: top / bottom);
+# each later one takes its quarter and pushes the window covering it to the other half.
 # Dialogs and floating windows are left alone.
 #
 # Edited by windowForge (its Tiling page), which reloads Window Placement after saving.
@@ -107,7 +108,7 @@ PLACEMENT_HEADER = """\
 class Placement:
     enabled: bool = True
     screens: list[str] = field(default_factory=list)      # outputs: screen 1 (the main one), 2, 3…
-    order: list[int] = field(default_factory=lambda: list(HIS_ORDER))   # screens, 1-based (D-2)
+    order: list[tuple[int, str]] = field(default_factory=lambda: list(HIS_ORDER))   # (screen 1-based, spot)
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Placement":
@@ -121,39 +122,44 @@ class Placement:
         p.order = order_from_file(data.get("order", []))
         return p
 
-    def spots(self) -> list[tuple[int, str]]:
-        """Each window's screen and spot, in order (the spot follows the screen, D-2)."""
-        return spots(self.order)
-
     def problems(self) -> list[str]:
         """What would stop a save, in plain words. Empty = fine."""
         out = []
         if not self.order:
             out.append("the order is empty: at least one window needs a place")
         n = len(self.screens) or 3
-        for s in sorted(set(self.order)):
+        seen: dict[int, list[str]] = {}
+        for s, spot in self.order:
+            mine = seen.setdefault(s, [])
             if not 1 <= s <= n:
                 out.append(f"screen {s} doesn't exist (there are {n})")
-            if self.order.count(s) > PER_SCREEN:
-                out.append(f"screen {s} is listed {self.order.count(s)} times; a screen has {PER_SCREEN} spots")
+            elif not mine and spot != WHOLE:
+                out.append(f"screen {s}'s first window takes the whole screen, not the {SPOT_WORDS.get(spot, spot)}")
+            elif mine and spot == WHOLE:
+                out.append(f"screen {s} has its whole screen twice; later windows take a quarter")
+            elif spot in mine and spot != WHOLE:
+                out.append(f"screen {s} has the {SPOT_WORDS[spot]} twice")
+            elif len(mine) >= PER_SCREEN:
+                out.append(f"screen {s} has more than {PER_SCREEN} windows; a screen has 4 quarters")
+            mine.append(spot)
         if len(set(self.screens)) != len(self.screens):
             out.append("a monitor is listed twice in Your screens")
-        return out
+        return list(dict.fromkeys(out))
 
     def to_toml(self) -> str:
         b = "true" if self.enabled else "false"
         screens = ", ".join(f'"{s}"' for s in self.screens)
         rows = []
-        for i, (s, spot) in enumerate(self.spots(), 1):
+        for i, (s, spot) in enumerate(self.order, 1):
             name = self.screens[s - 1] if 0 < s <= len(self.screens) else "?"
-            rows.append(f'  {{ screen = {s}, spot = "{spot}" }},' + " " * (12 - len(spot)) +
+            rows.append(f'  {{ screen = {s}, spot = "{spot}" }},' + " " * (13 - len(spot)) +
                         f"# window {i} · screen {s} ({name}), {SPOT_WORDS[spot]}")
         return (PLACEMENT_HEADER +
                 "\n# false = the applet does nothing and Sway places windows its own way.\n"
                 f"enabled = {b}\n\n"
                 "# The screens in order, as Sway names them (swaymsg -t get_outputs): the first is screen 1.\n"
                 f"screens = [{screens}]\n\n"
-                "# The fill order.\n"
+                "# The fill order: each window's screen and quarter.\n"
                 "order = [\n" + "\n".join(rows) + "\n]\n")
 
     def save(self, path: Path | None = None, backups: Path = BACKUPS) -> Path | None:
@@ -163,36 +169,33 @@ class Placement:
         return write_checked(path, self.to_toml(), lambda p: Placement.load(p) == self, backups)
 
 
-def spots(order: list[int]) -> list[tuple[int, str]]:
-    seen: dict[int, int] = {}
-    out = []
-    for s in order:
-        k = seen.get(s, 0)
-        seen[s] = k + 1
-        out.append((s, SPOTS[min(k, PER_SCREEN - 1)]))
-    return out
-
-
-def order_from_file(rows) -> list[int]:
-    """placement.toml's [{screen, spot}] as a list of screens. A row Placement itself would never
-    use (a spot out of turn on its screen) is dropped, so what windowForge shows is what happens."""
+def order_from_file(rows) -> list[tuple[int, str]]:
+    """placement.toml's [{screen, spot}] as Placement itself reads them (hypeForge's hfplace.tidy): old
+    names as quarters, a screen's first as its whole, a row it could never use dropped. So what
+    windowForge shows is what happens."""
     out, seen = [], {}
     for r in rows if isinstance(rows, list) else []:
         try:
-            s, spot = int(r["screen"]), r["spot"]
+            s, spot = int(r["screen"]), str(r["spot"])
         except (KeyError, TypeError, ValueError):
             continue
-        if spot in SPOTS and SPOTS.index(spot) == seen.get(s, 0):
-            seen[s] = seen.get(s, 0) + 1
-            out.append(s)
+        spot = OLD_NAMES.get(spot, spot)
+        if spot != WHOLE and spot not in QUARTERS:
+            continue
+        mine = seen.setdefault(s, [])
+        if not mine:
+            spot = WHOLE
+        elif spot == WHOLE or spot in mine or len(mine) >= PER_SCREEN:
+            continue
+        mine.append(spot)
+        out.append((s, spot))
     return out
 
 
-def changes(before: list[int], now: list[int]) -> list[int]:
-    """The window numbers (1-based) whose screen or spot differs."""
-    a, b = spots(before), spots(now)
-    return [i + 1 for i in range(max(len(a), len(b)))
-            if (a[i] if i < len(a) else None) != (b[i] if i < len(b) else None)]
+def changes(before: list[tuple[int, str]], now: list[tuple[int, str]]) -> list[int]:
+    """The window numbers (1-based) whose screen or quarter differs."""
+    return [i + 1 for i in range(max(len(before), len(now)))
+            if (before[i] if i < len(before) else None) != (now[i] if i < len(now) else None)]
 
 
 # ---- writing: a backup first, a temporary copy, and it must read back the same ---------------------------

@@ -4,6 +4,9 @@
 
 ## 2026-12-08
 
+### D-5 · The design is approved (Javier, 8 December, in chat)
+On the redrawn page (Floating, Tiling 2x2, How a screen fills, Save with pictures): *"yes! they look good! let's go!"* The design page is done; per his rule it comes down once answered (the drawings stay here in `docs/design/`). Building starts.
+
 ### D-4 · How a 2x2 screen fills, and the undo button (Javier, 8 December, round 2 on the page)
 *"1. Solo window - full screen 2. Solo window: if next window is to the top-left, or top-right it pushes the solo window to the opposite side right or left, and both fill right or left top to bottom. 3. Solo window: next window is to the bottom-left or bottom-right it pushes the solo window to the top and the new one opens on the bottom, and they cover horizontally the window left to right respectively top or bottom. 4. Next ones, well they open where they go, and they push their respective neighbor right or left."* So the first window on a screen has no quarter of its own: it ends in whichever is left over. Drawn step by step on the design page (How a screen fills) for his check. Q7: **keep "Back to my saved order"** (puts the last saved order back).
 

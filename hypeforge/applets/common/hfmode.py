@@ -61,12 +61,13 @@ def set_mode(value: str, path: Path = CONFIG) -> None:
 
 # ---- the floating options, set on windowForge's Floating page (windowForge D-1, 2026-12-08) ----------
 
-OPTIONS = {"step": 32, "snap": True, "tuck": True}   # today's behaviour, when the file says nothing
+OPTIONS = {"step": 32, "snap": True}   # today's behaviour, when the file says nothing
+# (no tuck-away option: the floating mode never tucks, windowForge D-3)
 
 
 def options(path: Path | None = None) -> dict:
-    """step (px between new floating windows), snap (Win + arrows), tuck (tuck-away). Bad or missing
-    values read as today's behaviour."""
+    """step (px between new floating windows), snap (Win + arrows). Bad or missing values read as
+    today's behaviour."""
     out = dict(OPTIONS)
     try:
         with open(path or CONFIG, "rb") as f:
@@ -75,7 +76,6 @@ def options(path: Path | None = None) -> dict:
         return out
     if isinstance(data.get("step"), int) and 8 <= data["step"] <= 200:
         out["step"] = data["step"]
-    for k in ("snap", "tuck"):
-        if isinstance(data.get(k), bool):
-            out[k] = data[k]
+    if isinstance(data.get("snap"), bool):
+        out["snap"] = data["snap"]
     return out
