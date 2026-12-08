@@ -4,7 +4,8 @@
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (side copy `~/Programs/test-copies/forge-suite-window-mode`): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
-- [ ] **Javier's test in the VM `kognog-hypeforge`**, then his desktop, then the merge into main **(waiting on Javier)**
+- [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138
+- [ ] **Javier's check on the desktop** (B1-B4, the bar button, the four snaps, Chrome's own buttons after a logout), then the merge into main and the README **(waiting on Javier)**
 
 ## 2026-10-28 — Javier's tries: everything passed
 - [x] **hypeForge, the Rice pieces 6–11 approved** (D-126): Power keeps its colours and its dimmed screen; Quick Settings and the tray stay one colour
