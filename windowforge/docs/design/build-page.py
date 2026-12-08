@@ -9,27 +9,11 @@ T = lambda k: build.term(S[k])
 
 # Each question: its text, then the picks (my recommendation first). Answers save to the page's own
 # store, collection "review", one document per question (q1..q10) and per drawing (s-mode..s-save).
-QS = [
-    ("<b>Three pages:</b> Mode (the switch), Floating (its options), Tiling (Placement and the order).",
-     ["Yes, three pages", "One long page instead", "Two: Mode + Floating together, then Tiling"]),
-    ("<b>The switch acts at once</b>, like the bar's button, and both stay in step.",
-     ["Yes, at once", "Only when I press Save"]),
-    ("<b>Floating options</b>, only what works today: the step between new windows (24 · 32 · 48 px), Win + arrows snapping on or off, tuck-away on or off. New windows keep starting top-left (your pick today). These act at once too.",
-     ["Yes, these three", "Also let me pick where new windows start", "Fewer: just the step"]),
-    ("<b>The tiling order: you pick the screen, the spot follows.</b> A screen's first window takes the whole screen, its second the right half, its third the bottom right, so the order can never come out impossible. Up to three per screen; fewer is fine (a screen listed once is never split).",
-     ["Yes, screen only, spot follows", "Let me pick the spot too", "Allow more than three per screen"]),
-    ("<b>Which monitor is screen 1, 2 and 3</b> is set on the Tiling page too.",
-     ["Yes, on the Tiling page", "Leave it to workspaceForge", "Its own page"]),
-    ("<b>Saving the order:</b> F10, a pop-up review, a backup, then Placement reloads: the next window you open follows the new order, and open windows stay where they are.",
-     ["Yes, as described", "Also re-place the open windows", "Skip the pop-up, save straight away"]),
-    ("<b>\"Your 10/07 Order\" button</b> puts your current order back in one press.",
-     ["Yes, keep the button", "Call it \"Reset to default\"", "No button needed"]),
-    ("<b>In hypeForge Settings</b> as the <b>Windows</b> page, right under Look.",
-     ["Yes, Windows under Look", "Inside Look, as Window Behavior", "Its own spot at the top"]),
-    ("<b>Window Rules</b> (which apps always float, like the calculator) belong to windowForge too, per D-66, but come in a later version.",
-     ["Later version", "In this first version"]),
-    ("<b>Version:</b> 0.1.0 while it's built, 1.0.0 after your run, then the AUR after your install test.",
-     ["Yes, that path", "Straight to 1.0.0"]),
+QS = [   # round 2 (round 1's answers are in docs/DECISIONS.md, D-3; old questions come off, Javier 12/08)
+    ("<b>Tiling, 2x2 on every screen: what does a lonely window do?</b> Every screen gets four quarters and you set the order they fill. When a screen has only one window so far, where does it go? Today the first window takes the whole screen.",
+     ["It fills the free space: 1 window = whole screen, 2 = halves, 3 and 4 = quarters", "Always a quarter, even alone; the rest stay empty"]),
+    ("<b>An undo button for the order.</b> Your order today is the one you set up on October 7. If you play with the order and make a mess, one press puts your last saved order back. Name it <b>\u201cBack to my saved order\u201d</b>?",
+     ["Keep it, with that name", "Drop it, not needed"]),
 ]
 
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
@@ -39,13 +23,14 @@ def question(n, text, picks):
     buttons = "".join(
         f'<button type="button" class="pick" data-pick="{esc(p)}" aria-pressed="false">'
         f'{esc(p)}{" <small>my pick</small>" if i == 0 else ""}</button>' for i, p in enumerate(picks))
-    return (f'<div class="q" data-doc="q{n}"><p class="qtext"><span class="qn">{n}</span> {text}</p>'
+    return (f'<div class="q" data-doc="r2q{n}"><p class="qtext"><span class="qn">{n}</span> {text}</p>'
             f'<div class="picks" role="group" aria-label="Question {n} picks">{buttons}</div>'
             f'<label class="say">Your words (optional)<textarea rows="2" placeholder="Explain, change it, or add anything…"></textarea></label>'
             f'<p class="saved" aria-live="polite"></p></div>')
 
 
 def NOTE(doc):
+    return ''   # round 2: back with the redrawn screens
     return (f'<div class="q note" data-doc="{doc}"><label class="say">Your comments on this screen: what you see, '
             f'what you\'d change<textarea rows="4" placeholder="Write anything about this drawing…"></textarea></label>'
             f'<p class="saved" aria-live="polite"></p></div>')
@@ -159,14 +144,10 @@ body = f'''
 
 <section id="questions" class="stack">
   <div class="decide">
-    <h3>Your words, 8 December</h3>
-    <p><em>"What do you think about adding Window Behavior, and inside of it first of all the switch for either Floating Windows or Tiling Windows. And then for each, options based on what we are allowing them to do."</em> And on the tiling grid: <em>"where we can decide how the … spaces of the screen should behave? meaning the order in which the windows place themselves as they open?"</em></p>
+    <h3>Round 1, done · thank you</h3>
+    <p>Your answers are written into windowForge's decisions (D-3). Coming next, after these two: the Floating page with each note beside its setting and no tuck-away, the Tiling page as 2x2 on every screen with the order set freely, and the save pop-up as pictures of your screens. The drawings below are still the old ones.</p>
   </div>
-  <div class="decide">
-    <h3>Already decided · Javier, 8 December</h3>
-    <p><b>The name is windowForge</b>, the Windows Forge app your D-66 (9 October) set aside: <em>"Notice I said only workspaces, windows is another Forge app. I like atomized solutions."</em> <b>The Windows drop-down leaves themeForge's Theme Picker</b> once windowForge is done.</p>
-  </div>
-  <h2>Questions for you</h2>
+  <h2>Two more questions</h2>
   <p class="prose">Each one has my picks as buttons, my recommendation first, plus a box for your own words. Pick one, write, or both; tap a picked button again to un-pick it. Everything saves on its own as you go, and I read it straight from this page.</p>
   <p id="save-status" class="status" role="status">Connecting so your answers can save…</p>
   {QUESTIONS}

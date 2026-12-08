@@ -5,7 +5,8 @@
 ## Phase 0 · Design
 - [x] What exists, read on the machine: the mode in `layout.toml` (`hfmode.py`), the floating numbers fixed in `hypeforge-layout` (16 px edge, 32 px step), Win + arrows always snap, tuck-away always on, Placement's `placement.toml` (his order of 10-07), editable by hand only
 - [x] Design page: Mode, Floating, Tiling, Save; 10 questions — `docs/design/v0.1.0-screens.html`, published https://claude.ai/artifact/G6mbv46hTEFjZS5cB1vCuj
-- [ ] **Javier's review** **(waiting on Javier)**
+- [x] Javier's review, round 1 (D-3): 6 answered, 4 drawings commented
+- [ ] Round 2: redraw Floating (text beside, no tuck-away), Tiling (2x2 on every screen, free order), Save (pictures of the screens); explain Q6, Q7 again **(waiting on Javier: what 2x2 means for one window)**
 
 ## Phase 1 · Build
 - [ ] The settings: the mode and floating options (`layout.toml`, shared with hfmode), Placement's file (screens, the fill order as screens, D-2), backups

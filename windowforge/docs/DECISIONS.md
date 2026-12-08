@@ -4,7 +4,15 @@
 
 ## 2026-12-08
 
-### D-2 · The fill order is a list of screens; the spot follows (Claude, in the design for Javier's review)
+### D-3 · Javier's review of the design page, round 1 (Javier, 8 December, on the page)
+**Answered:** three pages, *"Mode the switch, floating (its options), tiling (its options - including placement)"* (Q1) · the switch acts at once (Q2) · which monitor is screen 1/2/3 on the Tiling page (Q5) · Settings page **Windows** under Look (Q8) · Window Rules in a later version (Q9) · 0.1.0 → 1.0.0 → AUR (Q10).
+**Mode drawing:** *"Great as is."*
+**Floating drawing:** *"1. Where windows open: text next to it over the other not under. Your pick text, not needed, no one needs to know. 2. Step to the next one? nice 3. Win + arrows snap: make it an on/off switch, some people maybe want to use those shortcuts for something else 4. Tuck away: No. There is no real grid, it is just snapping. New windows open on top of others, clicking on windows bring them to the front, and the others to the back, no minimizing."*
+**Tiling drawing:** *"Love that windows are going to appear here. make the windows a 2x2 grid all, please. Then the order, yes given by people as they like. Let's see how people like it."* This replaces D-2 (screen only, spot follows): people set the order freely.
+**Save drawing:** *"OK. But showing the actual windows here and the grids will be more friendly."*
+**Not clear yet, to explain again:** Q6 (saving) *"Not sure what you mean… unless you can explain better."* · Q7 (the 10/07 Order button) *"What? I don't get it."* · Q3, Q4 answered in the drawings above.
+
+### D-2 · *(replaced by D-3: the order is set freely)* The fill order is a list of screens; the spot follows (Claude, in the design for Javier's review)
 Window Placement (hypeForge D-50) fills a screen in one fixed sequence: the whole screen, then the right half beside it, then the bottom of the right half, and it only uses a spot once the spots before it on that screen are taken. So the order you can edit is the order of the screens: a screen's first appearance in the list is its whole screen, the second its right half, the third its bottom right, up to three. Fewer is fine (a screen listed once is never split). An order saved this way is always one Placement can follow; nothing can be set that it would silently skip. Question 4 on the design page.
 
 ### D-1 · windowForge: the Windows Forge app of hypeForge D-66 (Javier)
