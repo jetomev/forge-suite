@@ -2,8 +2,9 @@
 """hypeForge applet · Window mode: floating or tiling (D-130, Javier, 2026-12-07).
 
     hypeforge-layout watch     started at login: while the mode is floating, every new window opens
-                               floating, centred on its screen (each next one a step down and right,
-                               so none hides another exactly)
+                               floating, near the top-left corner of its screen, under the bar; each
+                               next one a title bar's height down and right of the one opened before
+                               (the way Windows cascades them; Javier, 2026-12-07)
     hypeforge-layout float     switch to floating: the tiled windows open now float, each where it was
     hypeforge-layout tile      switch to tiling: the windows this mode floated go back into the grid
                                (the ones floating for their own reasons — dialogs, Window Rules, a
@@ -39,7 +40,8 @@ MARK = "_hf_float_"        # + the window's id: windows this mode floated (a lea
                            # bar; one name per window, because a Sway mark is on one window at a time)
 SCRATCH = "__i3_scratch"   # where tucked (minimised) windows wait
 WIDTH, HEIGHT = 0.60, 0.70 # a new floating window: this much of its screen's free room
-STEP, STEPS = 32, 8        # each next window: 32 px down and right, round again after 8
+EDGE = 16                  # the first one: this far from the top-left corner of the free room (under the bar)
+STEP = 32                  # each next one: about a title bar's height down and right of the one before
 SETTLE = 0.05              # seconds: let Window Rules and Sway's own dialog floating act first
 RECHECK = 0.4              # seconds: then the sizes are checked once more (a terminal still answering an
                            # older size can win over the one just set; seen in the VM, 2026-12-07)
@@ -74,20 +76,29 @@ def leave_alone(node, ws) -> bool:
     return ws is None or ws.get("name") == SCRATCH or bool(node.get("fullscreen_mode"))
 
 
-def spot(ws, count: int) -> tuple[int, int, int, int]:
-    """Where window number `count` (0, 1, 2…) floating on workspace `ws` goes: x, y, width, height."""
+def spot(ws, before=None) -> tuple[int, int, int, int]:
+    """Where a new floating window on workspace `ws` goes: x, y, width, height. `before` is the rect of the
+    window this mode floated last there (or None): the new one sits a step down and right of it, or back
+    at the corner when that would run off the screen."""
     r = ws["rect"]
     w, h = int(r["width"] * WIDTH), int(r["height"] * HEIGHT)
-    step = (count % STEPS) * STEP
-    x = r["x"] + (r["width"] - w) // 2 + step
-    y = r["y"] + (r["height"] - h) // 2 + step
+    x, y = r["x"] + EDGE, r["y"] + EDGE
+    if before:
+        nx, ny = before["x"] + STEP, before["y"] + STEP
+        if r["x"] <= nx and nx + w <= r["x"] + r["width"] and r["y"] <= ny and ny + h <= r["y"] + r["height"]:
+            x, y = nx, ny
     return x, y, w, h
 
 
-def floating_here(tree, ws_id: int) -> int:
-    """How many windows this mode has floated on that workspace (for the next one's step)."""
-    return sum(1 for n, ws in windows(tree)
-               if ws and ws.get("id") == ws_id and n.get("type") == "floating_con" and ours(n))
+def last_floated(tree, ws_id: int, skip: int | None = None):
+    """The rect of the newest window this mode floated on that workspace (Sway's ids only grow), or None."""
+    mine = [n for n, ws in windows(tree)
+            if ws and ws.get("id") == ws_id and n.get("type") == "floating_con" and ours(n) and n["id"] != skip]
+    if not mine:
+        return None
+    last = max(mine, key=lambda n: n["id"])
+    r, bar = last["rect"], (last.get("deco_rect") or {}).get("height", 0)
+    return {**r, "y": r["y"] - bar}   # Sway's rect starts under the title bar; the step is from its top
 
 
 def float_cmd(con_id: int, x: int, y: int, w: int, h: int) -> str:
@@ -96,7 +107,10 @@ def float_cmd(con_id: int, x: int, y: int, w: int, h: int) -> str:
 
 
 def recheck(sway, wanted: dict[int, tuple[int, int, int, int]]) -> None:
-    """Put back any window whose size or place drifted from what was set (x, y, w, h by id)."""
+    """A moment later, set each window's place again (x, y, w, h by id), and its size if that slipped.
+    The title bar arrives after the window floats (hypeforge-window adds it), and Sway grows it upward
+    from where the window already is: the first window's title bar ended up off the top of the screen
+    (VM, 2026-12-07). Placed again now, the title bar is counted, and the window sits where it should."""
     if not wanted:
         return
     time.sleep(RECHECK)
@@ -106,9 +120,9 @@ def recheck(sway, wanted: dict[int, tuple[int, int, int, int]]) -> None:
         if not want or node.get("type") != "floating_con":
             continue
         r = node["rect"]
-        if abs(r["width"] - want[2]) > 2 or abs(r["height"] - want[3]) > 40:   # height: the title bar counts
-            fixes.append(f"[con_id={node['id']}] resize set width {want[2]} px height {want[3]} px, "
-                         f"move absolute position {want[0]} px {want[1]} px")
+        size = (f"resize set width {want[2]} px height {want[3]} px, "
+                if abs(r["width"] - want[2]) > 2 or abs(r["height"] - want[3]) > 40 else "")  # the title bar counts
+        fixes.append(f"[con_id={node['id']}] {size}move absolute position {want[0]} px {want[1]} px")
     if fixes:
         sway.run(*fixes)
 
@@ -126,7 +140,7 @@ def float_new(sway, con_id: int) -> None:
             continue
         if node.get("type") != "con" or leave_alone(node, ws):
             return
-        where = spot(ws, floating_here(tree, ws["id"]))
+        where = spot(ws, last_floated(tree, ws["id"], skip=con_id))
         sway.run(float_cmd(con_id, *where))
         recheck(sway, {con_id: where})
         return

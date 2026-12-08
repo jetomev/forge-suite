@@ -100,16 +100,43 @@ class NewWindows(unittest.TestCase):
             lay.float_new(sway, con_id)
         return sway.commands
 
-    def test_floating_a_new_tiled_window_floats_centred_and_marked(self):
+    def test_the_first_one_opens_near_the_top_left_corner_under_the_bar_and_marked(self):
+        """Javier, 2026-12-07: "They should open almost at the top left corner of the screen (over/under the bar)"."""
         cmds = self.float_new(tree(tiled=[win(7)]), 7)
         self.assertEqual(len(cmds), 1)
-        # 60 % × 70 % of the workspace's 1920 × 1050, centred inside it (it starts 30 px down: the bar)
+        # 60 % x 70 % of the workspace's 1920 x 1050; 16 px in from its corner (it starts 30 px down: the bar)
         self.assertEqual(cmds[0], "[con_id=7] floating enable, resize set width 1152 px height 735 px, "
-                                  "move absolute position 384 px 187 px, mark --add _hf_float_7")
+                                  "move absolute position 16 px 46 px, mark --add _hf_float_7")
 
-    def test_each_next_one_a_step_down_and_right(self):
-        cmds = self.float_new(tree(tiled=[win(8)], floating=[win(7, "floating_con", marks=["_hf_float_7"])]), 8)
-        self.assertIn("move absolute position 416 px 219 px", cmds[0])
+    def test_each_next_one_a_title_bar_down_and_right_of_the_one_before(self):
+        """"they should open slightly bottom right of the top bar of the window opened before ... same way they do
+        in window" """
+        before = win(7, "floating_con", rect=(16, 46, 1152, 735), marks=["_hf_float_7"])
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[before]), 8)
+        self.assertIn("move absolute position 48 px 78 px", cmds[0])
+
+    def test_the_step_counts_from_the_title_bar_of_the_one_before(self):
+        """Sway's rect starts under the title bar (VM, 2026-12-07: 60 px steps instead of 32)."""
+        before = win(7, "floating_con", rect=(24, 52, 758, 514), marks=["_hf_float_7"])
+        before["deco_rect"] = {"x": 16, "y": 16, "width": 758, "height": 28}
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[before]), 8)
+        self.assertIn("move absolute position 56 px 56 px", cmds[0])
+
+    def test_it_follows_the_one_before_even_after_it_was_moved(self):
+        older = win(5, "floating_con", rect=(16, 46, 1152, 735), marks=["_hf_float_5"])
+        moved = win(7, "floating_con", rect=(300, 100, 1152, 735), marks=["_hf_float_7"])   # dragged by hand
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[moved, older]), 8)
+        self.assertIn("move absolute position 332 px 132 px", cmds[0], "the newest one, wherever it is now")
+
+    def test_back_to_the_corner_when_the_next_step_runs_off_the_screen(self):
+        low = win(7, "floating_con", rect=(16, 330, 1152, 735), marks=["_hf_float_7"])   # 362 + 735 > 30 + 1050
+        cmds = self.float_new(tree(tiled=[win(8)], floating=[low]), 8)
+        self.assertIn("move absolute position 16 px 46 px", cmds[0])
+
+    def test_a_window_floated_for_its_own_reasons_isnt_the_one_before(self):
+        dialog = win(9, "floating_con", rect=(500, 400, 300, 200))     # no mark: a dialog or a Window Rules tool
+        cmds = self.float_new(tree(tiled=[win(10)], floating=[dialog]), 10)
+        self.assertIn("move absolute position 16 px 46 px", cmds[0])
 
     def test_tiling_leaves_new_windows_to_placement(self):
         self.assertEqual(self.float_new(tree(tiled=[win(7)]), 7, mode="tiling"), [])
@@ -179,7 +206,8 @@ class FoundInTheVM(unittest.TestCase):
 
         sway = Counting(tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(960, 30, 960, 1050))]))
         lay.float_all(sway)
-        self.assertEqual(sway.messages, 1, "the tree didn't drift, so the recheck sends nothing")
+        self.assertEqual(sway.messages, 1, "the windows float together; the fake tree has them still tiled, "
+                                           "so the recheck has nothing to place again")
 
     def test_a_size_that_drifted_is_put_back(self):
         drifted = tree(floating=[win(2, "floating_con", rect=(960, 30, 1920, 1050), marks=["_hf_float_2"])])
@@ -187,6 +215,15 @@ class FoundInTheVM(unittest.TestCase):
         lay.recheck(sway, {2: (960, 30, 960, 1050)})
         self.assertEqual(sway.commands, ["[con_id=2] resize set width 960 px height 1050 px, "
                                          "move absolute position 960 px 30 px"])
+
+
+class TheTitleBarStaysOnScreen(unittest.TestCase):
+    def test_each_window_is_placed_again_once_its_title_bar_is_there(self):
+        """VM, 2026-12-07: the title bar arrived after the move and grew upward, off the top of the screen."""
+        now = tree(floating=[win(8, "floating_con", rect=(24, 25, 758, 514), marks=["_hf_float_8"])])
+        sway = FakeSway(now)
+        lay.recheck(sway, {8: (24, 24, 758, 514)})
+        self.assertEqual(sway.commands, ["[con_id=8] move absolute position 24 px 24 px"], "size kept: only the place")
 
 
 class TheButton(unittest.TestCase):

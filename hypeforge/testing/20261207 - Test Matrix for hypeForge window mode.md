@@ -8,13 +8,15 @@ Javier, 2026-12-07: *"Can we make by default sway, have floating windows … and
 
 **Claude's own VM pass, first try:** two faults. (1) Only the last floated window kept the mode's tag, so a switch to tiling left the others floating. (2) One window came back full width after a switch to floating. Fixed in `f1a4520` (a tag per window; all windows float in one go, sizes checked again after 0.4 s). **Second and third try:** A1, A3, A4, A5 all right, every window tagged, sizes kept.
 
+**Javier's first look (2026-12-07):** *"floating window appears fixed in space, I cannot drag them … They should open almost at the top left corner of the screen (over/under the bar), and free to be able to move. If I open more window applications (let's say 3) they should open slightly bottom right of the top bar of the window opened before.... same way they do in window"*. Changed: new windows open 16 px from the top-left corner and cascade 32 px from the one before; placed again once the title bar is there (the first one's title bar was off the top edge). Dragging: a fake mouse in the VM dragged two windows by their title bars, both moved (top one +300/+300; the one underneath came to the front and moved). Claude could not reproduce "can't drag": to check with Javier where he grabbed.
+
 ## A · The test VM
 
 Open it: virt-manager → `kognog-hypeforge` → Open. It logs itself into Sway (hypeForge), the Windows 11 look.
 
 | # | Check | What to do | What you should see | Who | Result |
 |---|---|---|---|---|---|
-| A1 | Floating is the default | press **Win + Enter** twice (two terminals) | each terminal opens **floating**, in the middle with a title bar (minimise · maximise · close); the second sits a little lower and to the right of the first | Javier | |
+| A1 | Floating is the default | press **Win + Enter** twice (two terminals) | each terminal opens **floating** near the **top-left corner**, under the bar, with a title bar (minimise · maximise · close); the second sits a title bar's height lower and to the right of the first. **Drag** each one by its title bar (or Win + drag anywhere): it moves | Javier | |
 | A2 | The button is on the bar | look right of the clipboard icon | a small **stacked-windows** icon; hovering says "Windows: floating · Click: switch to tiling" | Javier | |
 | A3 | One click → tiling | click the button | a message "Window mode · Tiling…"; the icon becomes a **grid**; the two terminals go side by side, no title bars | Javier | |
 | A4 | Tiling for new windows | Win + Enter once more | the new terminal takes a spot beside the others (not floating) | Javier | |
