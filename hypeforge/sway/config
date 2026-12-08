@@ -163,11 +163,12 @@ input type:keyboard {
     bindsym $mod+$down focus down
     bindsym $mod+$up focus up
     bindsym $mod+$right focus right
-    # Or use $mod+[up|down|left|right]
-    bindsym $mod+Left focus left
-    bindsym $mod+Down focus down
-    bindsym $mod+Up focus up
-    bindsym $mod+Right focus right
+    # Or use $mod+[up|down|left|right]. On a floating window the arrows snap it to that half of its screen,
+    # the way KDE Plasma does (Javier, 2026-12-08); on a tiled one they move the focus, as above.
+    bindsym $mod+Left exec ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout snap left
+    bindsym $mod+Down exec ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout snap down
+    bindsym $mod+Up exec ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout snap up
+    bindsym $mod+Right exec ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout snap right
 
     # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+$left move left

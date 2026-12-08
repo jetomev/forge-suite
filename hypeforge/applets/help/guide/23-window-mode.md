@@ -27,6 +27,13 @@ Both flip the same switch, so they always agree, and your choice stays after a r
 
 **Win + Shift + Space** still floats or un-floats one window by hand, in either mode.
 
+## Snapping a floating window to half the screen
+
+Like KDE Plasma: on a floating window, **Win + ←** fills the left half of its screen, **Win + →** the
+right half, **Win + ↑** the top half and **Win + ↓** the bottom half (title bar included, under the bar).
+It stays floating, so you can drag it again. On a tiled window the arrows do what they always did: move
+the focus to the window in that direction. **Win + H J K L** always move the focus.
+
 ## Settings
 
 `~/.config/hypeforge/applets/layout.toml`: `mode = "floating"` or `mode = "tiling"`. No file means

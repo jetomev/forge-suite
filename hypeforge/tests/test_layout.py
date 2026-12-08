@@ -150,6 +150,63 @@ class NewWindows(unittest.TestCase):
         self.assertEqual(self.float_new(tree(scratch=[win(7)]), 7), [])
 
 
+class SnapToHalf(unittest.TestCase):
+    """Javier, 2026-12-08, KDE Plasma's way: "Win+Up: Window tiles to the top half of the screen … Win+Down … the
+    bottom half … Win+Left … the left half … Win+Right … the right half" (a floating window). Measured in the
+    VM the same day: Sway's size and place both count the title bar, so the halves meet exactly."""
+
+    def focused_tree(self, kind="floating_con", **kw):
+        w = win(7, kind, **kw)
+        w["focused"] = True
+        return tree(floating=[w]) if kind == "floating_con" else tree(tiled=[w])
+
+    def test_each_arrow_fills_its_half_of_the_free_room(self):
+        want = {"left": (0, 30, 960, 1050), "right": (960, 30, 960, 1050),
+                "up": (0, 30, 1920, 525), "down": (0, 555, 1920, 525)}
+        for direction, (x, y, w, h) in want.items():
+            with self.subTest(direction):
+                sway = FakeSway(self.focused_tree())
+                lay.snap(sway, direction)
+                self.assertEqual(sway.commands, [f"[con_id=7] resize set width {w} px height {h} px, "
+                                                 f"move absolute position {x} px {y} px"])
+
+    def test_odd_sizes_leave_no_gap_between_the_halves(self):
+        ws = {"rect": {"x": 8, "y": 8, "width": 1265, "height": 737}}
+        lx, _, lw, _ = lay.half(ws, "left")
+        rx, _, rw, _ = lay.half(ws, "right")
+        self.assertEqual((lx + lw, rx + rw), (rx, 8 + 1265))
+        _, ty, _, th = lay.half(ws, "up")
+        by, bh = lay.half(ws, "down")[1::2]
+        self.assertEqual((ty + th, by + bh), (by, 8 + 737))
+
+    def test_any_floating_window_snaps_not_only_the_modes_own(self):
+        sway = FakeSway(self.focused_tree())   # no _hf_float_ mark: a dialog, a hand float, a Forge app
+        lay.snap(sway, "left")
+        self.assertIn("resize set", sway.commands[0])
+
+    def test_a_tiled_window_keeps_the_old_meaning(self):
+        sway = FakeSway(self.focused_tree("con"))
+        lay.snap(sway, "right")
+        self.assertEqual(sway.commands, ["focus right"])
+
+    def test_full_screen_is_left_alone(self):
+        sway = FakeSway(self.focused_tree(fullscreen=1))
+        lay.snap(sway, "up")
+        self.assertEqual(sway.commands, ["focus up"])
+
+    def test_nothing_focused_still_moves_the_focus(self):
+        sway = FakeSway(tree())
+        lay.snap(sway, "down")
+        self.assertEqual(sway.commands, ["focus down"])
+
+    def test_sway_binds_the_arrows_to_it_and_hjkl_stay_focus(self):
+        cfg = (REPO / "sway/config").read_text()
+        for key, direction in (("Left", "left"), ("Down", "down"), ("Up", "up"), ("Right", "right")):
+            self.assertIn(f"bindsym $mod+{key} exec ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout "
+                          f"snap {direction}", cfg)
+            self.assertIn(f"bindsym $mod+${direction} focus {direction}", cfg)
+
+
 class Switching(unittest.TestCase):
     def test_float_all_floats_each_tiled_window_where_it_is(self):
         t = tree(tiled=[win(1, rect=(0, 30, 960, 1050)), win(2, rect=(960, 30, 960, 1050))])

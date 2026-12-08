@@ -38,7 +38,8 @@ keys = [
 [[group]]
 name = "Moving around"
 keys = [
-  { keys = "Win + ← ↓ ↑ →  (or H J K L)", does = "Move the focus to the window in that direction (also across screens)", sway = ["$mod+Left", "$mod+Down", "$mod+Up", "$mod+Right", "$mod+$left", "$mod+$down", "$mod+$up", "$mod+$right"] },
+  { keys = "Win + ← ↓ ↑ →", does = "A floating window: fill that half of the screen (left, bottom, top, right). A tiled one: move the focus that way", sway = ["$mod+Left", "$mod+Down", "$mod+Up", "$mod+Right"] },
+  { keys = "Win + H J K L", does = "Move the focus to the window in that direction (also across screens)", sway = ["$mod+$left", "$mod+$down", "$mod+$up", "$mod+$right"] },
   { keys = "Win + Shift + ← ↓ ↑ →  (or H J K L)", does = "Move the window in that direction", sway = ["$mod+Shift+Left", "$mod+Shift+Down", "$mod+Shift+Up", "$mod+Shift+Right", "$mod+Shift+$left", "$mod+Shift+$down", "$mod+Shift+$up", "$mod+Shift+$right"] },
   { keys = "Win + A", does = "Focus the group the window is in (to move or resize a whole group)", sway = ["$mod+a"] },
 ]
