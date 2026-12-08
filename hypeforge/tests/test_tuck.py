@@ -12,6 +12,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "applets/common"))
 
+import tempfile  # noqa: E402
+
+import hfmode  # noqa: E402
+
+# Never this computer's own settings: no file here = tuck-away on, as today.
+hfmode.CONFIG = Path(tempfile.mkdtemp()) / "hypeforge/applets/layout.toml"
+
 
 def load():
     loader = importlib.machinery.SourceFileLoader("hftuck", str(HERE / "applets/tuck/hypeforge-tuck"))
@@ -101,6 +108,14 @@ class NewWindowsInFloatingMode(unittest.TestCase):
         tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
         with self.floating_mode("floating"):
             self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=lambda s: None), [1])
+
+    def test_tuck_away_switched_off_in_windowforge_tucks_nothing(self):
+        chrome = win(1, "google-chrome", 0, 0, 1500, 900)
+        tiled = win(2, "Alacritty", 0, 0, 2560, 1400, focused=True)
+        from unittest import mock
+        with self.floating_mode("tiling"), \
+                mock.patch.object(self.t.hfmode, "options", lambda: {"step": 32, "snap": True, "tuck": False}):
+            self.assertEqual(self.t.after_focus(self.Control([tree([tiled], [chrome])]), sleep=lambda s: None), [])
 
     def test_tiling_mode_decides_at_once(self):
         chrome = win(1, "google-chrome", 0, 0, 1500, 900)

@@ -32,6 +32,8 @@ def load(name, path):
 
 lay = load("hf_layout", REPO / "applets/layout/hypeforge-layout")
 lay.RECHECK = 0
+# Never this computer's own settings: no file here = today's behaviour (step 32, snapping, tuck-away on).
+hfmode.CONFIG = Path(tempfile.mkdtemp()) / "hypeforge/applets/layout.toml"
 
 
 class FakeSway:
@@ -91,6 +93,48 @@ class TheFile(unittest.TestCase):
         with self.assertRaises(ValueError):
             hfmode.set_mode("sideways", self.path)
         self.assertFalse(self.path.exists())
+
+
+class WindowForgesOptions(unittest.TestCase):
+    """windowForge's Floating page (windowForge D-1, Javier 2026-12-08: "for each, options based on what we
+    are allowing them to do"): the step, snapping and tuck-away, kept in the mode's own file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "layout.toml"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_no_options_on_file_is_todays_behaviour(self):
+        self.assertEqual(hfmode.options(self.path), {"step": 32, "snap": True, "tuck": True})
+        self.path.write_text('mode = "tiling"\nstep = "big"\nsnap = 1\n')
+        self.assertEqual(hfmode.options(self.path), {"step": 32, "snap": True, "tuck": True})
+
+    def test_the_bars_switch_keeps_the_options(self):
+        self.path.write_text('# windowForge wrote this\nmode = "floating"\n\nstep = 48\nsnap = false\ntuck = false\n')
+        hfmode.set_mode("tiling", self.path)
+        self.assertEqual(hfmode.mode(self.path), "tiling")
+        self.assertEqual(hfmode.options(self.path), {"step": 48, "snap": False, "tuck": False})
+        self.assertIn("# windowForge wrote this", self.path.read_text())
+
+    def test_a_file_with_options_and_no_mode_gets_one(self):
+        self.path.write_text("step = 24\n")
+        hfmode.set_mode("tiling", self.path)
+        self.assertEqual((hfmode.mode(self.path), hfmode.options(self.path)["step"]), ("tiling", 24))
+
+    def test_the_step_sets_where_the_next_window_opens(self):
+        ws = {"rect": {"x": 0, "y": 30, "width": 1920, "height": 1050}}
+        before = {"x": 16, "y": 46}
+        with mock.patch.object(lay.hfmode, "options", lambda: {"step": 48, "snap": True, "tuck": True}):
+            x, y, _, _ = lay.spot(ws, before)
+        self.assertEqual((x, y), (64, 94))
+
+    def test_snapping_off_moves_the_focus_instead(self):
+        t = tree(floating=[dict(win(5, "floating_con", rect=(100, 100, 800, 600)), focused=True)])
+        sway = FakeSway(t)
+        with mock.patch.object(lay.hfmode, "options", lambda: {"step": 32, "snap": False, "tuck": True}):
+            self.assertEqual(lay.snap(sway, "left"), "focus left")
 
 
 class NewWindows(unittest.TestCase):

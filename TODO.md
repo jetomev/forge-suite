@@ -2,6 +2,11 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
+## 2026-12-08 — windowForge, a new Forge app (#141)
+- [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
+- [x] Section `windowforge/` on branch `feat/windowforge` (side copy `~/Programs/test-copies/forge-suite-windowforge`); design page published; settings code + hypeForge reading the floating options, tests
+- [ ] **Javier's review of the design** **(waiting on Javier)**, then the screens, Settings page, themeForge, VM, his desktop
+
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (side copy `~/Programs/test-copies/forge-suite-window-mode`): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
 - [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138

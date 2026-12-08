@@ -36,10 +36,46 @@ def mode(path: Path = CONFIG) -> str:
 
 
 def set_mode(value: str, path: Path = CONFIG) -> None:
-    """Write the mode (whole file, through a temporary copy, so a reader never sees half of it)."""
+    """Write the mode, through a temporary copy so a reader never sees half of it. Only the
+    `mode = …` line changes: windowForge's floating options in the same file stay (windowForge D-1)."""
     if value not in MODES:
         raise ValueError(f"mode must be one of {MODES}, not {value!r}")
     path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        text = path.read_text()
+        tomllib.loads(text)
+    except (OSError, tomllib.TOMLDecodeError):
+        text = HEADER
+    lines = text.splitlines()
+    new = f'mode = "{value}"'
+    at = [i for i, ln in enumerate(lines) if ln.split("=")[0].strip() == "mode" and not ln.lstrip().startswith("#")]
+    if at:
+        lines[at[0]] = new
+    else:
+        first = next((i for i, ln in enumerate(lines) if ln.strip() and not ln.lstrip().startswith("#")), len(lines))
+        lines[first:first] = ["", new, ""] if first == len(lines) else [new, ""]
     tmp = path.with_suffix(".toml.tmp")
-    tmp.write_text(f'{HEADER}\nmode = "{value}"\n')
+    tmp.write_text("\n".join(lines).rstrip("\n") + "\n")
     tmp.replace(path)
+
+
+# ---- the floating options, set on windowForge's Floating page (windowForge D-1, 2026-12-08) ----------
+
+OPTIONS = {"step": 32, "snap": True, "tuck": True}   # today's behaviour, when the file says nothing
+
+
+def options(path: Path | None = None) -> dict:
+    """step (px between new floating windows), snap (Win + arrows), tuck (tuck-away). Bad or missing
+    values read as today's behaviour."""
+    out = dict(OPTIONS)
+    try:
+        with open(path or CONFIG, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError):
+        return out
+    if isinstance(data.get("step"), int) and 8 <= data["step"] <= 200:
+        out["step"] = data["step"]
+    for k in ("snap", "tuck"):
+        if isinstance(data.get(k), bool):
+            out[k] = data[k]
+    return out

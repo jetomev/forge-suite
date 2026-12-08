@@ -107,7 +107,9 @@ def to_tuck(tree: dict) -> list[int]:
 
 def after_focus(control, sleep=time.sleep) -> list[int]:
     """A tiled window got the focus: what to tuck away. In floating mode, only once a new window has had
-    its moment to float (see the top of this file)."""
+    its moment to float (see the top of this file). Nothing when tuck-away is switched off in windowForge."""
+    if not hfmode.options()["tuck"]:
+        return []
     if hfmode.mode() == "floating":
         sleep(SETTLE)
     return to_tuck(control.ask(GET_TREE))

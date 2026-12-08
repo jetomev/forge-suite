@@ -44,7 +44,7 @@ MARK = "_hf_float_"        # + the window's id: windows this mode floated (a lea
 SCRATCH = "__i3_scratch"   # where tucked (minimised) windows wait
 WIDTH, HEIGHT = 0.60, 0.70 # a new floating window: this much of its screen's free room
 EDGE = 16                  # the first one: this far from the top-left corner of the free room (under the bar)
-STEP = 32                  # each next one: about a title bar's height down and right of the one before
+STEP = 32                  # each next one, unless windowForge says otherwise (hfmode.options): about a title bar down and right
 SETTLE = 0.05              # seconds: let Window Rules and Sway's own dialog floating act first
 RECHECK = 0.4              # seconds: then the sizes are checked once more (a terminal still answering an
                            # older size can win over the one just set; seen in the VM, 2026-12-07)
@@ -79,15 +79,16 @@ def leave_alone(node, ws) -> bool:
     return ws is None or ws.get("name") == SCRATCH or bool(node.get("fullscreen_mode"))
 
 
-def spot(ws, before=None) -> tuple[int, int, int, int]:
+def spot(ws, before=None, step: int | None = None) -> tuple[int, int, int, int]:
     """Where a new floating window on workspace `ws` goes: x, y, width, height. `before` is the rect of the
     window this mode floated last there (or None): the new one sits a step down and right of it, or back
     at the corner when that would run off the screen."""
     r = ws["rect"]
     w, h = int(r["width"] * WIDTH), int(r["height"] * HEIGHT)
     x, y = r["x"] + EDGE, r["y"] + EDGE
+    step = hfmode.options()["step"] if step is None else step   # windowForge's Floating page
     if before:
-        nx, ny = before["x"] + STEP, before["y"] + STEP
+        nx, ny = before["x"] + step, before["y"] + step
         if r["x"] <= nx and nx + w <= r["x"] + r["width"] and r["y"] <= ny and ny + h <= r["y"] + r["height"]:
             x, y = nx, ny
     return x, y, w, h
@@ -177,7 +178,7 @@ def float_all(sway) -> int:
             continue
         r = node["rect"]
         key = (r["x"], r["y"], r["width"], r["height"])
-        step = used.get(key, 0) * STEP
+        step = used.get(key, 0) * hfmode.options()["step"]
         used[key] = used.get(key, 0) + 1
         wanted[node["id"]] = (r["x"] + step, r["y"] + step, r["width"], r["height"])
         todo.append(float_cmd(node["id"], *wanted[node["id"]]))
@@ -202,9 +203,10 @@ SNAP = ("left", "right", "up", "down")
 
 def snap(sway, direction: str) -> str:
     """Win + an arrow. A floating window fills that half of its screen (title bar included, so the halves
-    meet); anything else, the focus moves that way, as before. Returns the command it sent."""
+    meet); anything else (or with snapping switched off in windowForge), the focus moves that way. Returns the command it sent."""
     node, ws = focused(sway.ask(GET_TREE))
-    if node is None or node.get("type") != "floating_con" or leave_alone(node, ws):
+    if (node is None or node.get("type") != "floating_con" or leave_alone(node, ws)
+            or not hfmode.options()["snap"]):   # snapping switched off on windowForge's Floating page
         cmd = f"focus {direction}"
         sway.run(cmd)
         return cmd
