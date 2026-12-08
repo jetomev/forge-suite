@@ -34,14 +34,14 @@ tooltip label { color: @hf_menubar_text; font-weight: normal; }
 /* every menu title: a little room, and Platinum's highlight under the mouse */
 #custom-menu-emblem, #custom-menu-app, #custom-ws, #custom-favorites, #custom-menu-window,
 #custom-menu-special, #custom-menu-help, #clock, #tray,
-#custom-clipboard, #custom-drives, #custom-printers, #wireplumber, #network, #bluetooth, #custom-notifications,
+#custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #wireplumber, #network, #bluetooth, #custom-notifications,
 #custom-nightlight, #quick, #datetime {
   padding: 0 10px;
   color: @hf_menubar_text;
 }
 #custom-menu-emblem:hover, #custom-ws:hover, #custom-favorites:hover, #custom-menu-window:hover,
 #custom-menu-special:hover, #custom-menu-help:hover, #custom-menu-appicon:hover,
-#custom-clipboard:hover, #custom-drives:hover, #custom-printers:hover, #custom-nightlight:hover, #quick:hover,
+#custom-clipboard:hover, #custom-layout:hover, #custom-drives:hover, #custom-printers:hover, #custom-nightlight:hover, #quick:hover,
 #datetime:hover {
   background-color: @hf_menu_hl;
   color: @hf_menu_hl_text;
@@ -52,7 +52,7 @@ tooltip label { color: @hf_menubar_text; font-weight: normal; }
 #custom-menu-app { font-weight: 800; }
 
 /* the status icons (Javier, 2026-10-10): a little tighter than the menu titles; states in the theme's colours */
-#custom-clipboard, #custom-drives, #custom-printers, #wireplumber, #network, #bluetooth, #custom-notifications,
+#custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #wireplumber, #network, #bluetooth, #custom-notifications,
 #custom-nightlight {
   padding: 0 6px;
   font-family: "Symbols Nerd Font", "Noto Sans", sans-serif;
@@ -85,8 +85,8 @@ menuitem:hover { background-color: @hf_menu_hl; color: @hf_menu_hl_text; }
 #custom-nightlight.off { color: @hf_alert; }
 
 /* bar-spacing:start — written by scripts/bar-spacing.py --style mac-os-9 from its style.toml [bar]: one font, 14 px icons, the drawn parts 10 px apart (2026-10-17) */
-#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 14px; color: @hf_menubar_text; }
-#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
+#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 14px; color: @hf_menubar_text; }
+#custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
 #quick { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }
 #tray { padding-left: 5px; padding-right: 5px; }
 #tray .tray-2 image, #tray .tray-3 image, #tray .tray-4 image, #tray .tray-5 image, #tray .tray-6 image, #tray .tray-7 image, #tray .tray-8 image, #tray .tray-9 image, #tray .tray-10 image { margin-left: 10px; }
@@ -97,6 +97,7 @@ menuitem:hover { background-color: @hf_menu_hl; color: @hf_menu_hl_text; }
 #custom-gpu { padding-left: 5px; padding-right: 4px; }
 #custom-cpu { padding-left: 6px; padding-right: 4px; }
 #custom-clipboard { padding-left: 5px; padding-right: 5px; }
+#custom-layout { padding-left: 5px; padding-right: 6px; }
 #custom-drives { padding-left: 5px; padding-right: 6px; }
 #custom-printers { padding-left: 5px; padding-right: 5px; }
 #bluetooth { padding-left: 5px; padding-right: 6px; }

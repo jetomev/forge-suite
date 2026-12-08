@@ -147,3 +147,52 @@ class TheRealOne(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowMode(unittest.TestCase):
+    """hypeForge's window mode (D-130, Javier 2026-12-07): read from its file, switched by its command."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.home, self.conf = fake_home(root), root / "config"
+        tool = self.home / "applets/layout/hypeforge-layout"
+        tool.parent.mkdir(parents=True)
+        tool.write_text("#!/bin/sh\n")
+        tool.chmod(0o755)
+        self.calls = []
+        self.look = Look(self.home, self.conf, run=self.fake_run, log=root / "tf.log")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def fake_run(self, cmd, **kw):
+        self.calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    def test_no_file_or_a_broken_one_reads_floating(self):
+        self.assertEqual(self.look.window_mode(), "floating")
+        self.look.layout_file.parent.mkdir(parents=True)
+        self.look.layout_file.write_text("mode = [nonsense")
+        self.assertEqual(self.look.window_mode(), "floating")
+        self.look.layout_file.write_text('mode = "sideways"\n')
+        self.assertEqual(self.look.window_mode(), "floating")
+
+    def test_the_file_says_tiling(self):
+        self.look.layout_file.parent.mkdir(parents=True)
+        self.look.layout_file.write_text('# a comment\nmode = "tiling"\n')
+        self.assertEqual(self.look.window_mode(), "tiling")
+
+    def test_switching_runs_hypeforges_own_command(self):
+        self.assertEqual(self.look.set_window_mode("tiling"), (True, "tiling"))
+        self.assertEqual(self.look.set_window_mode("floating"), (True, "floating"))
+        tool = str(self.home / "applets/layout/hypeforge-layout")
+        self.assertEqual(self.calls, [[tool, "tile"], [tool, "float"]])
+
+    def test_an_unknown_mode_or_no_command_is_refused(self):
+        self.assertFalse(self.look.set_window_mode("sideways")[0])
+        (self.home / "applets/layout/hypeforge-layout").unlink()
+        ok, why = self.look.set_window_mode("tiling")
+        self.assertFalse(ok)
+        self.assertIn("not installed", why)
+        self.assertEqual(self.calls, [])

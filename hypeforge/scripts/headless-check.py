@@ -9,6 +9,9 @@ or its settings.
 
     headless-check.py            the F-50 case: a listed app opened on another workspace
     headless-check.py --keep     leave the bench's folder for a look afterwards
+    headless-check.py --mode floating|tiling   the window mode (D-130; default tiling, where Placement
+                                 works); floating also starts the Window mode watcher and checks the
+                                 window opened floating
 
 Exit 0 when the screens settle on the app's workspace with its window there; 1 otherwise.
 Javier, 2026-10-09: a window started from a terminal (`supertux2 &`) set the workspaces switching
@@ -96,6 +99,10 @@ class IPC:
 
 def main():
     keep = "--keep" in sys.argv
+    mode = sys.argv[sys.argv.index("--mode") + 1] if "--mode" in sys.argv else "tiling"
+    if mode not in ("floating", "tiling"):
+        print("--mode is floating or tiling")
+        return 2
     base = Path(tempfile.mkdtemp(prefix="hf-bench-"))
     run = base / "run"
     run.mkdir(mode=0o700)
@@ -106,6 +113,7 @@ def main():
     for real, fake in zip(["DP-3", "DP-2", "DP-1"], SCREENS):
         placement = placement.replace(f'"{real}"', f'"{fake}"')
     (conf / "hypeforge/applets/placement.toml").write_text(placement)
+    (conf / "hypeforge/applets/layout.toml").write_text(f'mode = "{mode}"\n')
     swaycfg = base / "sway.conf"
     swaycfg.write_text("".join(f"output {s} resolution 1280x720 position {i * 1280} 0\n"
                                for i, s in enumerate(SCREENS)))
@@ -144,11 +152,15 @@ def main():
             return 1
         # through the watcher, as a login starts them since #54 (2026-10-17); its logs stay in the bench
         env["XDG_STATE_HOME"] = str(base / "state")
-        for applet in ("workspaces/hypeforge-workspaces", "placement/hypeforge-placement"):
+        applets = [("workspaces/hypeforge-workspaces",), ("placement/hypeforge-placement",)]
+        if mode == "floating":
+            applets.append(("layout/hypeforge-layout", "watch"))
+        for applet, *args in applets:
             name = applet.split("/")[0]
-            procs.append(subprocess.Popen([str(APPLETS / "common/hypeforge-watch"), name, sys.executable, str(APPLETS / applet)],
-                                          env=env, stdout=log, stderr=log))
-        print(f"bench up: 3 fake screens; waiting {QUIET} s (the applet keeps still right after login)")
+            procs.append(subprocess.Popen([str(APPLETS / "common/hypeforge-watch"), name, sys.executable,
+                                           str(APPLETS / applet), *args], env=env, stdout=log, stderr=log))
+        n_applets = len(applets)
+        print(f"bench up: 3 fake screens, window mode {mode}; waiting {QUIET} s (the applet keeps still right after login)")
         time.sleep(QUIET)
         # Like a terminal on the left screen of Daily: that screen has the keyboard
         ipc.ask(0, f"focus output {SCREENS[1]}")
@@ -173,6 +185,7 @@ def main():
             if node.get("type") == "workspace":
                 ws = node["name"]
             if node.get("app_id") == "fakegame":
+                kinds.append(node.get("type"))
                 return ws
             for c in node.get("nodes", []) + node.get("floating_nodes", []):
                 hit = where(c, ws)
@@ -180,14 +193,17 @@ def main():
                     return hit
             return None
 
+        kinds = []
         home = where(ipc.ask(GET_TREE))
-        alive = all(p.poll() is None for p in procs[1:3])
+        alive = all(p.poll() is None for p in procs[1:1 + n_applets])
+        want = "floating_con" if mode == "floating" else "con"
         print(f"workspace switches in {WATCH} s: {switches}")
         print(f"screens now: {shown}")
         print(f"the window is on: {home}")
         print(f"applets still running: {alive}")
+        print(f"the window is {'floating' if kinds[:1] == ['floating_con'] else 'tiled'} (wanted: {mode})")
         ok = (switches <= TOO_MANY and home in ("4:Gaming", "14:Gaming", "24:Gaming")
-              and shown == ["14:Gaming", "24:Gaming", "4:Gaming"] and alive)
+              and shown == ["14:Gaming", "24:Gaming", "4:Gaming"] and alive and kinds[:1] == [want])
         print("RESULT:", "OK — the screens settled on Gaming with the window there" if ok else "FAILED")
         return 0 if ok else 1
     finally:

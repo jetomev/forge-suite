@@ -24,6 +24,10 @@ sys.path.insert(0, str(HERE / "applets/common"))
 import hfapps  # noqa: E402
 import hfplace  # noqa: E402
 
+# These tests are about Window Placement, which works in the tiling mode only: in the floating mode
+# (KognogOS's default, D-130) it steps aside. Every test here runs as if tiling had been picked.
+hfplace.mode = lambda: "tiling"
+
 
 def load(path, name):
     loader = importlib.machinery.SourceFileLoader(name, str(path))

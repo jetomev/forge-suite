@@ -22,6 +22,7 @@
 - [x] **His second run (10-13, inside Settings, "98% ready"):** the first picture of an opened folder shows by itself; the preview was blurry inside Settings → **D-11**: Settings hands its terminal's cells down (hypeForge D-97), themeForge offsets the sharp preview by the pane's place and hides it on other pages. Tests 47
 - [x] His look at D-11: two previews, the sharp one top-left → hypeForge **F-74** (#99, open until his check: the pane's place came as 0 0 when Settings opened on Look) → read from Settings' `pane-<n>` file as it changes. Tests 48. **#96 closed 10-13 (Javier: "perfect!!!"), #90 closed with it**
 - [x] **His third run (10-13, fresh Settings):** "it is working well" — the sharp preview sits on the box inside Settings; #99 (F-74) closed
+- [ ] **D-14 (12-07): the Windows drop-down, floating or tiling** (hypeForge D-130): built, tests 58 (8 new); Javier's VM test, then his desktop **(waiting on Javier)**
 - [ ] **NEXT:** the next look pages (corners D-81, pop-ups, icons, fonts), the quick-switch tray icon; nightForge 1.1 (#82) in the themeForge batch
 - [ ] Pop-ups, icons, fonts — each its own page
 - [ ] **Launcher** (KognogOS 1.x, hypeForge D-118, 2026-10-27): the launcher as a pick of its own — the list (Javier: *"save A, as an option when we start adding theme edits"*), COSMIC's search, Spotlight, Start, Kickoff, the emblem menu, the App Library; `HYPEFORGE_LAUNCHER` / `hypeforge-sections` already open any of them on any style; the look file's `[elements] launcher` sets it

@@ -1,5 +1,8 @@
 # Window Placement (applet 2)
 
+> **Tiling mode only.** In the floating mode (KognogOS's default) Window Placement steps aside and new
+> windows float; switch with the bar's button or Settings → Look (see *Floating or tiling*).
+
 **What it does:** every new window goes to its spot by itself, in the same order in every
 workspace (screen 1 = middle, 2 = left, 3 = right):
 

@@ -14,6 +14,14 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   calls `go()`, which moves all screens to that desktop when a listed app opens. Javier wanted game windows on Desktop 2
   "without Desktops switching" (Middle-Earth D-406), so a plain Sway `assign` + `no_focus` rule went into
   ~/.config/sway/config instead. Fix: a quiet option per app (`assign` without `go()`). Needs a GitHub issue.
+- [ ] 2026-12-07 · **Floating windows by default, one switch for floating or tiling (D-130, #138).** Built on branch `feat/hypeforge-window-mode` (pushed 2026-12-07):
+  the Window mode applet, Placement steps aside while floating, the bar's button in all seven bars, themeForge's Windows drop-down (its D-14).
+  - [x] unit tests (`tests/test_layout.py`, 21) and the full suite (407); the hidden bench in both modes (`headless-check.py --mode`)
+  - [x] Claude's own VM pass: two faults on the first try, fixed (`f1a4520`); second and third clean
+  - [x] Javier's first look in the VM: open top-left and cascade like Windows; "can't drag" not reproduced (fake-mouse drag moved two windows). Fixed in `923c26a` (412 tests)
+  - [x] 2026-12-07 Javier: *"implement in this sway install"*: merged into this checkout's branch (`fix/bitlaforge-115-116-117`), watcher started, his Sway config and look updated; the bar's button shows at his next login (the tray is never restarted live)
+  - [ ] his check on the desktop (B1-B4 in the test sheet) **(waiting on Javier)**; then merge into main and the README
+  - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.

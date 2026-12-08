@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""hypeForge applet · Window mode: floating or tiling (D-130, Javier, 2026-12-07).
+
+    hypeforge-layout watch     started at login: while the mode is floating, every new window opens
+                               floating, near the top-left corner of its screen, under the bar; each
+                               next one a title bar's height down and right of the one opened before
+                               (the way Windows cascades them; Javier, 2026-12-07)
+    hypeforge-layout float     switch to floating: the tiled windows open now float, each where it was
+    hypeforge-layout tile      switch to tiling: the windows this mode floated go back into the grid
+                               (the ones floating for their own reasons — dialogs, Window Rules, a
+                               Win + Shift + Space by hand — stay floating)
+    hypeforge-layout toggle    the other one (the bar's button)
+    hypeforge-layout status    prints floating or tiling
+    hypeforge-layout bar       the bar's button (Waybar JSON)
+
+The choice lives in ~/.config/hypeforge/applets/layout.toml (common/hfmode.py), so it stays across
+restarts and the bar's button and themeForge's Look page always agree. Window Placement steps aside
+while the mode is floating (common/hfplace.py). Minimised (tucked) windows and full-screen ones are
+left alone. Python standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
+from hfsway import GET_TREE, SUBSCRIBE, EVENT_WINDOW, Sway  # noqa: E402
+import hfmode  # noqa: E402
+
+PIDFILE = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "hypeforge-layout.pid"
+BAR_SIGNAL = 16            # Waybar redraws the button on SIGRTMIN+16
+MARK = "_hf_float_"        # + the window's id: windows this mode floated (a leading _ keeps it off the title
+                           # bar; one name per window, because a Sway mark is on one window at a time)
+SCRATCH = "__i3_scratch"   # where tucked (minimised) windows wait
+WIDTH, HEIGHT = 0.60, 0.70 # a new floating window: this much of its screen's free room
+EDGE = 16                  # the first one: this far from the top-left corner of the free room (under the bar)
+STEP = 32                  # each next one: about a title bar's height down and right of the one before
+SETTLE = 0.05              # seconds: let Window Rules and Sway's own dialog floating act first
+RECHECK = 0.4              # seconds: then the sizes are checked once more (a terminal still answering an
+                           # older size can win over the one just set; seen in the VM, 2026-12-07)
+ICONS = {"floating": "\U000f05b2",   # 󰖲 window-restore: windows on their own
+         "tiling": "\U000f0570"}     # 󰕰 view-grid: windows side by side
+
+
+# ---- Reading Sway's tree ---------------------------------------------------------------------
+
+def windows(tree):
+    """Every window, with its workspace: [(node, workspace)], tucked ones included (workspace SCRATCH)."""
+    out = []
+
+    def walk(node, ws):
+        if node.get("type") == "workspace":
+            ws = node
+        if node.get("type") in ("con", "floating_con") and not node.get("nodes") and not node.get("floating_nodes") \
+                and (node.get("pid") or node.get("app_id") or node.get("window_properties")):
+            out.append((node, ws))
+        for child in node.get("nodes", []) + node.get("floating_nodes", []):
+            walk(child, ws)
+
+    walk(tree, None)
+    return out
+
+
+def ours(node) -> bool:
+    return any(m.startswith(MARK) for m in node.get("marks", []))
+
+
+def leave_alone(node, ws) -> bool:
+    return ws is None or ws.get("name") == SCRATCH or bool(node.get("fullscreen_mode"))
+
+
+def spot(ws, before=None) -> tuple[int, int, int, int]:
+    """Where a new floating window on workspace `ws` goes: x, y, width, height. `before` is the rect of the
+    window this mode floated last there (or None): the new one sits a step down and right of it, or back
+    at the corner when that would run off the screen."""
+    r = ws["rect"]
+    w, h = int(r["width"] * WIDTH), int(r["height"] * HEIGHT)
+    x, y = r["x"] + EDGE, r["y"] + EDGE
+    if before:
+        nx, ny = before["x"] + STEP, before["y"] + STEP
+        if r["x"] <= nx and nx + w <= r["x"] + r["width"] and r["y"] <= ny and ny + h <= r["y"] + r["height"]:
+            x, y = nx, ny
+    return x, y, w, h
+
+
+def last_floated(tree, ws_id: int, skip: int | None = None):
+    """The rect of the newest window this mode floated on that workspace (Sway's ids only grow), or None."""
+    mine = [n for n, ws in windows(tree)
+            if ws and ws.get("id") == ws_id and n.get("type") == "floating_con" and ours(n) and n["id"] != skip]
+    if not mine:
+        return None
+    last = max(mine, key=lambda n: n["id"])
+    r, bar = last["rect"], (last.get("deco_rect") or {}).get("height", 0)
+    return {**r, "y": r["y"] - bar}   # Sway's rect starts under the title bar; the step is from its top
+
+
+def float_cmd(con_id: int, x: int, y: int, w: int, h: int) -> str:
+    return (f"[con_id={con_id}] floating enable, resize set width {w} px height {h} px, "
+            f"move absolute position {x} px {y} px, mark --add {MARK}{con_id}")
+
+
+def recheck(sway, wanted: dict[int, tuple[int, int, int, int]]) -> None:
+    """A moment later, set each window's place again (x, y, w, h by id), and its size if that slipped.
+    The title bar arrives after the window floats (hypeforge-window adds it), and Sway grows it upward
+    from where the window already is: the first window's title bar ended up off the top of the screen
+    (VM, 2026-12-07). Placed again now, the title bar is counted, and the window sits where it should."""
+    if not wanted:
+        return
+    time.sleep(RECHECK)
+    fixes = []
+    for node, ws in windows(sway.ask(GET_TREE)):
+        want = wanted.get(node.get("id"))
+        if not want or node.get("type") != "floating_con":
+            continue
+        r = node["rect"]
+        size = (f"resize set width {want[2]} px height {want[3]} px, "
+                if abs(r["width"] - want[2]) > 2 or abs(r["height"] - want[3]) > 40 else "")  # the title bar counts
+        fixes.append(f"[con_id={node['id']}] {size}move absolute position {want[0]} px {want[1]} px")
+    if fixes:
+        sway.run(*fixes)
+
+
+# ---- What it does ----------------------------------------------------------------------------
+
+def float_new(sway, con_id: int) -> None:
+    """A window just opened: float it, if the mode is floating and nothing has floated it already."""
+    if hfmode.mode() != "floating":
+        return
+    time.sleep(SETTLE)
+    tree = sway.ask(GET_TREE)
+    for node, ws in windows(tree):
+        if node.get("id") != con_id:
+            continue
+        if node.get("type") != "con" or leave_alone(node, ws):
+            return
+        where = spot(ws, last_floated(tree, ws["id"], skip=con_id))
+        sway.run(float_cmd(con_id, *where))
+        recheck(sway, {con_id: where})
+        return
+
+
+def float_all(sway) -> int:
+    """Every tiled window floats where it is now (tabs sharing a place get a step each). Returns how many."""
+    tree = sway.ask(GET_TREE)
+    used: dict[tuple, int] = {}
+    todo, wanted = [], {}
+    for node, ws in windows(tree):
+        if node.get("type") != "con" or leave_alone(node, ws):
+            continue
+        r = node["rect"]
+        key = (r["x"], r["y"], r["width"], r["height"])
+        step = used.get(key, 0) * STEP
+        used[key] = used.get(key, 0) + 1
+        wanted[node["id"]] = (r["x"] + step, r["y"] + step, r["width"], r["height"])
+        todo.append(float_cmd(node["id"], *wanted[node["id"]]))
+    if todo:
+        sway.run(*todo)   # one message: Sway applies them together, so no window is stretched in between
+        recheck(sway, wanted)
+    return len(todo)
+
+
+def tile_all(sway) -> int:
+    """The windows this mode floated go back into the grid. Returns how many."""
+    tree = sway.ask(GET_TREE)
+    todo = [n["id"] for n, ws in windows(tree)
+            if n.get("type") == "floating_con" and ours(n) and not leave_alone(n, ws)]
+    if todo:
+        sway.run(*(f"[con_id={con_id}] floating disable, unmark {MARK}{con_id}" for con_id in todo))
+    return len(todo)
+
+
+def redraw_bar() -> None:
+    try:
+        from hfbar import signal_bar
+        signal_bar(signal.SIGRTMIN + BAR_SIGNAL)
+    except Exception:  # the bar's button is a nicety; the switch itself already happened
+        pass
+
+
+def notify(text: str) -> None:
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-a", "hypeForge", "-t", "2500",
+                        "-h", "string:x-canonical-private-synchronous:hypeforge-layout",
+                        "Window mode", text], check=False)
+
+
+def switch(value: str) -> None:
+    hfmode.set_mode(value)
+    if os.environ.get("SWAYSOCK"):
+        sway = Sway()
+        float_all(sway) if value == "floating" else tile_all(sway)
+    redraw_bar()
+    notify("Floating: new windows open on their own, above the others" if value == "floating"
+           else "Tiling: new windows take the next free spot")
+
+
+def bar() -> None:
+    m = hfmode.mode()
+    other = "tiling" if m == "floating" else "floating"
+    print(json.dumps({"text": ICONS[m], "class": m, "alt": m,
+                      "tooltip": f"Windows: {m}\nClick: switch to {other}"}))
+
+
+# ---- The watcher -----------------------------------------------------------------------------
+
+def watch() -> None:
+    events = Sway()
+    events.ask(SUBSCRIBE, json.dumps(["window"]))
+    control = Sway()
+    while True:
+        kind, event = events.receive()
+        if kind == EVENT_WINDOW and event.get("change") == "new":
+            try:
+                float_new(control, event["container"]["id"])
+            except (KeyError, ValueError):
+                pass
+
+
+def already_running():
+    try:
+        pid = int(PIDFILE.read_text())
+        os.kill(pid, 0)
+        return pid
+    except (OSError, ValueError):
+        return None
+
+
+def main():
+    args = sys.argv[1:]
+    if args == ["watch"]:
+        if already_running():
+            print("hypeforge-layout: already running")
+            return
+        PIDFILE.write_text(str(os.getpid()))
+        try:
+            watch()
+        finally:
+            PIDFILE.unlink(missing_ok=True)
+    elif args == ["float"]:
+        switch("floating")
+    elif args == ["tile"]:
+        switch("tiling")
+    elif args == ["toggle"]:
+        switch("tiling" if hfmode.mode() == "floating" else "floating")
+    elif args == ["status"]:
+        print(hfmode.mode())
+    elif args == ["bar"]:
+        bar()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

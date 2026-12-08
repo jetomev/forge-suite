@@ -2,6 +2,10 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
+## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
+- [x] **Built** on branch `feat/hypeforge-window-mode` (side copy `~/Programs/test-copies/forge-suite-window-mode`): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
+- [ ] **Javier's test in the VM `kognog-hypeforge`**, then his desktop, then the merge into main **(waiting on Javier)**
+
 ## 2026-10-28 — Javier's tries: everything passed
 - [x] **hypeForge, the Rice pieces 6–11 approved** (D-126): Power keeps its colours and its dimmed screen; Quick Settings and the tray stay one colour
 - [x] **His tries passed:** the Quick Search, a click on a calendar day, the volume chime; defaultappsForge's whole run (web apps, Find more…, Any app…); nogForge's `--search`

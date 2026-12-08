@@ -751,7 +751,8 @@ class CosmicPopups(unittest.TestCase):
         in his order, the graphics card, temperature, memory and disk; the disk piece took the USB icon's
         place ("the system disk work… shouldn't replace the mount/umount icon?")."""
         rice = self.rice()
-        right_to_left = ["custom/power-panel", "group/quick", "custom/clipboard",   # the printer: Quick Settings (10-25)
+        right_to_left = ["custom/power-panel", "group/quick", "custom/layout",   # the window mode's button (D-130, 12-07)
+                         "custom/clipboard",   # the printer: Quick Settings (10-25)
                          "custom/cpu", "custom/gpu", "custom/temperature", "custom/memory", "custom/disk", "tray"]   # the moon left (D-117)
         self.assertEqual(rice["modules-right"], right_to_left[::-1])
 

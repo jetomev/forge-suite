@@ -368,6 +368,10 @@ exec ~/Programs/forge-suite/hypeforge/applets/common/hypeforge-watch workspaces 
 # hypeForge: applet 2 · Window Placement (D-50) — new windows fill a fixed order of spots.
 # Switched on and off in ~/.config/hypeforge/applets/placement.toml (enabled = true/false).
 exec ~/Programs/forge-suite/hypeforge/applets/common/hypeforge-watch placement ~/Programs/forge-suite/hypeforge/applets/placement/hypeforge-placement
+# hypeForge: Window mode (D-130, Javier 2026-12-07) — floating (the default) or tiling, one switch kept in
+# ~/.config/hypeforge/applets/layout.toml; the bar's button and themeForge's Look page flip it. While floating,
+# new windows open floating and Window Placement steps aside.
+exec ~/Programs/forge-suite/hypeforge/applets/common/hypeforge-watch layout ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout watch
 # A click on a window tucks away the floating windows covering it, like minimised (Javier, 2026-10-10;
 # Sway always draws floating windows above tiled ones). Its taskbar icon or Win + − brings it back.
 exec ~/Programs/forge-suite/hypeforge/applets/common/hypeforge-watch tuck ~/Programs/forge-suite/hypeforge/applets/tuck/hypeforge-tuck

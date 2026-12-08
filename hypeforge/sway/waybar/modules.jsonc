@@ -137,6 +137,13 @@
     "signal": 14,
     "on-click": "~/Programs/forge-suite/hypeforge/applets/tuck/hypeforge-tuck back"
   },
+  "custom/layout": {
+    "exec": "~/Programs/forge-suite/hypeforge/applets/common/hfpiece sig16-layout 2 ~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout bar",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 16,
+    "on-click": "~/Programs/forge-suite/hypeforge/applets/layout/hypeforge-layout toggle"
+  },
   "custom/clipboard": {
     "exec": "~/Programs/forge-suite/hypeforge/applets/common/hfpiece sig10-clipboard 2 ~/Programs/forge-suite/hypeforge/applets/clipboard/hypeforge-clipboard bar",
     "return-type": "json",
