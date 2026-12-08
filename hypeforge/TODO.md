@@ -20,7 +20,9 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] Claude's own VM pass: two faults on the first try, fixed (`f1a4520`); second and third clean
   - [x] Javier's first look in the VM: open top-left and cascade like Windows; "can't drag" not reproduced (fake-mouse drag moved two windows). Fixed in `923c26a` (412 tests)
   - [x] 2026-12-07 Javier: *"implement in this sway install"*: merged into this checkout's branch (`fix/bitlaforge-115-116-117`), watcher started, his Sway config and look updated; the bar's button shows at his next login (the tray is never restarted live)
-  - [ ] his check on the desktop (B1-B4 in the test sheet) **(waiting on Javier)**; then merge into main and the README
+  - [x] 2026-12-08 the bar's button moved inside the Bluetooth · network · volume group (his pick; it hid behind Windows 11's arrow), `7ad6c70`; Sway reloaded, bar restarted at his word
+  - [x] 2026-12-08 Win + arrow snaps a floating window to that half of its screen (KDE Plasma's way, his ask), `5fc72c0`; VM exact; live, Sway reloaded (419 tests)
+  - [ ] his check on the desktop (B1-B4 in the test sheet, the bar button's two clicks, the four snaps) **(waiting on Javier)**; then merge into main and the README
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
