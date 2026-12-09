@@ -4,8 +4,14 @@
 
 ## 2026-12-08
 
+### D-7 · The "_" button and a program's own minimize keep tucking in floating mode; double bars fixed for good; the double click works (Javier, 8 December, on the room page)
+Asked on the room's To-Do page:
+- **The "_" button:** *"Keep them tucking"*, with his note: *"those still minimize apps, which show in the bottom bars, but not on the top bars, which show the tucking icon"*. So in floating mode our title bar's "_" and a program's own minimize button (patch 6) still tuck a window away, the way minimizing works anywhere; the window comes back from the taskbar. Only the hand-made tuck (middle click, the menu's "Tuck away") is gone there (D-6).
+- **Double bars (#144):** *"Yes, fix it that way"*: the window watcher learns the programs that always draw their own bar (Chrome, Claude Desktop, more as found) and never gives them ours. Test computer first, then his desktop.
+- **Double click on our own title bar:** *"Works"* (#142).
+
 ### D-6 · Floating mode: no tuck-away by hand either; a double click on the title bar maximizes (Javier, 8 December, in chat)
-Asked whether the manual tuck-away (a middle click on the title bar, the window menu's "Tuck away") stays in floating mode: *"tuck-away in floating: no"*. And, new: *"in floating, in the top bar double click should maximize the window, and then when maximize double click should bring it to floating again."* So in floating mode the middle click does nothing and the window menu has no "Tuck away" (both stay in tiling mode); a double click on our title bar runs the title bar's maximize button, a second double click puts the window back where it was. Built in hypeForge as D-131 (our Sway's patch 7). Still to ask him: the title bar's own "_" button and a program's own minimize button (patch 6) still tuck away in floating mode.
+Asked whether the manual tuck-away (a middle click on the title bar, the window menu's "Tuck away") stays in floating mode: *"tuck-away in floating: no"*. And, new: *"in floating, in the top bar double click should maximize the window, and then when maximize double click should bring it to floating again."* So in floating mode the middle click does nothing and the window menu has no "Tuck away" (both stay in tiling mode); a double click on our title bar runs the title bar's maximize button, a second double click puts the window back where it was. Built in hypeForge as D-131 (our Sway's patch 7). His answer on the "_" button and a program's own minimize: D-7.
 
 ### D-5 · The design is approved (Javier, 8 December, in chat)
 On the redrawn page (Floating, Tiling 2x2, How a screen fills, Save with pictures): *"yes! they look good! let's go!"* The design page is done; per his rule it comes down once answered (the drawings stay here in `docs/design/`). Building starts.
