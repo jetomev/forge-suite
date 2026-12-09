@@ -107,17 +107,15 @@ async def the_app() -> None:
         app.set_floating(step=32, snap=True)
         await pilot.pause(0.3)
 
-        log = HOME / ".local/state/hypeforge/logs/placement.log"
-        before = log.read_text() if log.exists() else ""
-        app.session.pending.order = [(1, "whole"), (1, "top-right"), (1, "bottom-right")]
+        # an order unlike the VM's old one (whole · top-right · bottom-right), so the windows in step 2 can
+        # only land this way if Placement really read the saved file (its reload restarts it in place, no log)
+        app.session.pending.order = [(1, "whole"), (1, "bottom-left"), (1, "top-right")]
         app.action_save()
         await pilot.pause(0.8)
         await pilot.press("enter")                 # the Save pop-up: Before / Now, then Save
         await pilot.pause(2.0)
         saved = Placement.load()
-        check(saved.order == [(1, "whole"), (1, "top-right"), (1, "bottom-right")], f"Tiling: the order saved ({saved.order})")
-        after = log.read_text() if log.exists() else ""
-        check(len(after) > len(before), "Window Placement reloaded after the save (its log moved)")
+        check(saved.order == [(1, "whole"), (1, "bottom-left"), (1, "top-right")], f"Tiling: the order saved ({saved.order})")
         check(app.session.change_count == 0, "nothing left unsaved")
 
 
@@ -137,10 +135,11 @@ def tiling_windows() -> None:
     ok = len(r) == 3
     if ok:
         one, two, three = r["wf-one"], r["wf-two"], r["wf-three"]
-        ok = (one["x"] < two["x"] and abs(two["x"] - three["x"]) < 4      # one on the left, two + three on the right
-              and two["y"] < three["y"]                                    # two on top, three under it
-              and one["height"] > two["height"] * 1.6)                     # one the full height
-    check(ok, "tiling: 1 whole → 2 top-right splits left | right → 3 bottom-right splits the right half (D-4)")
+        ok = (two["y"] > one["y"] and two["width"] > one["width"] * 1.6    # two along the bottom, full width
+              and abs(one["y"] - three["y"]) < 4 and three["x"] > one["x"]  # one top-left, three top-right
+              and abs(one["width"] - three["width"]) < 4)
+    check(ok, "tiling, the order just saved (Placement reloaded): 1 whole → 2 bottom-left pushes 1 up → "
+              "3 top-right splits the top (D-4)")
     for a in ("wf-one", "wf-two", "wf-three"):
         close(a)
     subprocess.run([str(HF / "applets/layout/hypeforge-layout"), "float"], capture_output=True)

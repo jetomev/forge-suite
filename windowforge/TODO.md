@@ -22,5 +22,6 @@
 - [x] Tests: `tests/test_app.py` (11 Pilot tests, nothing written for real) + settings = 21, all pass; pictures in `docs/screenshots/` (the Save pop-up's first draw wrapped and hid its buttons: widened, seen fixed)
 - [ ] hypeForge Settings: the Windows page under Look; Help
 - [ ] themeForge: the Windows drop-down leaves the Theme Picker (D-1)
-- [ ] The test computer (VM `kognog-hypeforge`), live: the switch, a save + reload; then Javier's desktop
+- [x] The test computer (VM `kognog-hypeforge`), live, 2026-12-08: **14/14** (`scripts/vm-run.sh` + `vm-live-checks.py`; snapshot `before-windowforge`): Your screens from Sway; Mode both ways through hypeForge's switch; step + snap written and read at once; an order saved and real windows following it (Placement reloaded); double click maximizes / restores; middle click tucks nothing; the look bench 33/33 with the real bar untouched (#143). First run 14/15: my reload check looked for a log line the reload never writes, and the saved order matched the old one, so it proved nothing; fixed to a different order
+- [ ] Javier's desktop: windowForge itself (after the merge, or run from this copy)
 - [ ] Javier's run → 1.0.0 → release → AUR after his install test
