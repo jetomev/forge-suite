@@ -43,6 +43,25 @@ class Borders(unittest.TestCase):
         self.assertEqual(win.wanted(con, "pixel 2", "normal 2", prog="alacritty"), "normal 2")
         self.assertIsNone(win.wanted(con, "pixel 2", "normal 2", prog="gnome-calculator"))
 
+    def test_chrome_and_claude_never_get_ours_on_top_of_their_own(self):
+        """#144 (Javier, 2026-12-08: "Yes, fix it that way"): after a login Sway called them "normal", not
+        "csd", and they got our bar on top of theirs. Floating, they go back to csd whatever Sway says."""
+        for app_id, prog in (("google-chrome", "chrome"), ("com.anthropic.Claude", "claude-desktop")):
+            for border in ("normal", "pixel"):
+                con = {"pid": 1, "type": "floating_con", "border": border, "app_id": app_id}
+                self.assertEqual(win.wanted(con, "pixel 2", "normal 2", prog=prog), "csd", (app_id, border))
+            con = {"pid": 1, "type": "floating_con", "border": "csd", "app_id": app_id}
+            self.assertIsNone(win.wanted(con, "pixel 2", "normal 2", prog=prog))
+        # known by its program name alone (an XWayland window has no app_id)
+        con = {"pid": 1, "type": "floating_con", "border": "normal", "app_id": None}
+        self.assertEqual(win.wanted(con, "pixel 2", "normal 2", prog="chrome"), "csd")
+        # tiled, nothing changes: the grid's thin frame, as before
+        con = {"pid": 1, "type": "con", "border": "normal", "app_id": "google-chrome"}
+        self.assertEqual(win.wanted(con, "pixel 2", "normal 2", prog="chrome"), "pixel 2")
+        # any other program that Sway calls "normal" still gets ours
+        con = {"pid": 1, "type": "floating_con", "border": "pixel", "app_id": "org.gnome.Calculator"}
+        self.assertEqual(win.wanted(con, "pixel 2", "normal 2", prog="gnome-calculator"), "normal 2")
+
     def test_a_style_with_title_bars_on_tiled_windows_keeps_them(self):
         self.assertIsNone(win.wanted({"pid": 1, "type": "con", "border": "normal"}, "normal 1", "normal 1"))
 
