@@ -18,7 +18,7 @@
 - [x] Asked Javier 2026-12-08: the manual tuck-away in floating mode → **no** (D-6); and new: double click on the title bar = maximize, again = back (hypeForge D-131, our Sway's patch 7; bench 33/33 on a hidden screen)
 - [x] Asked Javier: the title bar's "_" button and a program's own minimize button (patch 6) in floating mode — **"Keep them tucking"** (2026-12-08, D-7)
 - [x] His try of the double click on our own title bar: **"Works"** (2026-12-08, #142)
-- [x] #144 double bars fixed (hypeForge `1e4d0cc`); test VM **17/17** 2026-12-08 21:3x (`d86fb8c`); live on his desktop from the side copy · [ ] merge into main (on his word)
+- [x] #144 double bars fixed (hypeForge `1e4d0cc`); test VM **17/17** 2026-12-08 21:3x (`d86fb8c`); live on his desktop · **merged into main 2026-12-08 (`de4a71c`)**, #144 closed
 - [x] His try on this desktop: the patched Sway installed 2026-12-08 (old kept as `1.12.before-d131`); after his relogin, the double click and middle click switched on live from this copy; **"Works"** 2026-12-08
 - [x] The three pages and the save pop-up, on forgekit (2026-12-08): Mode and Floating act at once (hypeForge's own switch; the file, read fresh by hypeForge); Tiling: Your screens (s), the order list (↑↓ ←→ Space + - a d r) beside the screens drawn, problems shown; Save = Before/Now pictures; then Placement reloads. Manual (4 pages), `main.py --hypeforge`
 - [x] Tests: `tests/test_app.py` (11 Pilot tests, nothing written for real) + settings = 21, all pass; pictures in `docs/screenshots/` (the Save pop-up's first draw wrapped and hid its buttons: widened, seen fixed)
