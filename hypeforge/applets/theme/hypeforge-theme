@@ -1059,9 +1059,41 @@ def live_gaps(config: Path, sway_config: str | None = None) -> list[str]:
     return [f"gaps {k} all set {v}" for k, v in sorted(vals.items())]
 
 
+def own_waybars(proc: Path = Path("/proc"), runtime: str | None = None) -> list[int]:
+    """The bars of THIS session only: Waybar processes whose XDG_RUNTIME_DIR is ours. Never every Waybar
+    on the computer by name: on 2026-12-08 a bench switching looks on a hidden screen ran `pkill -x waybar`
+    and took Javier's real bar down six times, until its guard gave up."""
+    mine = runtime if runtime is not None else os.environ.get("XDG_RUNTIME_DIR", "")
+    found = []
+    for p in proc.iterdir():
+        if not p.name.isdigit():
+            continue
+        try:
+            if (p / "comm").read_text().strip() != "waybar":
+                continue
+            env = dict(kv.split(b"=", 1) for kv in (p / "environ").read_bytes().split(b"\0") if b"=" in kv)
+        except (OSError, ValueError):
+            continue
+        if env.get(b"XDG_RUNTIME_DIR", b"").decode(errors="replace") == mine:
+            found.append(int(p.name))
+    return sorted(found)
+
+
+def signal_own_waybars(sig) -> bool:
+    """Like `pkill -<sig> -x waybar`, for this session's bars only. True if one was signalled."""
+    hit = False
+    for pid in own_waybars():
+        try:
+            os.kill(pid, sig)
+            hit = True
+        except OSError:
+            pass
+    return hit
+
+
 def reload_all(theme: dict, say=print, restart_bar: Path | None = None, style: dict | None = None):
     """Tell what is running to read the new files. Each step is skipped quietly when its program
-    isn't there; nothing is stopped or started here (processes are signalled by exact name only)."""
+    isn't there; nothing is stopped or started here (only this session's bars are signalled, own_waybars)."""
     def run(*cmd):
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=15).returncode == 0
@@ -1081,9 +1113,9 @@ def reload_all(theme: dict, say=print, restart_bar: Path | None = None, style: d
         tool = REPO / "applets/bar/hypeforge-bar"
         if tool.is_file():
             run(str(tool), "stop")
-        run("pkill", "-x", "waybar")
+        signal_own_waybars(signal.SIGTERM)        # strays of this session only (2026-12-08)
         for _ in range(30):
-            if not run("pgrep", "-x", "waybar"):
+            if not own_waybars():
                 break
             time.sleep(0.1)
         # a bar per screen, each told its screen (hypeforge-bar, 10-10), the way login starts it
@@ -1094,12 +1126,12 @@ def reload_all(theme: dict, say=print, restart_bar: Path | None = None, style: d
             say("  the bar restarted with its new layout")
     else:
         wait_for_sound()        # a reload while sound is starting takes the bar down (F-86)
-    if restart_bar is None and run("pkill", "-USR2", "-x", "waybar"):
+    if restart_bar is None and signal_own_waybars(signal.SIGUSR2):
         # a restyle in place can take the bar down with no word (Javier, 2026-10-17 21:41: "there is not top
         # bar"); it is checked, and started again the way login does
         time.sleep(2.0)
         tool = REPO / "applets/bar/hypeforge-bar"
-        if not run("pgrep", "-x", "waybar") and os.environ.get("SWAYSOCK") and tool.is_file():
+        if not own_waybars() and os.environ.get("SWAYSOCK") and tool.is_file():
             watch = REPO / "applets/common/hypeforge-watch"
             run("swaymsg", "exec", f"{watch} bar {tool} start")
             say("  the bar went away while restyling: started again")
