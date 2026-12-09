@@ -176,6 +176,31 @@ def floating_clicks() -> None:
     close("wf-float")
 
 
+# ---- 3b · #144: programs that draw their own bar never get ours on top ---------------------------------
+def own_bar_programs() -> None:
+    def settle(app_id: str, want: str, secs: float = 8.0) -> str:
+        end = time.time() + secs
+        while time.time() < end:
+            b = wins().get(app_id, {}).get("border")
+            if b == want:
+                return b
+            time.sleep(0.5)
+        return wins().get(app_id, {}).get("border", "?")
+
+    open_foot("google-chrome")                 # a stand-in with Chrome's window name
+    got = settle("google-chrome", "csd")
+    check(got == "csd", f"#144: a floating window named like Chrome is left its own bar ({got})")
+    sway('[app_id="google-chrome"] border normal')      # what Sway did after Javier's login
+    got = settle("google-chrome", "csd")
+    check(got == "csd", f"#144: Sway calling it \"normal\" again is undone by the watcher ({got})")
+    close("google-chrome")
+    open_foot("wf-other")
+    sway('[app_id="wf-other"] border pixel 2')
+    got = settle("wf-other", "normal")
+    check(got == "normal", f"#144: any other floating window still gets our title bar ({got})")
+    close("wf-other")
+
+
 # ---- 4 · #143: the bench leaves the real bar alone -----------------------------------------------------
 def bench_spares_the_bar() -> None:
     bars = subprocess.run(["pgrep", "-x", "waybar"], capture_output=True, text=True).stdout.split()
@@ -193,7 +218,7 @@ def bench_spares_the_bar() -> None:
 if __name__ == "__main__":
     os.environ.setdefault("SWAYSOCK", next(iter(sorted(Path(os.environ["XDG_RUNTIME_DIR"]).glob("sway-ipc.*.sock"))), ""))
     os.environ.setdefault("WAYLAND_DISPLAY", "wayland-1")
-    for step in (lambda: asyncio.run(the_app()), tiling_windows, floating_clicks, bench_spares_the_bar):
+    for step in (lambda: asyncio.run(the_app()), tiling_windows, floating_clicks, own_bar_programs, bench_spares_the_bar):
         try:
             step()
         except Exception as e:      # a step that falls over is a FAIL, the next still runs
