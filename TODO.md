@@ -2,6 +2,11 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
+## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
+- [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)
+- [x] Live on his desktop 2026-12-10 (the look re-applied; the tray's logos at his next login). Details in hypeforge/TODO.md
+- [ ] Push to main + a Vault entry, when Javier says **(waiting on Javier)**; his call on bringing back the CPU / temperature / disk warning colours
+
 ## 2026-12-08 — windowForge, a new Forge app (#141)
 - [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
 - [x] Section `windowforge/` on branch `feat/windowforge` (side copy `~/Programs/test-copies/forge-suite-windowforge`); design page published; settings code + hypeForge reading the floating options, tests
