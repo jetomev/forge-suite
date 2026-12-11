@@ -33,6 +33,9 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-08 his try: double click on Chrome's and Claude's own bars maximizes and restores ("Passed, works perfect") — that's their own bar through patch 6; our title bar's double click (patch 7) switched on live 2026-12-08 ~20:10, his try on a window with OUR bar: **"Works"** (2026-12-08)
   - [ ] the VM: put back its package Sway (`/opt/sway-hypeforge/bin/sway.before-p6`) or rebuild the package with patch 6
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
+- [ ] 2026-12-10 · **One colour for every bar icon; only the bell and the clipboard light up (D-132).** Javier, after screenshots of all seven bars.
+  - [x] the state colours out of all seven stylesheets and `bar-spacing.py`; full-colour tray logos repainted too; the lit bell and clipboard readable on all 175 style × theme combinations (`icon_background`, `READ_ON`); two new tests; help guide + THEME.md
+  - [ ] live on his desktop (the bar now; the tray's logos at his next login) and his look; then merge into main
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.

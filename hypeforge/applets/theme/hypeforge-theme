@@ -87,6 +87,8 @@ DEFAULT_ROLES = {
     # the tray's app icons, repainted when they are one colour (2026-10-17): the colour of the style's other
     # icons — "role:<name>" takes another role's colour (the Rice's module_icon, the Macs' menu bar text)
     "tray_icon": "role:bar_fg",
+    # what the status icons sit on: the bell and the clipboard are made readable on it (READ_ON)
+    "icon_background": "role:bar_bg",
     # the title bar's buttons under the pointer (our own Sway build, D-111): a soft square, close in red
     "titlebar_button_hover": "surface.hover", "titlebar_button_text": "role:title_text",
     "titlebar_close_hover": "status.danger", "titlebar_close_text": "status.on_danger",
@@ -148,6 +150,42 @@ def token(theme: dict, path: str) -> str:
     return v
 
 
+# The only two icons that change colour, the bell (something unseen) and the clipboard (something new)
+# (Javier, 2026-12-10), must read on what the style's icons sit on AND look unlike the resting icons. A light
+# theme's status colours are made for light windows: on its dark or coloured bar they all but vanished (the
+# light themes on Classic, KDE and Windows 11). So the colour keeps its hue and moves its lightness just far
+# enough; text's 4.5:1 first (both show a number), the icons' 3:1 when no lightness of that hue gets there
+# while still looking different; only if the hue can't do it at all (a blue clipboard on a blue band), the
+# theme's pop colour, the one made to stand out on its band.
+READ_ON = {"bar_bell": "icon_background", "bar_new": "icon_background"}
+READABLE, VISIBLE, APART = 4.5, 3.0, 48      # contrast levels; how far (0-255, any channel) from the icons
+
+
+def _shades(colour: str, background: str):
+    """`colour`'s hue at every lightness, nearest the original first."""
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in hex_rgb(colour)))
+    out = []
+    for i in range(0, 101):
+        for nl in {min(1.0, l + i / 100), max(0.0, l - i / 100)}:
+            out.append("#%02x%02x%02x" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, nl, s)))
+    return out
+
+
+def readable(colour: str, background: str, icon: str | None = None, pop: str | None = None) -> str:
+    """The nearest shade of `colour` (then of `pop`) that reads on `background` and stands apart from
+    `icon`, the resting icons' colour."""
+    def apart(c):
+        return icon is None or max(abs(x - y) for x, y in zip(hex_rgb(c), hex_rgb(icon))) >= APART
+    for base in (colour, pop):          # its own hue first, at either level: a bell stays amber
+        for level in (READABLE, VISIBLE):
+            if base:
+                for c in _shades(base, background):
+                    if _contrast(c, background) >= level and apart(c):
+                        return c
+    return max(_shades(colour, background), key=lambda c: _contrast(c, background))
+
+
 def resolve(role: str, style: dict, theme: dict) -> str:
     path = style.get("roles", {}).get(role) or DEFAULT_ROLES.get(role)
     if not path:
@@ -155,8 +193,13 @@ def resolve(role: str, style: dict, theme: dict) -> str:
     if path.startswith("role:"):
         if path[5:] == role:
             raise LookError(f"the role {role} names itself")
-        return resolve(path[5:], style, theme)
-    return token(theme, path)
+        value = resolve(path[5:], style, theme)
+    else:
+        value = token(theme, path)
+    if role in READ_ON:
+        value = readable(value, resolve(READ_ON[role], style, theme), resolve("tray_icon", style, theme),
+                         theme.get("bar", {}).get("pop"))
+    return value
 
 
 # ── the templates ───────────────────────────────────────────────────────────────────────────

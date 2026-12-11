@@ -149,10 +149,6 @@ window#waybar {
   color: @hf_text;
 }
 
-#tray > .needs-attention {
-  background-color: @hf_alert;
-}
-
 /* Network, Bluetooth, volume: icons like the clipboard's; the volume shows its number */
 #custom-drives, #custom-printers, #custom-nightlight, #network, #bluetooth, #custom-layout, #wireplumber {
   padding: 0 5px;
@@ -164,22 +160,6 @@ window#waybar {
 #custom-drives:hover, #custom-printers:hover, #custom-nightlight:hover, #network:hover, #bluetooth:hover, #custom-layout:hover, #wireplumber:hover {
   background: @hf_inactive;
   color: @hf_text;
-}
-
-#custom-drives.has {
-  color: @hf_new;
-}
-
-/* The printer (applet 12): lit while printing, red when a printer is stopped */
-#custom-printers.busy {
-  color: @hf_new;
-}
-#custom-printers.stopped {
-  color: @hf_alert;
-}
-
-#network.disconnected, #bluetooth.off, #bluetooth.disabled, #wireplumber.muted {
-  color: @hf_alert;
 }
 
 /* The clipboard (applet 9) */
@@ -199,8 +179,7 @@ window#waybar {
   color: @hf_new;
 }
 
-/* The bell (applet 7): grey when nothing is new, light with a count when something is,
-   red-crossed when Do Not Disturb is on */
+/* The bell (applet 7): the other icons' colour when nothing is new, lit with a count when something is */
 #custom-notifications {
   padding: 0 5px;
   font-family: "Symbols Nerd Font", sans-serif;
@@ -216,14 +195,6 @@ window#waybar {
 #custom-notifications.unseen {
   color: @hf_bell;
 }
-
-#custom-notifications.dnd {
-  color: @hf_alert;
-}
-
-/* the night light's moon (D-96, every style): warm when it's on, quiet in daylight, red when switched off */
-#custom-nightlight.warm { color: @hf_bell; }
-#custom-nightlight.off { color: @hf_alert; }
 
 /* bar-spacing:start — written by scripts/bar-spacing.py --style classic from its style.toml [bar]: one font, 16 px icons, the drawn parts 10 px apart (2026-10-17) */
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 16px; color: @hf_subtext; }
@@ -245,7 +216,7 @@ window#waybar {
 #network { padding-left: 5px; padding-right: 6px; }
 #wireplumber { padding-left: 5px; padding-right: 5px; }
 #custom-power-panel { padding-left: 5px; padding-right: 5px; }
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-#custom-disk.has { color: @hf_new; }
+#custom-notifications, #custom-tucked { color: @hf_subtext; }
+#custom-notifications.unseen { color: @hf_bell; }
+#custom-clipboard.new { color: @hf_new; }
 /* bar-spacing:end */

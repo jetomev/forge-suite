@@ -1,10 +1,9 @@
 # The system on the bar (CPU, graphics card, temperature, memory, disks)
 
 **What it does:** five small pieces on the bar — the **processor**, the **graphics card**, the
-**temperature**, the **memory** and the **system disk** — each an icon and a number. The number turns
-**yellow** when it's busy, full or warm, and **red** when it really matters (a processor over 90 %
-busy, a disk over 92 % full, a part at its hot mark). The temperature shows the processor's, but turns
-red when *anything* inside is hot.
+**temperature**, the **memory** and the **system disk** — each an icon and a number, in the bar's icon colour whatever the number (Javier, 2026-12-10:
+only the bell and the clipboard change colour). The temperature shows the processor's; its pop-up
+shows every part, and the pop-ups colour what is busy, full or hot.
 
 ## How to use it
 

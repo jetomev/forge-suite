@@ -55,26 +55,16 @@ tooltip label { color: @hf_text; }
 #custom-nightlight:hover, #custom-tucked:hover, #datetime:hover {
   background-color: @hf_pill_hover; border-radius: 8px;
 }
-#wireplumber.muted, #network.disconnected { color: @hf_alert; }
+/* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-notifications.dnd { color: @hf_alert; }
-#custom-clipboard.new, #custom-drives.has, #custom-disk.has { color: @hf_new; }
-/* the system pieces: warm, then the alert colour, when busy, full or hot (2026-10-17) */
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-/* the windows tucked away: the theme's colour, so a hidden window is noticed */
-#custom-tucked.some { color: @hf_new; }
-#custom-power-panel { color: @hf_alert; padding-right: 12px; }
-/* the night light's moon: warm when it's on, red when switched off; by day the other icons' colour (Javier, 10-17) */
-#custom-nightlight.warm { color: @hf_bell; }
-#custom-nightlight.off { color: @hf_alert; }
+#custom-clipboard.new { color: @hf_new; }
+#custom-power-panel { padding-right: 12px; }
 /* the date, time and bell are one piece: the bell sits right after the time */
 #custom-notifications { padding-left: 4px; }
 
 /* the tray's own icons (Insync, Dropbox, Steam, the night light…) light up too (Javier, 10-10) */
 #tray > widget { border-radius: 8px; padding: 0 4px; }
 #tray > widget:hover { background-color: @hf_pill_hover; }
-#tray > .needs-attention { background-color: @hf_alert; }
 
 /* D-96: the status pill and the date piece light up as one */
 #quick, #datetime { border-radius: 8px; }
@@ -99,7 +89,7 @@ tooltip label { color: @hf_text; }
 #network { padding-left: 5px; padding-right: 9px; }
 #wireplumber { padding-left: 5px; padding-right: 8px; }
 #custom-power-panel { padding-left: 5px; padding-right: 12px; }
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-#custom-disk.has { color: @hf_new; }
+#custom-notifications, #custom-tucked { color: @hf_icon; }
+#custom-notifications.unseen { color: @hf_bell; }
+#custom-clipboard.new { color: @hf_new; }
 /* bar-spacing:end */

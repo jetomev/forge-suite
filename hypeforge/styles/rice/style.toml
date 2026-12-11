@@ -58,6 +58,7 @@ wallpaper        = "theme"       # the theme's own generated picture (D-75: ever
 
 [roles]
 tray_icon          = "role:module_icon"   # the tray's one-colour icons: the same colour as its other icons (2026-10-17)
+icon_background    = "role:island_background"   # what the status icons sit on: the bell and the clipboard are made to read on it (2026-12-10)
 island_background  = "surface.base"           # frosted on SwayFX
 bar_bg             = "surface.base"           # the areas' colour (the bar itself is see-through)
 bar_fg             = "text.primary"           # the text ON the areas (surface.base), not on a colour band: in

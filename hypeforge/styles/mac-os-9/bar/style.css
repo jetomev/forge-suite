@@ -58,10 +58,9 @@ tooltip label { color: @hf_menubar_text; font-weight: normal; }
   font-family: "Symbols Nerd Font", "Noto Sans", sans-serif;
   font-weight: normal;
 }
-#wireplumber.muted, #network.disconnected { color: @hf_alert; }
+/* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-notifications.dnd { color: @hf_alert; }
-#custom-clipboard.new, #custom-drives.has { color: @hf_new; }
+#custom-clipboard.new { color: @hf_new; }
 
 /* the Application menu: the app's icon at the far right */
 #custom-menu-appicon { min-width: 30px; margin-right: 4px; }
@@ -70,7 +69,6 @@ tooltip label { color: @hf_menubar_text; font-weight: normal; }
 /* the tray's own icons light up too */
 #tray > widget { padding: 0 3px; }
 #tray > widget:hover { background-color: @hf_menu_hl; }
-#tray > .needs-attention { background-color: @hf_alert; }
 
 /* the drop-down menus themselves (Window, Special, Help, the emblem's): square, a hard frame */
 menu { background: @hf_menu_bg; color: @hf_menubar_text; border: 1px solid @hf_menubar_line; padding: 2px 0; }
@@ -79,10 +77,6 @@ menuitem:hover { background-color: @hf_menu_hl; color: @hf_menu_hl_text; }
 
 /* the status pill and the date piece (D-96): the pieces inside keep their own room */
 #quick, #datetime { padding: 0; }
-
-/* the night light's moon (D-96, every style): warm when it's on, quiet in daylight, red when switched off */
-#custom-nightlight.warm { color: @hf_bell; }
-#custom-nightlight.off { color: @hf_alert; }
 
 /* bar-spacing:start — written by scripts/bar-spacing.py --style mac-os-9 from its style.toml [bar]: one font, 14 px icons, the drawn parts 10 px apart (2026-10-17) */
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 14px; color: @hf_menubar_text; }
@@ -104,7 +98,7 @@ menuitem:hover { background-color: @hf_menu_hl; color: @hf_menu_hl_text; }
 #network { padding-left: 5px; padding-right: 5px; }
 #wireplumber { padding-left: 5px; padding-right: 5px; }
 #custom-power-panel { padding-left: 5px; padding-right: 6px; }
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-#custom-disk.has { color: @hf_new; }
+#custom-notifications, #custom-tucked { color: @hf_menubar_text; }
+#custom-notifications.unseen { color: @hf_bell; }
+#custom-clipboard.new { color: @hf_new; }
 /* bar-spacing:end */

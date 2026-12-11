@@ -9,10 +9,9 @@ PAST their right edge), so the same padding on every piece looks uneven. This as
 Waybar draws with — how much room each piece's text leaves on each side, and writes, between the
 stylesheet's `bar-spacing` marks:
 
-  - every status piece in one font, one icon size and the style's icon colour (its states — warm, muted,
-    new… — keep their own colours: their rules name a class, so they win)
+  - every status piece in one font, one icon size and the style's icon colour, in every state; only the
+    bell (something unseen) and the clipboard (something new) light up (Javier, 2026-12-10)
   - each piece's padding, so the drawn parts end up exactly `gap` pixels apart
-  - the system pieces' warm and hot colours, the disk piece lit while a USB drive is mounted
   - the tray's own icons `tray_gap` apart (pictures the tray trims; their size is the bar's, `tray_size`)
 
     bar-spacing.py --style rice            (one style, from its style.toml [bar])
@@ -45,7 +44,6 @@ PIECES = [  # (CSS selector, what it shows) — every status piece a style may p
     ("#bluetooth", "\U000f00af"), ("#network", "\U000f0200"), ("#wireplumber", "\U000f057e"),
     ("#custom-power-panel", "\U000f0425"),
 ]
-SYSTEM = ("#custom-cpu", "#custom-memory", "#custom-disk", "#custom-gpu", "#custom-temperature")
 START, END = "/* bar-spacing:start", "/* bar-spacing:end */"
 
 
@@ -90,9 +88,12 @@ def block(slug: str) -> list[str]:
         left, right = sides(text, font, size)
         r = edge if (edge and sel == "#custom-power-panel") else max(half_r - right, 0)
         out.append(f"{sel} {{ padding-left: {max(half_l - left, 0)}px; padding-right: {r}px; }}")
-    out += [", ".join(f"{s}.warning" for s in SYSTEM) + " { color: @hf_bell; }",
-            ", ".join(f"{s}.critical" for s in SYSTEM) + " { color: @hf_alert; }",
-            "#custom-disk.has { color: @hf_new; }",
+    # one colour for every icon, whatever its state (Javier, 2026-12-10: "the only ones that should be
+    # changing colors are the bell and the clipboard when they have something to show"); written last, so
+    # the bell's and the clipboard's own colours win
+    out += [f"#custom-notifications, #custom-tucked {{ color: {colour}; }}",
+            "#custom-notifications.unseen { color: @hf_bell; }",
+            "#custom-clipboard.new { color: @hf_new; }",
             END]
     return out
 

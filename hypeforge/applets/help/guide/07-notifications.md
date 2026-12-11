@@ -9,9 +9,10 @@ counts the ones you have not looked at yet.
 
 - **Click a pop-up** to close it; **right click** closes them all.
 - **Win + N** closes every pop-up on screen; **Win + Shift + N** brings back the last one closed.
-- **The bell:** grey when nothing is new; **yellow with a number** when something is.
+- **The bell:** the same colour as the other bar icons when nothing is new; **lit (amber) with a
+  number** when something is. The bell and the clipboard are the only bar icons that change colour.
   **Click it** to see your recent notifications, under the bar's right end (the number goes away); click again to close
-  the list. **Right click** turns **Do Not Disturb** on or off: the bell turns red, pop-ups
+  the list. **Right click** turns **Do Not Disturb** on or off: the bell shows a line through it, pop-ups
   stay hidden, and they are still kept in the list.
 - **The clock** (Windows 11, macOS, KDE, COSMIC and the Rice): a click opens your recent
   notifications as cards, with **Clear all**, and the month's calendar under them (‹ › change the month). **Click a day to open

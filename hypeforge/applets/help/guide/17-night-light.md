@@ -10,7 +10,7 @@ The night light has its own app, **nightForge**: Settings → **Night light**, t
 (Settings → nightForge), or its **tray icon** on the bar.
 
 - **The tray icon:** a muted **☀** by day, a mustard **☾** while the screens are warm, a dim
-  **○** when it's off. A click shows its menu: Automatic · Warm Now · Daylight Now ·
+  **○** when it's off (on a hypeForge bar all three wear the bar's icon colour). A click shows its menu: Automatic · Warm Now · Daylight Now ·
   Turn Off / Turn On · Open nightForge.
 - **Night Light** page: on or off (at once, and at every login), **Right now** (Automatic, Warm
   Now, Daylight Now: they hold until you pick Automatic again, or log out), the **evening

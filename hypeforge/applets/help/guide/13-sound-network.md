@@ -4,9 +4,9 @@
 
 | Icon | Shows | Left click | Right click |
 |---|---|---|---|
-| **Bluetooth** | on, off (red), or connected | **Quick Settings** | **bluetui** (below) |
-| **Network** | a cable when wired, Wi-Fi bars when wireless, red when not connected | **Quick Settings** | **nmtui**, to edit connections |
-| **Volume** | the level, red when muted | **Quick Settings** | **wiremix**, the mixer |
+| **Bluetooth** | on, off (a crossed icon), or connected | **Quick Settings** | **bluetui** (below) |
+| **Network** | a cable when wired, Wi-Fi bars when wireless, a crossed icon when not connected | **Quick Settings** | **nmtui**, to edit connections |
+| **Volume** | the level, a crossed speaker when muted | **Quick Settings** | **wiremix**, the mixer |
 
 **Quick Settings** (on macOS it's called Control Center): tiles for Wi-Fi, Bluetooth, the night light,
 the Printer (since 2026-10-25), Screens and VPN, the volume slider, the update count, a button into

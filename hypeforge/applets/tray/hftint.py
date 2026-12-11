@@ -2,9 +2,9 @@
 the exception of night-light, dropbox, and inSync"). Every other piece on the bar is a Symbols Nerd Font
 glyph drawn in the theme's icon colour (`@hf_icon`); a tray app sends a picture of its own, usually white.
 
-So the tray repaints the pictures that are one colour — white, grey or black, the panel icons most apps
-send — in the theme's icon colour, keeping their shape and shading. A picture in full colour (a logo in
-its own colours) is left as it is, so it can still be told apart.
+So the tray repaints every picture in the theme's icon colour, keeping its shape and shading — a logo in
+full colour too (Javier, 2026-12-10: "the only ones that should be changing colors are the bell and the
+clipboard"; until then a coloured logo kept its own colours).
 """
 
 from __future__ import annotations
@@ -107,13 +107,13 @@ def trimmed(img):
 
 def themed(path: str, colour: str | None, folder: Path, n: int) -> str:
     """The picture to show for tray slot n: trimmed at its sides (the bar's CSS sets the room between
-    icons), and repainted in the style's colour when it is one colour (a logo in full colour keeps its own). The copy's name carries what it was made from,
+    icons), and repainted in the style's colour, a logo in full colour too (2026-12-10). The copy's name carries what it was made from,
     so a new theme or a new icon gives a new file — the bar then loads it fresh. Nothing readable: the
     app's own picture."""
     if not path:
         return path
     try:
-        stamp = f"{path}:{os.path.getmtime(path)}:{colour}:trim"
+        stamp = f"{path}:{os.path.getmtime(path)}:{colour}:trim:all"
     except OSError:
         return path
     out = folder / f"slot-{n}-{hashlib.sha1(stamp.encode()).hexdigest()[:10]}.png"
@@ -121,7 +121,7 @@ def themed(path: str, colour: str | None, folder: Path, n: int) -> str:
         return str(out)
     try:
         img = load(path)
-        if colour and one_colour(img):
+        if colour:
             img = tinted(img, colour)
         folder.mkdir(parents=True, exist_ok=True)
         trimmed(img).save(out)

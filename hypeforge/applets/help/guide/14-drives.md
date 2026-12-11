@@ -1,9 +1,9 @@
 # USB drives (applet 11)
 
 **What it does:** plug in a USB stick, a USB disk or a disc, and it is **mounted by itself**
-(opened for use) — a notification says so. On the **Linux rice** look, the **disk piece** on the
-bar (the drive icon with a percentage) turns blue while a USB drive is mounted; on the other looks,
-the **drives icon** (left of Bluetooth) does, with the count of drives mounted.
+(opened for use) — a notification says so. The **disk piece** on the
+bar opens the drives (on some looks a separate **drives icon**, left of Bluetooth, with the count of
+drives mounted); it keeps the bar's icon colour.
 
 ## How to use it
 

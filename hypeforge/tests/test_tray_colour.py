@@ -57,10 +57,11 @@ class Repaint(unittest.TestCase):
         out = hftint.tinted(picture((0, 0, 0)), "#89b4fa")
         self.assertEqual(out.getpixel((20, 20)), (0x89, 0xb4, 0xfa, 255))
 
-    def test_a_coloured_picture_keeps_its_colours(self):
+    def test_a_coloured_picture_takes_the_colour_too(self):
+        """Javier, 2026-12-10: only the bell and the clipboard change colour; a logo wears the icon colour."""
         own = self.save(picture((0, 97, 254)), "logo.png")
         shown = Image.open(hftint.themed(own, "#ffae33", self.dir, 1)).convert("RGBA")
-        self.assertEqual(shown.getpixel((shown.width // 2, 20)), (0, 97, 254, 255))
+        self.assertEqual(shown.getpixel((shown.width // 2, 20)), (0xff, 0xae, 0x33, 255))
 
     def test_every_picture_loses_its_empty_sides_but_keeps_its_height(self):
         """Javier, 10-17: "inSync and dropbox look very close" — each icon's see-through border made the gap."""
@@ -119,6 +120,41 @@ class EachStyle(unittest.TestCase):
         style = {"roles": {"tray_icon": "role:tray_icon"}}
         with self.assertRaises(ht.LookError):
             ht.resolve("tray_icon", style, next(iter(ht.themes().values())))
+
+    def test_only_the_bell_and_the_clipboard_change_colour(self):
+        """Javier, 2026-12-10: "the only ones that should be changing colors are the bell and the clipboard
+        when they have something to show. If not, then the bell and the clipboard, with all of rest should
+        have the bar icons color for the theme." No state of a status piece or a tray picture has a colour
+        of its own (a hover is not a state); the bell and the clipboard take their resting colour back."""
+        import re
+        pieces = ("custom-nightlight", "custom-disk", "custom-memory", "custom-temperature", "custom-gpu",
+                  "custom-cpu", "custom-clipboard", "custom-layout", "custom-drives", "custom-printers",
+                  "bluetooth", "network", "wireplumber", "custom-power-panel", "custom-power",
+                  "custom-notifications", "custom-tucked", "tray")
+        allowed = {"#custom-notifications.unseen", "#custom-clipboard.new"}
+        for css in list((REPO / "styles").glob("*/bar/style.css")) + [REPO / "sway/waybar/style.css"]:
+            text = re.sub(r"/\*.*?\*/", "", css.read_text(), flags=re.S)
+            for sels, body in re.findall(r"([^{}]+)\{([^}]*)\}", text):
+                if not re.search(r"(^|;)\s*(color|background-color|background)\s*:", body):
+                    continue
+                for sel in (s.strip() for s in sels.split(",")):
+                    m = re.match(r"#(%s)((?:\.[\w-]+)+|\s*>\s*\.[\w-]+)$" % "|".join(map(re.escape, pieces)), sel)
+                    if m and sel not in allowed:
+                        self.fail(f"{css.relative_to(REPO)}: {sel} has a colour of its own")
+
+    def test_the_bell_and_the_clipboard_read_on_every_bar(self):
+        """D-132: lit, they read on what the style's icons sit on (3:1 at least, the icons' level) and stand
+        apart from the resting icons, on all 25 themes and all 7 styles (Classic on Light Gray was 1.2:1)."""
+        ht = theme_tool()
+        for theme_slug, theme in ht.themes().items():
+            for slug, style in ht.styles().items():
+                bg, icon = ht.resolve("icon_background", style, theme), ht.resolve("tray_icon", style, theme)
+                for role in ("bar_bell", "bar_new"):
+                    c = ht.resolve(role, style, theme)
+                    where = f"{role} on {slug} / {theme_slug}"
+                    self.assertGreaterEqual(ht._contrast(c, bg), ht.VISIBLE, where)
+                    self.assertGreaterEqual(max(abs(x - y) for x, y in zip(ht.hex_rgb(c), ht.hex_rgb(icon))),
+                                            ht.APART, where)
 
     def test_no_style_greys_the_moon_by_day(self):
         """Javier, 10-17: by day the moon wears the other icons' colour (only warm and off have their own)."""

@@ -45,14 +45,12 @@ window#waybar.panel {
 #quick > *, #datetime > * { margin: 0; }
 #bluetooth, #custom-layout, #network, #wireplumber, #clock, #custom-notifications { margin: 0; }
 
+/* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-notifications.dnd { color: @hf_alert; }
-#wireplumber.muted, #network.disconnected { color: @hf_alert; }
-#custom-clipboard.new, #custom-drives.has { color: @hf_new; }
+#custom-clipboard.new { color: @hf_new; }
 
 #tray > widget { border-radius: 6px; padding: 0 4px; }
 #tray > widget:hover { background-color: @hf_pill_hover; }
-#tray > .needs-attention { background-color: @hf_alert; }
 
 /* the dock: a floating rounded slab at its contents' width, centred on the main screen */
 window#waybar.dock {
@@ -86,10 +84,6 @@ window#waybar.dock {
 .app:hover { background-color: @hf_pill_hover; }
 #taskbar { margin-right: 6px; }
 
-/* the night light's moon (D-96, every style): warm when it's on, quiet in daylight, red when switched off */
-#custom-nightlight.warm { color: @hf_bell; }
-#custom-nightlight.off { color: @hf_alert; }
-
 /* bar-spacing:start — written by scripts/bar-spacing.py --style cosmic from its style.toml [bar]: one font, 16 px icons, the drawn parts 10 px apart (2026-10-17) */
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 16px; color: @hf_text; }
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
@@ -110,7 +104,7 @@ window#waybar.dock {
 #network { padding-left: 5px; padding-right: 6px; }
 #wireplumber { padding-left: 5px; padding-right: 5px; }
 #custom-power-panel { padding-left: 5px; padding-right: 5px; }
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-#custom-disk.has { color: @hf_new; }
+#custom-notifications, #custom-tucked { color: @hf_text; }
+#custom-notifications.unseen { color: @hf_bell; }
+#custom-clipboard.new { color: @hf_new; }
 /* bar-spacing:end */

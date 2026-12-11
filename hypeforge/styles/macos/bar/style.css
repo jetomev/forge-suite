@@ -64,14 +64,12 @@ window#waybar.menubar {
 #bluetooth, #custom-layout, #network, #wireplumber { margin: 0; padding: 0 6px; }
 #bluetooth, #network, #wireplumber, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers,
 #custom-notifications, #custom-nightlight { font-size: 14px; }
-#wireplumber.muted, #network.disconnected { color: @hf_alert; }
+/* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-notifications.dnd { color: @hf_alert; }
-#custom-clipboard.new, #custom-drives.has { color: @hf_new; }
+#custom-clipboard.new { color: @hf_new; }
 
 #tray > widget { border-radius: 6px; padding: 0 3px; }
 #tray > widget:hover { background-color: @hf_pill_hover; }
-#tray > .needs-attention { background-color: @hf_alert; }
 
 /* the drop-down menus: rounded, a hairline frame, the theme's colour on the item under the mouse */
 menu { background: @hf_menu_bg; color: @hf_menubar_text; border: 1px solid @hf_menubar_line;
@@ -118,10 +116,6 @@ window#waybar.dock .app:hover { background-color: @hf_pill_hover; }
 /* the menu bar's Application icon isn't placed; its 16 px size stays for menubar.css's rules */
 window#waybar.menubar .app { background-size: 16px 16px; }
 
-/* the night light's moon (D-96, every style): warm when it's on, quiet in daylight, red when switched off */
-#custom-nightlight.warm { color: @hf_bell; }
-#custom-nightlight.off { color: @hf_alert; }
-
 /* bar-spacing:start — written by scripts/bar-spacing.py --style macos from its style.toml [bar]: one font, 14 px icons, the drawn parts 10 px apart (2026-10-17) */
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { font-family: "Noto Sans", "Symbols Nerd Font", sans-serif; font-size: 14px; color: @hf_menubar_text; }
 #custom-nightlight, #custom-disk, #custom-memory, #custom-temperature, #custom-gpu, #custom-cpu, #custom-clipboard, #custom-layout, #custom-drives, #custom-printers, #bluetooth, #network, #wireplumber, #custom-power-panel { margin-left: 0; margin-right: 0; }
@@ -142,7 +136,7 @@ window#waybar.menubar .app { background-size: 16px 16px; }
 #network { padding-left: 5px; padding-right: 5px; }
 #wireplumber { padding-left: 5px; padding-right: 5px; }
 #custom-power-panel { padding-left: 5px; padding-right: 6px; }
-#custom-cpu.warning, #custom-memory.warning, #custom-disk.warning, #custom-gpu.warning, #custom-temperature.warning { color: @hf_bell; }
-#custom-cpu.critical, #custom-memory.critical, #custom-disk.critical, #custom-gpu.critical, #custom-temperature.critical { color: @hf_alert; }
-#custom-disk.has { color: @hf_new; }
+#custom-notifications, #custom-tucked { color: @hf_menubar_text; }
+#custom-notifications.unseen { color: @hf_bell; }
+#custom-clipboard.new { color: @hf_new; }
 /* bar-spacing:end */
