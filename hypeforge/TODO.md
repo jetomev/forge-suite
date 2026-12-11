@@ -35,6 +35,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
 - [ ] 2026-12-10 · **One colour for every bar icon; only the bell and the clipboard light up (D-132).** Javier, after screenshots of all seven bars.
   - [x] the state colours out of all seven stylesheets and `bar-spacing.py`; full-colour tray logos repainted too; the lit bell and clipboard readable on all 175 style × theme combinations (`icon_background`, `READ_ON`); two new tests; help guide + THEME.md
+  - [x] 2026-12-10 Javier: lit, the bell and the clipboard both wear the bell's yellow, every style and theme
   - [ ] live on his desktop (the bar now; the tray's logos at his next login) and his look; then merge into main
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is

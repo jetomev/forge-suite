@@ -176,7 +176,7 @@ window#waybar {
 }
 
 #custom-clipboard.new {
-  color: @hf_new;
+  color: @hf_bell;   /* lit like the bell (Javier, 2026-12-10) */
 }
 
 /* The bell (applet 7): the other icons' colour when nothing is new, lit with a count when something is */
@@ -218,5 +218,5 @@ window#waybar {
 #custom-power-panel { padding-left: 5px; padding-right: 5px; }
 #custom-notifications, #custom-tucked { color: @hf_subtext; }
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 /* bar-spacing:end */

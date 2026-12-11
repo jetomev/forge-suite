@@ -60,7 +60,7 @@ tooltip label { color: @hf_menubar_text; font-weight: normal; }
 }
 /* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 
 /* the Application menu: the app's icon at the far right */
 #custom-menu-appicon { min-width: 30px; margin-right: 4px; }
@@ -100,5 +100,5 @@ menuitem:hover { background-color: @hf_menu_hl; color: @hf_menu_hl_text; }
 #custom-power-panel { padding-left: 5px; padding-right: 6px; }
 #custom-notifications, #custom-tucked { color: @hf_menubar_text; }
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 /* bar-spacing:end */

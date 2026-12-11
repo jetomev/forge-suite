@@ -90,10 +90,10 @@ def block(slug: str) -> list[str]:
         out.append(f"{sel} {{ padding-left: {max(half_l - left, 0)}px; padding-right: {r}px; }}")
     # one colour for every icon, whatever its state (Javier, 2026-12-10: "the only ones that should be
     # changing colors are the bell and the clipboard when they have something to show"); written last, so
-    # the bell's and the clipboard's own colours win
+    # they win; lit, both wear the bell's yellow ("they should be the same color", the same night)
     out += [f"#custom-notifications, #custom-tucked {{ color: {colour}; }}",
             "#custom-notifications.unseen { color: @hf_bell; }",
-            "#custom-clipboard.new { color: @hf_new; }",
+            "#custom-clipboard.new { color: @hf_bell; }",
             END]
     return out
 

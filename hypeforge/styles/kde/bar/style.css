@@ -69,7 +69,7 @@ tooltip label { color: @hf_text; }
 #clock { font-size: 11px; padding: 0 10px; }
 /* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 
 /* the task manager (the Taskbar applet): icons only; a line under running apps, a stronger one
    under the app in use — Plasma's look */
@@ -105,5 +105,5 @@ tooltip label { color: @hf_text; }
 #custom-power-panel { padding-left: 5px; padding-right: 5px; }
 #custom-notifications, #custom-tucked { color: @hf_text; }
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 /* bar-spacing:end */

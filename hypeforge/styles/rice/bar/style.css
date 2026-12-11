@@ -57,7 +57,7 @@ tooltip label { color: @hf_text; }
 }
 /* one colour for every icon; only the bell and the clipboard light up when they have something (Javier, 2026-12-10) */
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 #custom-power-panel { padding-right: 12px; }
 /* the date, time and bell are one piece: the bell sits right after the time */
 #custom-notifications { padding-left: 4px; }
@@ -91,5 +91,5 @@ tooltip label { color: @hf_text; }
 #custom-power-panel { padding-left: 5px; padding-right: 12px; }
 #custom-notifications, #custom-tucked { color: @hf_icon; }
 #custom-notifications.unseen { color: @hf_bell; }
-#custom-clipboard.new { color: @hf_new; }
+#custom-clipboard.new { color: @hf_bell; }
 /* bar-spacing:end */

@@ -142,6 +142,17 @@ class EachStyle(unittest.TestCase):
                     if m and sel not in allowed:
                         self.fail(f"{css.relative_to(REPO)}: {sel} has a colour of its own")
 
+    def test_lit_the_clipboard_wears_the_bells_yellow(self):
+        """Javier, 2026-12-10: "when the Bell and Clipboard are lit, they should be the same color, I would
+        say the yellow of the bell is fine" — every style, so every theme."""
+        import re
+        for css in list((REPO / "styles").glob("*/bar/style.css")) + [REPO / "sway/waybar/style.css"]:
+            text = re.sub(r"/\*.*?\*/", "", css.read_text(), flags=re.S)
+            rules = re.findall(r"#custom-clipboard\.new\s*\{([^}]*)\}", text)
+            self.assertTrue(rules, css)
+            for body in rules:
+                self.assertRegex(body, r"color:\s*@hf_bell\s*;", css.relative_to(REPO))
+
     def test_the_bell_and_the_clipboard_read_on_every_bar(self):
         """D-132: lit, they read on what the style's icons sit on (3:1 at least, the icons' level) and stand
         apart from the resting icons, on all 25 themes and all 7 styles (Classic on Light Gray was 1.2:1)."""
