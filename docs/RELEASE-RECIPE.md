@@ -6,7 +6,7 @@ The order never changes: **the maintainer's run passes → docs and version → 
 
 ## 1 · Before anything ships
 
-- The app's tests pass: `python -m unittest discover -s <app>/tests`. **Report the count**; a drop means something was deleted silently. Count warnings and report the change.
+- The app's tests pass: `cd <app> && python -m unittest discover -s tests` (from inside the app's folder: run from the top, several apps' tests don't load). **Report the count**; a drop means something was deleted silently. Count warnings and report the change.
 - The test matrix is in `<app>/testing/YYYYMMDD - Test Matrix for <App> vX-Y-Z.md` (hyphens in the version), and the maintainer's run of it has passed. Findings are F-n, each with an issue opened and closed.
 - `<app>/docs/PACKAGING.md` lists everything the app imports or runs (`tests/test_needs.py` fails on an unlisted one). The AUR `depends` are copied from it, never typed from memory.
 

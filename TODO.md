@@ -7,9 +7,10 @@
 - [x] From now on every branch is named after its work (`feat/<app>-<what>`, `fix/<app>-<n>`)
 - [x] Commit checks: `scripts/check-versions.py` stops a commit when an app's code, pyproject and README disagree on its version; THEME.md and the guide pages only warn (`hypeforge/scripts/check-staged-docs.py`); the same checks run on GitHub (`.github/workflows/checks.yml`; the unit tests stay local: hypeForge's need a display)
 - [x] Clutter moved to `~/Archive/hypeforge/2026-12-13-room-review/`: the 23M Hyprland-days tarball, the old swayfx build, the October release logs. `bitlaforge/logs/test-copies` stays: `try-115-117.sh` runs it for the open #115–#117
-- [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits only there, **not on GitHub**), `-bar-icons` taken down 2026-12-14 after the merge (clean, its branch kept)
-- [ ] **Javier's yes, in this chat:** the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import), the five skills (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release), and what "[n]ameKit" means **(waiting on Javier)**
-- [ ] nogForge's test `test_the_entry_is_there_and_valid` fails: the newer `desktop-file-validate` warns that the keyword "packages" repeats GenericName (found 12-13, not fixed)
+- [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits; on GitHub since 2026-12-14 as `fix/83-frost`, not merged), `-bar-icons` taken down 2026-12-14 after the merge (clean, its branch kept)
+- [x] **Javier's yes, 2026-12-14** (*"let's work on all optimization pending items"*): the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import); five skills in `.claude/skills/` (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release); `hypeforge/scripts/pick-benches.py` names the benches a change must pass (4 tests)
+- [ ] What "[n]ameKit" means, in the app-names rule **(waiting on Javier)**
+- [x] nogForge's test `test_the_entry_is_there_and_valid` passes again (2026-12-14): the keyword "packages" repeated GenericName, taken out; ships with nogForge's next version
 
 ## 2026-12-13 — slow Win / Win + Space pop-ups, and the mouse's screen (hypeForge #145)
 - [x] Measured: Win (Kickoff) ~0.45 s, Win + Space (Quick Search) ~0.25 s; the app list and icons are re-read on every open; key pop-ups use the focused screen though our Sway's patch 3 gives the pointer. Issue #145, Vault (104). Details in hypeforge/TODO.md
@@ -24,7 +25,8 @@
 ## 2026-12-08 — windowForge, a new Forge app (#141)
 - [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
 - [x] Section `windowforge/` on branch `feat/windowforge` (pushed; its side copy taken down 2026-12-13, `git worktree add` brings it back); design page published; settings code + hypeForge reading the floating options, tests
-- [ ] **Javier's review of the design** **(waiting on Javier)**, then the screens, Settings page, themeForge, VM, his desktop
+- [x] Design approved (D-5), the three pages and the save pop-up built, test VM 14/14, merged into main (2026-12-08); this list still said "design review" until 2026-12-14
+- [ ] Its page in hypeForge Settings + Help; the Windows drop-down leaves themeForge; then Javier's run on his desktop → 1.0.0 (windowforge/TODO.md)
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (pushed; side copy taken down 2026-12-13): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
