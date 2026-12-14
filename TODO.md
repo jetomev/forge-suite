@@ -2,6 +2,10 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
+## 2026-12-13 — slow Win / Win + Space pop-ups, and the mouse's screen (hypeForge #145)
+- [x] Measured: Win (Kickoff) ~0.45 s, Win + Space (Quick Search) ~0.25 s; the app list and icons are re-read on every open; key pop-ups use the focused screen though our Sway's patch 3 gives the pointer. Issue #145, Vault (104). Details in hypeforge/TODO.md
+- [ ] Javier's go on the plan (1 mouse's screen, 2 cache, 3 warm panels later) and his 3 questions **(waiting on Javier)**
+
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)
 - [x] Live on his desktop 2026-12-10 (the look re-applied; the tray's logos at his next login). Details in hypeforge/TODO.md
