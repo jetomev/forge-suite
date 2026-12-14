@@ -1,0 +1,22 @@
+# Forge Suite · the commit hook's checks, again on GitHub (room review H7, 2026-12-13).
+# Only the checks that need no screen: the key chart against Sway's keys, applet names, one version per app.
+# The apps' unit tests stay on the maintainer's machine for now: hypeForge's need a display (GTK), and the
+# others need Arch's packages.
+name: checks
+on:
+  push:
+  pull_request:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Key chart matches Sway
+        run: python3 hypeforge/scripts/check-keys.py
+      - name: No undefined names in the applets
+        run: python3 hypeforge/scripts/check-names.py
+      - name: One version per app
+        run: python3 scripts/check-versions.py

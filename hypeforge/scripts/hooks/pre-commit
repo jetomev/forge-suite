@@ -6,3 +6,7 @@
 top="$(git rev-parse --show-toplevel)"
 python3 "$top/hypeforge/scripts/check-keys.py" || exit 1
 python3 "$top/hypeforge/scripts/check-names.py" || exit 1
+# 3. every Forge app says one version in its code, pyproject and README (room review H6, 2026-12-13)
+python3 "$top/scripts/check-versions.py" || exit 1
+# 4. warnings only: the look's page (THEME.md) and the guide pages move with their changes
+python3 "$top/hypeforge/scripts/check-staged-docs.py"

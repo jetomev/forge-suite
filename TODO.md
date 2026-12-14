@@ -2,6 +2,15 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
+## 2026-12-13 — the hypeForge room review (Optimization's plan, Javier's yes)
+- [ ] **The merge into main waits on Javier's yes (D-132).** This branch, `fix/bitlaforge-115-116-117`, carries far more than its name: hypeForge's floating windows, the bar icons (D-132), windowForge's start, the pop-ups finding. It is pushed, 49 commits ahead of main. **(waiting on Javier)**
+- [x] From now on every branch is named after its work (`feat/<app>-<what>`, `fix/<app>-<n>`)
+- [x] Commit checks: `scripts/check-versions.py` stops a commit when an app's code, pyproject and README disagree on its version; THEME.md and the guide pages only warn (`hypeforge/scripts/check-staged-docs.py`); the same checks run on GitHub (`.github/workflows/checks.yml`; the unit tests stay local: hypeForge's need a display)
+- [x] Clutter moved to `~/Archive/hypeforge/2026-12-13-room-review/`: the 23M Hyprland-days tarball, the old swayfx build, the October release logs. `bitlaforge/logs/test-copies` stays: `try-115-117.sh` runs it for the open #115–#117
+- [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits only there, **not on GitHub**), `-bar-icons` kept until D-132 is merged
+- [ ] **Javier's yes, in this chat:** the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import), the five skills (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release), and what "[n]ameKit" means **(waiting on Javier)**
+- [ ] nogForge's test `test_the_entry_is_there_and_valid` fails: the newer `desktop-file-validate` warns that the keyword "packages" repeats GenericName (found 12-13, not fixed)
+
 ## 2026-12-13 — slow Win / Win + Space pop-ups, and the mouse's screen (hypeForge #145)
 - [x] Measured: Win (Kickoff) ~0.45 s, Win + Space (Quick Search) ~0.25 s; the app list and icons are re-read on every open; key pop-ups use the focused screen though our Sway's patch 3 gives the pointer. Issue #145, Vault (104). Details in hypeforge/TODO.md
 - [ ] Javier's go on the plan (1 mouse's screen, 2 cache, 3 warm panels later) and his 3 questions **(waiting on Javier)**
@@ -13,11 +22,11 @@
 
 ## 2026-12-08 — windowForge, a new Forge app (#141)
 - [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
-- [x] Section `windowforge/` on branch `feat/windowforge` (side copy `~/Programs/test-copies/forge-suite-windowforge`); design page published; settings code + hypeForge reading the floating options, tests
+- [x] Section `windowforge/` on branch `feat/windowforge` (pushed; its side copy taken down 2026-12-13, `git worktree add` brings it back); design page published; settings code + hypeForge reading the floating options, tests
 - [ ] **Javier's review of the design** **(waiting on Javier)**, then the screens, Settings page, themeForge, VM, his desktop
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
-- [x] **Built** on branch `feat/hypeforge-window-mode` (side copy `~/Programs/test-copies/forge-suite-window-mode`): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
+- [x] **Built** on branch `feat/hypeforge-window-mode` (pushed; side copy taken down 2026-12-13): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
 - [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138
 - [ ] **Javier's check on the desktop** (B1-B4, the bar button, the four snaps, Chrome's own buttons after a logout), then the merge into main and the README **(waiting on Javier)**
 
