@@ -18,7 +18,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   the pointer's screen (fallback: focused), (2) cache the app index + icon paths, rebuilt when apps change, (3) later,
   only if needed: pre-started hidden panels. Open questions to Javier: go with 1+2? which other keys feel slow? do the
   small lists (Win + O/I/P/W, fuzzel --output) follow the mouse too? Bench before live: headless-check (hfapps) and
-  bar-bench. Needs a GitHub issue.
+  bar-bench. Issue #145.
 - [ ] 2026-12-05 · **Placing an app on a desktop switches every screen.** The per-workspace `apps` list in workspaces.toml
   calls `go()`, which moves all screens to that desktop when a listed app opens. Javier wanted game windows on Desktop 2
   "without Desktops switching" (Middle-Earth D-406), so a plain Sway `assign` + `no_focus` rule went into
