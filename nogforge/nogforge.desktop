@@ -13,4 +13,4 @@ Exec=nogforge
 Icon=system-software-install
 Terminal=true
 Categories=Settings;PackageManager;
-Keywords=packages;install;update;uninstall;clean;nog;pacman;AUR;Flatpak;Snap;
+Keywords=install;update;uninstall;clean;nog;pacman;AUR;Flatpak;Snap;
