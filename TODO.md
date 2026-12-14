@@ -3,11 +3,11 @@
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
 ## 2026-12-13 — the hypeForge room review (Optimization's plan, Javier's yes)
-- [ ] **The merge into main waits on Javier's yes (D-132).** This branch, `fix/bitlaforge-115-116-117`, carries far more than its name: hypeForge's floating windows, the bar icons (D-132), windowForge's start, the pop-ups finding. It is pushed, 49 commits ahead of main. **(waiting on Javier)**
+- [x] **Merged into main 2026-12-14** (Javier: *"yes and push"*): main moved forward to `c039889`, the last 7 commits (D-132's bar icons, the #145 notes, the commit checks). The "49 commits ahead" noted here before was counted against an old local copy of main; GitHub's main already had the floating windows and windowForge's start
 - [x] From now on every branch is named after its work (`feat/<app>-<what>`, `fix/<app>-<n>`)
 - [x] Commit checks: `scripts/check-versions.py` stops a commit when an app's code, pyproject and README disagree on its version; THEME.md and the guide pages only warn (`hypeforge/scripts/check-staged-docs.py`); the same checks run on GitHub (`.github/workflows/checks.yml`; the unit tests stay local: hypeForge's need a display)
 - [x] Clutter moved to `~/Archive/hypeforge/2026-12-13-room-review/`: the 23M Hyprland-days tarball, the old swayfx build, the October release logs. `bitlaforge/logs/test-copies` stays: `try-115-117.sh` runs it for the open #115–#117
-- [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits only there, **not on GitHub**), `-bar-icons` kept until D-132 is merged
+- [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits only there, **not on GitHub**), `-bar-icons` taken down 2026-12-14 after the merge (clean, its branch kept)
 - [ ] **Javier's yes, in this chat:** the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import), the five skills (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release), and what "[n]ameKit" means **(waiting on Javier)**
 - [ ] nogForge's test `test_the_entry_is_there_and_valid` fails: the newer `desktop-file-validate` warns that the keyword "packages" repeats GenericName (found 12-13, not fixed)
 
@@ -18,7 +18,8 @@
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)
 - [x] Live on his desktop 2026-12-10 (the look re-applied; the tray's logos at his next login). Details in hypeforge/TODO.md
-- [ ] Push to main + a Vault entry, when Javier says **(waiting on Javier)**; his call on bringing back the CPU / temperature / disk warning colours
+- [x] Merged into main and pushed 2026-12-14, with its Vault entry
+- [ ] The tray's logos: one colour at his next login (not logged out since 12-08); his call on bringing back the CPU / temperature / disk warning colours
 
 ## 2026-12-08 — windowForge, a new Forge app (#141)
 - [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
@@ -28,7 +29,7 @@
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (pushed; side copy taken down 2026-12-13): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
 - [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138
-- [ ] **Javier's check on the desktop** (B1-B4, the bar button, the four snaps, Chrome's own buttons after a logout), then the merge into main and the README **(waiting on Javier)**
+- [ ] **Javier's check on the desktop** (B1-B4, the bar button, the four snaps, Chrome's own buttons after a logout), then the README (already in main) **(waiting on Javier)**
 
 ## 2026-10-28 — Javier's tries: everything passed
 - [x] **hypeForge, the Rice pieces 6–11 approved** (D-126): Power keeps its colours and its dimmed screen; Quick Settings and the tray stay one colour

@@ -34,7 +34,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-08 a program's own minimise / maximise buttons (Chrome, Claude Desktop): our Sway's patch 6, `26f8dcb`; VM proven; on his desktop the new Sway is swapped in (old kept as `sway.before-p6`), starts at his next login
   - [x] 2026-12-08 his first login on it: Claude's own buttons work ✅; found: a new window made the open ones vanish (tuck-away took the new window's tiled moment for a click), fixed `2a59f79`, checked on the desktop
   - [x] 2026-12-08 where new windows open: Javier picked **top-left, as now** (each next one a step down and right; nothing hidden)
-  - [ ] his check on the desktop (B1-B4 in the test sheet, the bar button's two clicks, the four snaps, Chrome's and Claude's own buttons after a logout) **(waiting on Javier)**; then merge into main and the README
+  - [ ] his check on the desktop (B1-B4 in the test sheet, the bar button's two clicks, the four snaps, Chrome's and Claude's own buttons after a logout) **(waiting on Javier)**; then the README (already in main)
   - [x] 2026-12-08 D-131: double click on a floating title bar maximizes / restores (patch 7), no tuck-away by hand in floating mode; bench 33/33 hidden; built and installed on his desktop (old kept as `1.12.before-d131`), on branch `feat/windowforge`
   - [x] D-131 on his desktop: relogin, double click and middle click switched on live, his try **"Works"** (2026-12-08, #142) · merged into main 2026-12-08 (`de4a71c`)
   - [ ] Found 2026-12-08: the look switcher (`hypeforge-theme` reload_all) stops the bar with `pkill -x waybar`, every bar on the machine; titlebar-bench's style loop ran it from a hidden screen and killed Javier's real bar 6 times (18:49-18:51), the guard gave up; restarted by hand, his check "bar's back". Javier: "Good" → **fixed 2026-12-08**: the switcher signals only its own session's bars (`own_waybars`: Waybar with our XDG_RUNTIME_DIR), the stop and the restyle both; `tests/test_own_bars.py` (catches the old code). **Proven on the test computer 2026-12-08:** the look-switching bench 33/33 while that session's bar kept its process (#143 closed)
@@ -45,7 +45,8 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 - [ ] 2026-12-10 · **One colour for every bar icon; only the bell and the clipboard light up (D-132).** Javier, after screenshots of all seven bars.
   - [x] the state colours out of all seven stylesheets and `bar-spacing.py`; full-colour tray logos repainted too; the lit bell and clipboard readable on all 175 style × theme combinations (`icon_background`, `READ_ON`); two new tests; help guide + THEME.md
   - [x] 2026-12-10 Javier: lit, the bell and the clipboard both wear the bell's yellow, every style and theme
-  - [ ] live on his desktop (the bar now; the tray's logos at his next login) and his look; then merge into main
+  - [x] live on his desktop (the bar), his look, merged into main 2026-12-14 (`c039889`, *"yes and push"*)
+  - [ ] the tray's logos at his next login
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.
