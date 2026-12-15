@@ -18,7 +18,8 @@
 - [x] Measured: Win (Kickoff) ~0.45 s, Win + Space (Quick Search) ~0.25 s; the app list and icons are re-read on every open; key pop-ups use the focused screen though our Sway's patch 3 gives the pointer. Issue #145, Vault (104). Details in hypeforge/TODO.md
 - [x] Javier's go, 2026-12-15 (*"yes"*, in a side copy first): built and benched on `feat/hypeforge-fast-popups` (D-133)
 - [x] His try, 2026-12-15: the mouse's screen doesn't work on his desktop (*"Leave it for now"*), parked in #145; the faster opening merged (*"it is ok"*)
-- [ ] Draw the icons faster (his yes, 2026-12-15)
+- [x] Icons drawn once and kept (his yes, 2026-12-15): built and benched on `feat/hypeforge-icon-drawing`
+- [ ] Merge it into main **(waiting on Javier)**
 
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)

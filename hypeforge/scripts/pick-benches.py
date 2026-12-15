@@ -42,6 +42,7 @@ RULES = [
      ["bar-bench.py", "system-bench.py", "tray-bench.py"]),
     (["applets/panels/panelkit.py", "applets/panels/views/start.py", "applets/panels/views/quicksearch.py",
       "applets/common/hfapps.py", "applets/common/hfcache.py", "applets/common/hficons.py", "applets/common/hfmenu.py",
+      "applets/common/hfpictures.py",
       "applets/common/hfscreen.py", "applets/sections/hypeforge-sections"], ["popup-bench.py", "popup-bench.py --stock"]),
     (["sway-hypeforge/*.patch", "sway-hypeforge/build.py", "sway-hypeforge/PKGBUILD"],
      ["titlebar-paint-bench.py", "winkey-bench.py", "titlebar-bench.py --ours"]),

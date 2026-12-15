@@ -12,7 +12,8 @@ Javier, 2026-12-13: *"this popups should always appear in the monitor where the 
 - **The screen** (`applets/common/hfscreen.py`): a bar click still opens on that bar's screen; a key should open on the mouse's screen, as our Sway's patch 3 reports it (`get_seats` → `cursor`). Stock Sway, or no mouse: the focused screen, as before. It holds for every panel, the list cards and the fuzzel lists.
 - **The screen, tried by Javier 2026-12-15:** it did not work on his desktop: *"no, they open where the last window has focus. Leave it for now."* The hidden bench passes, so it misses something his desktop has; the cause isn't known. The code stays in (it opens where pop-ups opened before), the guide doesn't promise it, #145 stays open.
 - **Remembered between opens** (`hfcache.py`, files in `~/.cache/hypeforge`): the app list, until an entry file is added, removed or edited; each icon's file, until one of the icon folders changes. A missing or broken file only costs time.
-- **Not done:** drawing the icons, now the largest part left in Kickoff and the App Library, and panels started ahead of time.
+- **The icons are drawn once** (`hfpictures.py`, his yes the same day): Start, Kickoff and the App Library keep each finished picture with its icon file's time and size, and draw it again only when that file changes.
+- **Not done:** panels started ahead of time.
 - Bench: `scripts/popup-bench.py` (and `--stock`).
 
 ---

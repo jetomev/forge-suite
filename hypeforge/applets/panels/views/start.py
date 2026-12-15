@@ -16,13 +16,14 @@ import shlex
 import sys
 from pathlib import Path
 
-from gi.repository import GdkPixbuf, Gtk, Pango
+from gi.repository import Gtk, Pango
 
 import panelkit
 
 sys.path.insert(0, str(panelkit.APPLETS / "common"))
 from hfapps import apps  # noqa: E402
 from hficons import Icons  # noqa: E402
+from hfpictures import Pictures  # noqa: E402
 
 LAUNCHER = panelkit.APPLETS / "sections/hypeforge-sections"
 COLUMNS = 4
@@ -107,6 +108,7 @@ def build(look: panelkit.Look, args, as_list: bool = False, view: str = "start",
     App Library (D-77 C-4): every app first in a wide grid, the groups as a row of folders below,
     no you-and-power footer (the panel has its own power button)."""
     entries, icons = apps(), Icons()
+    pictures = Pictures(LIST_ICON if as_list else ICON)
     sets = groups(entries)
     if library:                                   # COSMIC opens on every app; the groups follow
         sets = sets[-1:] + sets[:-1]
@@ -194,7 +196,7 @@ def build(look: panelkit.Look, args, as_list: bool = False, view: str = "start",
             image = Gtk.Image()
             if path:
                 try:
-                    image.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(path, ICON, ICON))
+                    image.set_from_pixbuf(pictures.get(path))
                 except Exception:  # an unreadable picture: the theme's own icon by name
                     image.set_from_icon_name(app["icon"], Gtk.IconSize.DIALOG)
             else:
@@ -212,11 +214,11 @@ def build(look: panelkit.Look, args, as_list: bool = False, view: str = "start",
             grid.add(button)
         holder.show_all()
 
-    def picture(app, size):
+    def picture(app):
         image = Gtk.Image()
         path = icons.find(app["icon"])
         try:
-            image.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_size(path, size, size))
+            image.set_from_pixbuf(pictures.get(path))
         except Exception:  # no picture, or an unreadable one: the theme's own icon by name
             image.set_from_icon_name(app["icon"] if path else "application-x-executable", Gtk.IconSize.DND)
         return image
@@ -227,7 +229,7 @@ def build(look: panelkit.Look, args, as_list: bool = False, view: str = "start",
         button.get_style_context().add_class("flat")
         button.get_style_context().add_class("hf-row")
         row = Gtk.Box(spacing=12)
-        row.pack_start(picture(app, LIST_ICON), False, False, 0)
+        row.pack_start(picture(app), False, False, 0)
         words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1, valign=Gtk.Align.CENTER)
         name = Gtk.Label(label=app["name"], xalign=0, ellipsize=Pango.EllipsizeMode.END)
         name.get_style_context().add_class("hf-name")

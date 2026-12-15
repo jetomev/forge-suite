@@ -6,6 +6,7 @@ Sway and message bus; the keyboard's focus stays on screen 1 while a fake mouse 
     open on the mouse's screen and nowhere else
   - from a bar (HYPEFORGE_OUTPUT set), they open on that bar's screen, wherever the mouse is
   - each is timed from its start to its first picture, with nothing remembered and then remembered
+  - each looks the same either way
   - the real desktop's bar is untouched
 
     popup-bench.py [--stock] [--applets DIR] [--runs N]
@@ -89,6 +90,8 @@ def main() -> int:
         def shot(o):
             return subprocess.run(["grim", "-t", "ppm", "-o", o["name"], "-"], env=env, capture_output=True).stdout
 
+        looks = [b""]                                    # the last pop-up's screen, as it was drawn
+
         def put_mouse(i):
             nonlocal mouse
             if mouse:
@@ -110,7 +113,9 @@ def main() -> int:
                     took = time.monotonic() - start
                     break
             time.sleep(0.4)
-            on = [i + 1 for i, o in enumerate(outs) if shot(o) != blank[i]]
+            seen = [shot(o) for o in outs]
+            looks[0] = seen[expect]
+            on = [i + 1 for i, picture in enumerate(seen) if picture != blank[i]]
             # closed the way a second press does it
             subprocess.run([sys.executable, *command], env=mine, stdout=log, stderr=log, timeout=10)
             p.wait(10)
@@ -131,15 +136,19 @@ def main() -> int:
         here = 0 if stock or "--applets" in args else 1
         print(f"\n  start to first picture, {runs} runs each (middle value)")
         for name, command in popups.items():
-            fresh, kept = [], []
+            fresh, kept, apart = [], [], []
             for _ in range(runs):
                 shutil.rmtree(cache / "hypeforge", ignore_errors=True)
                 fresh.append(open_it(command, here)[0])
+                as_fresh = looks[0]
                 kept.append(open_it(command, here)[0])
+                apart.append(sum(a != b for a, b in zip(as_fresh, looks[0])))
             if None in fresh + kept:
                 print(f"  {name:14} never seen on screen {here + 1}")
                 continue
             print(f"  {name:14} nothing remembered {statistics.median(fresh) * 1000:4.0f} ms · remembered {statistics.median(kept) * 1000:4.0f} ms")
+            # a blinking text cursor is a few hundred bytes; one wrong icon is thousands
+            check(max(apart) < 600, f"{name} looks the same drawn fresh and remembered (bytes apart: {apart})")
     finally:
         if mouse:
             mouse.terminate()

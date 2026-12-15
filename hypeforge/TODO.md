@@ -13,7 +13,9 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 - [ ] 2026-12-13 · **Win and Win + Space are slow, and key pop-ups open on the focused screen, not the mouse's** (#145, D-133).
   **Speed:** the app list and icon files are remembered; merged 2026-12-15 (Javier: *"it is ok"*). Hidden bench, old → new: Kickoff
   407 → 282 ms, Quick Search 247 → 202, App Library 1049 → 473, launcher list 151 → 59, Favorites 151 → 75; the first open after
-  an app change is not faster. Drawing the icons is next (his yes, 2026-12-15).
+  an app change is not faster. **Icons drawn once and kept** (his yes, 2026-12-15): built and benched on
+  `feat/hypeforge-icon-drawing`, as of 2026-12-15 not merged **(waiting on Javier)**: Kickoff 234 ms, App Library 265.
+  What's left is starting the program itself on each press; only panels started ahead would remove that.
   **The mouse's screen:** the code is in and the bench passes, but on his desktop they still open on the focused window's screen.
   Parked: *"Leave it for now"* (2026-12-15). Cause not looked for yet.
 - [ ] 2026-12-15 · **tray-bench expects the old colours:** "a coloured icon keeps its own colours" fails on main too (22/23); D-132
