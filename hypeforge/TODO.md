@@ -11,10 +11,11 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 
 ## Before KognogOS 1.0 · findings
 - [ ] 2026-12-13 · **Win and Win + Space are slow, and key pop-ups open on the focused screen, not the mouse's** (#145, D-133).
-  Built and benched 2026-12-15 on `feat/hypeforge-fast-popups`, not merged, not live **(waiting on Javier's try)**. Key pop-ups
-  and lists open on the mouse's screen; the app list and icon files are remembered. Hidden bench, old → new: Kickoff 407 → 282 ms,
-  Quick Search 247 → 202, App Library 1049 → 473, launcher list 151 → 59, Favorites 151 → 75; the first open after an app change
-  costs about what it did before, up to ~0.1 s more. Left: drawing the icons (~70 ms in Kickoff, ~220 in the App Library), then panels started ahead.
+  **Speed:** the app list and icon files are remembered; merged 2026-12-15 (Javier: *"it is ok"*). Hidden bench, old → new: Kickoff
+  407 → 282 ms, Quick Search 247 → 202, App Library 1049 → 473, launcher list 151 → 59, Favorites 151 → 75; the first open after
+  an app change is not faster. Drawing the icons is next (his yes, 2026-12-15).
+  **The mouse's screen:** the code is in and the bench passes, but on his desktop they still open on the focused window's screen.
+  Parked: *"Leave it for now"* (2026-12-15). Cause not looked for yet.
 - [ ] 2026-12-15 · **tray-bench expects the old colours:** "a coloured icon keeps its own colours" fails on main too (22/23); D-132
   repaints coloured icons on purpose, so the bench's line is what needs changing.
 - [ ] 2026-12-05 · **Placing an app on a desktop switches every screen.** The per-workspace `apps` list in workspaces.toml

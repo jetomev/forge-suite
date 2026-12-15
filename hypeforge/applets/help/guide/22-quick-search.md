@@ -17,9 +17,6 @@ already picked, so **Enter** opens it straight away.
 - **`=`** then a sum calculates: `= (3+4)*12` shows **84**, and Enter copies the answer.
 - **`>`** then a command runs it in a terminal: `> htop`.
 
-**Where it opens:** on the screen your mouse is on, like every pop-up you open with a key. One opened from a bar
-opens on that bar's screen.
-
 **Keys:** ↑ ↓ move · **Tab** jumps to the next heading · Enter opens · Esc, or Win + Space again, closes.
 
 **Private:** everything is searched on this computer. Chrome's history is read without changing it. Nothing

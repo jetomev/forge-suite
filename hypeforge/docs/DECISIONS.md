@@ -7,9 +7,10 @@
 
 ## 2026-12-15
 
-### D-133 · Pop-ups opened by a key follow the mouse; the app list and icons are remembered (Javier, #145)
+### D-133 · The app list and icons are remembered between pop-ups; following the mouse is built but doesn't work on the desktop yet (Javier, #145)
 Javier, 2026-12-13: *"this popups should always appear in the monitor where the mouse is standing, because is where the eyes are locked in most of the time"* and *"this functions should work immediately"*. On 2026-12-15 he said yes to building it in a side copy first.
-- **The screen** (`applets/common/hfscreen.py`): a bar click still opens on that bar's screen; a key now opens on the mouse's screen, as our Sway's patch 3 reports it (`get_seats` → `cursor`). Stock Sway, or no mouse: the focused screen, as before. It holds for every panel, the list cards and the fuzzel lists.
+- **The screen** (`applets/common/hfscreen.py`): a bar click still opens on that bar's screen; a key should open on the mouse's screen, as our Sway's patch 3 reports it (`get_seats` → `cursor`). Stock Sway, or no mouse: the focused screen, as before. It holds for every panel, the list cards and the fuzzel lists.
+- **The screen, tried by Javier 2026-12-15:** it did not work on his desktop: *"no, they open where the last window has focus. Leave it for now."* The hidden bench passes, so it misses something his desktop has; the cause isn't known. The code stays in (it opens where pop-ups opened before), the guide doesn't promise it, #145 stays open.
 - **Remembered between opens** (`hfcache.py`, files in `~/.cache/hypeforge`): the app list, until an entry file is added, removed or edited; each icon's file, until one of the icon folders changes. A missing or broken file only costs time.
 - **Not done:** drawing the icons, now the largest part left in Kickoff and the App Library, and panels started ahead of time.
 - Bench: `scripts/popup-bench.py` (and `--stock`).
