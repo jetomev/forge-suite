@@ -16,6 +16,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   an app change is not faster. **Icons drawn once and kept:** merged 2026-12-15 (his yes),
   `448de4a`: Kickoff 234 ms, App Library 265.
   What's left is starting the program itself on each press; only panels started ahead would remove that.
+  Skipped for now (Javier, 2026-12-15); looked at again if Win still feels slow.
   **The mouse's screen:** the code is in and the bench passes, but on his desktop they still open on the focused window's screen.
   Parked: *"Leave it for now"* (2026-12-15). Cause not looked for yet.
 - [ ] 2026-12-15 · **tray-bench expects the old colours:** "a coloured icon keeps its own colours" fails on main too (22/23); D-132
@@ -332,4 +333,3 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 ---
 
 ## Open questions
-- [x] The test desktop runs nog's stock tier list, not KognogOS's. Is that on purpose? (found 2026-09-28) — **answered 2026-10-22**: not on purpose; this desktop now runs KognogOS's list (backup `/etc/nog/tier-pins.toml.bak-20261022`) (ticked 2026-10-22 by the KognogOS link check)
