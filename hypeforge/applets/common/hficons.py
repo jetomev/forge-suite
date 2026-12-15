@@ -7,9 +7,13 @@ has (hicolor, pixmaps). Scalable pictures win; among sized ones, the largest.
 
 from __future__ import annotations
 
+import atexit
+import hashlib
 import os
 import re
 from pathlib import Path
+
+import hfcache
 
 THEMES = ("candy-icons", "Papirus-Dark", "Papirus", "hicolor", "Adwaita")
 EXTS = (".svg", ".png")
@@ -37,7 +41,8 @@ def _rank(path: Path) -> int:
 
 class Icons:
     """Looks a name up only where an icon theme says its pictures are (its index.theme lists
-    the folders), so nothing is read ahead: a few hundred quick checks per name at most."""
+    the folders), so nothing is read ahead: a few hundred quick checks per name at most. What was
+    found (or not) is remembered between runs (#145) until one of those folders changes."""
 
     def __init__(self, themes=THEMES, dirs=None):
         self.roots: list[tuple[Path, list[str]]] = []
@@ -58,6 +63,30 @@ class Icons:
             self.roots += [(root, folders) for root in bases if root.is_dir()]
         self.pixmaps = Path("/usr/share/pixmaps")
         self.cache: dict[str, str | None] = {}
+        self.stamp = None
+        if dirs is None:                           # the computer's own icons; a test's folders are never remembered
+            self.stamp = self._stamp()
+            self.cache = hfcache.load("icons", self.stamp) or {}
+            self.known = len(self.cache)
+            atexit.register(self.keep)
+
+    def _stamp(self) -> str:
+        """What the answers depend on: which folders are searched, in which order, and when each last changed."""
+        seen = ["1", ",".join(EXTS)]               # raise the 1 when find() would answer differently
+        for root, folders in self.roots + [(self.pixmaps, [""])]:
+            for f in folders:
+                where = os.path.join(root, f)
+                try:
+                    seen.append(f"{where} {os.stat(where).st_mtime_ns}")
+                except OSError:
+                    seen.append(where)
+        return hashlib.sha256("\n".join(seen).encode("utf-8", "surrogateescape")).hexdigest()
+
+    def keep(self) -> None:
+        """Remember what this run found, unless the folders changed under it."""
+        if len(self.cache) > self.known and self._stamp() == self.stamp:
+            hfcache.save("icons", self.stamp, {**(hfcache.load("icons", self.stamp) or {}), **self.cache})
+            self.known = len(self.cache)
 
     def find(self, name: str) -> str | None:
         """The best file for an icon name, or None."""

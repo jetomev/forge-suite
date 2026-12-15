@@ -32,6 +32,7 @@ CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
 CONFIG = CONFIG_HOME / "hypeforge/applets/sections.toml"
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
 import hfmenu  # noqa: E402
+import hfscreen  # noqa: E402
 from hfbar import signal_bar  # noqa: E402
 
 WORKSPACES = Path(__file__).resolve().parent.parent / "workspaces/hypeforge-workspaces"
@@ -279,7 +280,7 @@ def main():
     cfg = load()
     if not cfg.get("enabled", False):
         look = hfmenu.config_path(cfg.get("fuzzel_config", ""))
-        screen = os.environ.get("HYPEFORGE_OUTPUT")   # opened from a bar: that bar's screen
+        screen = hfscreen.output_name()   # the bar clicked, else the mouse's screen
         os.execvp("fuzzel", ["fuzzel"] + (["--config", look] if os.path.isfile(look) else [])
                   + ([f"--output={screen}"] if screen else []))
 

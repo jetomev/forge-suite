@@ -10,12 +10,15 @@ Placement (leaves those windows to it) and the launcher (opens an app on its wor
 Python standard library only.
 """
 
+import hashlib
 import os
 import re
 import shlex
 import tomllib
 from configparser import ConfigParser
 from pathlib import Path
+
+import hfcache
 
 HOME = Path.home()
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "hypeforge/applets"
@@ -24,6 +27,7 @@ RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 CURRENT = RUNTIME / "hypeforge-workspaces.current"  # the workspace on screen now (1, 2, …)
 DESKTOP_NAMES = {"sway", "wlroots"}
 TERMINAL = "alacritty"
+APPS_FORM = "1"                   # raise it when apps() keeps other fields: the remembered list is made again
 ARRIVED = "_hypeforge_arrived_"   # the Workspaces applet's mark on a window it has taken over;
                                   # Sway hides marks that start with "_"
 QUIET_AFTER_LOGIN = 30            # seconds: apps that start themselves don't move the screens
@@ -41,8 +45,37 @@ def application_dirs():
     return [data_home / "applications"] + [Path(d) / "applications" for d in data_dirs if d]
 
 
+def apps_stamp():
+    """What the app list is made from: every entry file with its time and size, in the order they are read
+    (an entry added, removed or edited changes it). ~300 quick checks instead of ~300 files read."""
+    seen = []
+    for folder in application_dirs():
+        seen.append(str(folder))
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.rglob("*.desktop")):
+            try:
+                st = path.stat()
+                seen.append(f"{path} {st.st_mtime_ns} {st.st_size}")
+            except OSError:
+                seen.append(f"{path} -")
+    return hashlib.sha256("\n".join([APPS_FORM, *seen]).encode("utf-8", "surrogateescape")).hexdigest()
+
+
 def apps():
-    """{desktop id: {name, icon, exec, terminal, categories, wmclass, comment}} — what a start menu shows."""
+    """{desktop id: {name, icon, exec, terminal, categories, wmclass, comment}} — what a start menu shows.
+    Remembered between runs and read again only when an entry changed (#145)."""
+    stamp = apps_stamp()
+    kept = hfcache.load("apps", stamp)
+    if kept is not None:
+        return {app_id: {**app, "categories": set(app["categories"])} for app_id, app in kept.items()}
+    found = read_apps()
+    hfcache.save("apps", stamp, {app_id: {**app, "categories": sorted(app["categories"])} for app_id, app in found.items()})
+    return found
+
+
+def read_apps():
+    """The app list, read from every entry file."""
     found = {}
     for folder in application_dirs():  # the first folder wins (your own entries over the system's)
         if not folder.is_dir():

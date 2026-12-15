@@ -7,6 +7,8 @@ System, Utilities (and Education, Science or Other once something belongs there)
 and **Help & Keys** — apps only. Lock, log out,
 reboot and shut down are on the bar's **⏻** button.
 
+**On which screen:** Win opens it where your mouse is; the emblem opens it on that bar's screen.
+
 **Every style keeps its own launcher on Win:** (Win + Space is the Quick Search, next page.) Win + any other key, a click or a drag (moving a window) never opens it. Windows 11 opens **Start**, KDE opens **Kickoff** (the apps as a list with a line about each), Mac OS 9 the **emblem menu** as a list (its groups open their own list), COSMIC **a search box near the top of the screen** (every app; type to narrow it, Enter opens it), macOS **Spotlight** (the same search, wider, a third of the way down), **the Rice the App Library** (below; its emblem opens it too); Classic opens this one.
 
 **On COSMIC, the App Library** (on macOS: **Launchpad**, the grid button at the start of the Dock) opens from **Applications** on the top panel or the grid button on the dock: every app as a grid, your groups as folders along the bottom; a click on an app opens it on its own workspace.

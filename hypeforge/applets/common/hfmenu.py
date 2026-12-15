@@ -118,12 +118,14 @@ def run(name, command, text):
     """Show a list; the pick (fuzzel's answer: the row's number with --index, else its words), or None
     (Esc / closed). Every list but the launcher is the list card in the pop-up standard (D-116);
     HYPEFORGE_FUZZEL_LISTS=1 is the way back to fuzzel. Opened from a bar, it shows on that bar's
-    screen (HYPEFORGE_OUTPUT, set by hypeforge-bar)."""
+    screen (HYPEFORGE_OUTPUT, set by hypeforge-bar); by a key, on the mouse's (#145, hfscreen)."""
     if name not in LAUNCHERS and cards_on() and PANEL.exists():
         return run_card(name, command, text)
-    screen = os.environ.get("HYPEFORGE_OUTPUT")
-    if screen and command and command[0] == "fuzzel" and not any(a.startswith(("--output", "-o")) for a in command):
-        command = [command[0], f"--output={screen}", *command[1:]]
+    if command and command[0] == "fuzzel" and not any(a.startswith(("--output", "-o")) for a in command):
+        import hfscreen
+        screen = hfscreen.output_name()
+        if screen:
+            command = [command[0], f"--output={screen}", *command[1:]]
     menu = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL)
     OPEN.write_text(f"{menu.pid} {name}")

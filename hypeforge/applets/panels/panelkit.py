@@ -32,6 +32,8 @@ from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
 HERE = Path(__file__).resolve().parent
 APPLETS = HERE.parent
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+sys.path.insert(0, str(APPLETS / "common"))
+import hfscreen  # noqa: E402
 NAMESPACE = "hypeforge-panel"      # SwayFX's layer_effects can frost and round it
 
 
@@ -157,19 +159,21 @@ def sway_ask(kind: int, payload: str = ""):
         return json.loads(s.recv(size, socket.MSG_WAITALL))
 
 
-def output_in_use(outputs: list[dict], env=os.environ) -> dict | None:
+def output_in_use(outputs: list[dict], env=os.environ, seats=()) -> dict | None:
     """The screen a panel opens on: the one whose bar was clicked (HYPEFORGE_OUTPUT, set by
     hypeforge-bar on each screen's bar — Javier, 2026-10-10: they all opened on the left screen),
-    else the one Sway has focus on (a key, Win)."""
+    else the one the mouse is on (a key, Win: #145), else the one Sway has focus on (a stock Sway,
+    or no mouse: hfscreen)."""
     active = [o for o in outputs if o.get("active")]
     named = env.get("HYPEFORGE_OUTPUT")
     return (next((o for o in active if o.get("name") == named), None) if named else None) \
+        or hfscreen.under_pointer(active, seats) \
         or next((o for o in active if o.get("focused")), None)
 
 
 def screen_in_use():
     """The Gdk monitor of that screen (matched by position), or None."""
-    focused = output_in_use(sway_ask(3))                             # GET_OUTPUTS
+    focused = output_in_use(sway_ask(hfscreen.GET_OUTPUTS), seats=sway_ask(hfscreen.GET_SEATS))
     if not focused:
         return None
     display = Gdk.Display.get_default()

@@ -10,13 +10,14 @@
 - [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits; on GitHub since 2026-12-14 as `fix/83-frost`, not merged), `-bar-icons` taken down 2026-12-14 after the merge (clean, its branch kept)
 - [x] **Javier's yes, 2026-12-14** (*"let's work on all optimization pending items"*): the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import); five skills in `.claude/skills/` (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release); `hypeforge/scripts/pick-benches.py` names the benches a change must pass (4 tests)
 - [ ] What "[n]ameKit" means, in the app-names rule **(waiting on Javier)**
-- [ ] *Recovered 12/14 (from the 12/13 10:27 PM chat):* H10, this room's memory: drop the `question-pages-come-down-when-done` note and the `rooms-workflow-agreement` copy, now that CLAUDE.md brings in WORKFLOW.md (both still there; the memory guard refuses shell deletes) **(waiting on Javier)**
-- [ ] *Recovered 12/14:* a GitHub issue for nogForge's entry test, fixed in `7199878` (every fix gets one, opened and closed with its story)
+- [ ] *Recovered 12/14 (from the 12/13 10:27 PM chat):* H10, this room's memory: drop the `question-pages-come-down-when-done` note and the `rooms-workflow-agreement` copy, now that CLAUDE.md brings in WORKFLOW.md (Javier's yes 2026-12-15; the index lines and links are out, the two files are left for his hand: the memory guard refuses shell deletes) **(waiting on Javier)**
+- [x] *Recovered 12/14:* a GitHub issue for nogForge's entry test, fixed in `7199878`: #146, opened and closed 2026-12-15
 - [x] nogForge's test `test_the_entry_is_there_and_valid` passes again (2026-12-14): the keyword "packages" repeated GenericName, taken out; ships with nogForge's next version
 
 ## 2026-12-13 — slow Win / Win + Space pop-ups, and the mouse's screen (hypeForge #145)
 - [x] Measured: Win (Kickoff) ~0.45 s, Win + Space (Quick Search) ~0.25 s; the app list and icons are re-read on every open; key pop-ups use the focused screen though our Sway's patch 3 gives the pointer. Issue #145, Vault (104). Details in hypeforge/TODO.md
-- [ ] Javier's go on the plan (1 mouse's screen, 2 cache, 3 warm panels later) and his 3 questions **(waiting on Javier)**
+- [x] Javier's go, 2026-12-15 (*"yes"*, in a side copy first): built and benched on `feat/hypeforge-fast-popups` (D-133)
+- [ ] His try on the desktop, then the merge **(waiting on Javier)**
 
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)

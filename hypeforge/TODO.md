@@ -10,15 +10,13 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
 ---
 
 ## Before KognogOS 1.0 · findings
-- [ ] 2026-12-13 · **Win and Win + Space are slow, and key pop-ups open on the focused screen, not the mouse's.** Javier:
-  *"this functions should work immediately. And this popups should always appear in the monitor where the mouse is standing"*.
-  Measured (warm machine): Win → Kickoff ~0.45 s (hfapps.apps re-reads 296 .desktop files ~0.2 s; hficons.find ~17k
-  stats ~0.24 s), Win + Space → Quick Search ~0.25 s. Screen: `panelkit.output_in_use` falls back to the focused output;
-  our Sway's patch 3 already gives `get_seats[0].cursor` {x, y}. Proposed (not approved yet): (1) key pop-ups open on
-  the pointer's screen (fallback: focused), (2) cache the app index + icon paths, rebuilt when apps change, (3) later,
-  only if needed: pre-started hidden panels. Open questions to Javier: go with 1+2? which other keys feel slow? do the
-  small lists (Win + O/I/P/W, fuzzel --output) follow the mouse too? Bench before live: headless-check (hfapps) and
-  bar-bench. Issue #145.
+- [ ] 2026-12-13 · **Win and Win + Space are slow, and key pop-ups open on the focused screen, not the mouse's** (#145, D-133).
+  Built and benched 2026-12-15 on `feat/hypeforge-fast-popups`, not merged, not live **(waiting on Javier's try)**. Key pop-ups
+  and lists open on the mouse's screen; the app list and icon files are remembered. Hidden bench, old → new: Kickoff 407 → 282 ms,
+  Quick Search 247 → 202, App Library 1049 → 473, launcher list 151 → 59, Favorites 151 → 75; the first open after an app change
+  costs about what it did before, up to ~0.1 s more. Left: drawing the icons (~70 ms in Kickoff, ~220 in the App Library), then panels started ahead.
+- [ ] 2026-12-15 · **tray-bench expects the old colours:** "a coloured icon keeps its own colours" fails on main too (22/23); D-132
+  repaints coloured icons on purpose, so the bench's line is what needs changing.
 - [ ] 2026-12-05 · **Placing an app on a desktop switches every screen.** The per-workspace `apps` list in workspaces.toml
   calls `go()`, which moves all screens to that desktop when a listed app opens. Javier wanted game windows on Desktop 2
   "without Desktops switching" (Middle-Earth D-406), so a plain Sway `assign` + `no_focus` rule went into
