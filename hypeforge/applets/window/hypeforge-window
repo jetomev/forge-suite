@@ -12,7 +12,8 @@
                                       float · tile · fullscreen · sticky · tuck · close · to N (workspace N)
     hypeforge-window maximize [ID]  the title bar's □ button (our own Sway build, D-111): a floating window
                                     fills its screen's free room (under the bar, inside the gaps); again,
-                                    it goes back where it was. No ID: the window in use (the click focused it)
+                                    it goes back where it was. No ID: the window in use (the click focused it).
+                                    Maximised, it can't be dragged (our Sway build, D-134)
 
 On the title bar (sway/config): a left drag moves the window (Sway's own), a double click maximises it and
 back (our Sway build, D-131), a middle click tucks it away in the tiling mode (our minimise, D-82), a right
@@ -207,6 +208,7 @@ def maximize(con_id: int | None = None) -> bool:
         # Sway resizes a floating window around its middle: resize first, then put it in place
         cmds = [f"[con_id={con['id']}] resize set {r['width']} {r['height']}",
                 f"[con_id={con['id']}] move absolute position {r['x']} {r['y']}"]
+        size = (0, 0)
     else:
         area = workspace_rect(tree, con["id"])
         if not area:
@@ -215,11 +217,15 @@ def maximize(con_id: int | None = None) -> bool:
         saved[key] = {"x": con["rect"]["x"], "y": con["rect"]["y"] - deco,
                       "width": con["rect"]["width"], "height": con["rect"]["height"] + deco}
         g = gap()
+        size = (area["width"] - 2 * g, area["height"] - 2 * g)
         cmds = [f"[con_id={con['id']}] floating enable",
-                f"[con_id={con['id']}] resize set {area['width'] - 2 * g} {area['height'] - 2 * g}",
+                f"[con_id={con['id']}] resize set {size[0]} {size[1]}",
                 f"[con_id={con['id']}] move absolute position {area['x'] + g} {area['y'] + g}"]
     MAXED.write_text(json.dumps(saved))
     reply = sway.run(*cmds)
+    # our Sway (patch 8, D-134) doesn't drag it while it is maximised. On its own, its answer left out: a Sway
+    # without the patch doesn't know the word. Not a mark: adding one runs the window rules again (bench 12-16)
+    sway.run(f"[con_id={con['id']}] maximized {size[0]} {size[1]}")
     return all(r.get("success") for r in reply)
 
 

@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-12-16
+
+### D-134 · A maximized window can't be dragged until it is put back (Javier)
+Javier, 2026-12-16, after his check of the floating windows: *"Maximized windows, I can drag them, and they shouldn't until they are brought back to floating"*.
+- **Why it moved:** maximizing is `hypeforge-window`'s work (a floating window sized to fill the screen), so Sway saw an ordinary floating window.
+- **Our Sway's patch 8** (`sway-hypeforge/0008-maximized-stays-put.patch`): a new command, `maximized <width> <height>`, with which `hypeforge-window maximize` tells Sway (`0 0` when the window goes back). Sway then starts no move on it, by the title bar, Win + drag or a program's own bar. It holds only while the window has about that size (within 48 px, as terminals round theirs to whole letters): snapped or resized since, it moves again.
+- **Tried first, dropped:** a Sway mark on the window. Adding a mark makes Sway run the window rules again, and after a reload (every theme switch) a rule moved the maximized window away; the bench caught it.
+- **The button shows it** (Javier, the same day): *"the maximized icon (a square symbolizing a window) should switch to the double square icon (that symbolize two floating windows, one on top of the other diagonally)."* While a window is maximized its maximize button wears 󰖲 instead of 󰖯, and the square again once it is put back, snapped or resized. The symbol is a line in `sway/config-buttons`: `titlebar_restore 󰖲` (without it the symbol stays the same).
+- **Order when it goes live:** the new Sway first, `titlebar_restore` in the config after; the old build doesn't know the line and would show the red error bar.
+- A Sway without patch 8 doesn't know the command and ignores it: nothing breaks, the window just still drags. Bench: `scripts/titlebar-bench.py --ours`.
+- **Tested 2026-12-16, before his desktop:** the bench 41/41 (our title bar, Win + drag, a program's own bar; the Sway in use until then fails those three), then the same on a real login in the VM `kognog-hypeforge`, also after a reload (snapshot `maxdrag-before` is the way back there).
+
+---
+
 ## 2026-12-15
 
 ### D-133 · The app list and icons are remembered between pop-ups; following the mouse is built but doesn't work on the desktop yet (Javier, #145)

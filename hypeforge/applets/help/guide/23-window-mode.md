@@ -3,7 +3,10 @@
 **What it does:** picks how new windows open. **Floating** is KognogOS's default: each new window opens
 on its own, above the others, near the top-left corner of its screen, just under the bar; each next one
 opens a title bar's height lower and to the right of the one before (the way Windows does it). Drag a
-window by its title bar to move it, or hold **Win** and drag it from anywhere. **Tiling** is the other way: each new
+window by its title bar to move it, or hold **Win** and drag it from anywhere. A
+**maximized** window stays put: bring it back to floating first (a double click on its title bar, or its
+maximize button again), then drag it. While it is maximized, that button shows two
+stacked squares instead of one. **Tiling** is the other way: each new
 window takes the next free spot, side by side (Window Placement's order).
 
 ## How to switch

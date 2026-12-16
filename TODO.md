@@ -10,7 +10,7 @@
 - [x] Side copies `-windowforge` and `-window-mode` taken down (clean, pushed); `-83` kept (11 commits; on GitHub since 2026-12-14 as `fix/83-frost`, not merged), `-bar-icons` taken down 2026-12-14 after the merge (clean, its branch kept)
 - [x] **Javier's yes, 2026-12-14** (*"let's work on all optimization pending items"*): the suite CLAUDE.md (nogForge 1.6.0, defaultappsForge 1.0.0, the rooms WORKFLOW import); five skills in `.claude/skills/` (forge-release, forge-new-app, hypeforge-bench, forge-wrap, merge-then-release); `hypeforge/scripts/pick-benches.py` names the benches a change must pass (4 tests)
 - [ ] What "[n]ameKit" means, in the app-names rule **(waiting on Javier)**
-- [ ] *Recovered 12/14 (from the 12/13 10:27 PM chat):* H10, this room's memory: drop the `question-pages-come-down-when-done` note and the `rooms-workflow-agreement` copy, now that CLAUDE.md brings in WORKFLOW.md (Javier's yes 2026-12-15; the index lines and links are out, the two files are left for his hand: the memory guard refuses shell deletes) **(waiting on Javier)**
+- [x] *Recovered 12/14 (from the 12/13 10:27 PM chat):* H10, this room's memory: the `question-pages-come-down-when-done` note and the `rooms-workflow-agreement` copy dropped (Javier's yes 2026-12-15); both files gone from this room's folder, checked 2026-12-16
 - [x] *Recovered 12/14:* a GitHub issue for nogForge's entry test, fixed in `7199878`: #146, opened and closed 2026-12-15
 - [x] nogForge's test `test_the_entry_is_there_and_valid` passes again (2026-12-14): the keyword "packages" repeated GenericName, taken out; ships with nogForge's next version
 
@@ -19,7 +19,7 @@
 - [x] Javier's go, 2026-12-15 (*"yes"*, in a side copy first): built and benched on `feat/hypeforge-fast-popups` (D-133)
 - [x] His try, 2026-12-15: the mouse's screen doesn't work on his desktop (*"Leave it for now"*), parked in #145; the faster opening merged (*"it is ok"*)
 - [x] Icons drawn once and kept (his yes, 2026-12-15): merged into main 2026-12-15 (`448de4a`), live
-- [ ] Merge it into main **(waiting on Javier)**
+- [x] Merged into main 2026-12-15 (`8095175`, `448de4a`); this line still said "waiting" until 2026-12-16
 
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [x] Javier: every bar icon wears the theme's icon colour on all 7 styles; only the bell and the clipboard light up, both in the bell's yellow; the lit colour reads on all 175 style × theme combinations; full-colour tray logos repainted too (`b34b461`, `b0c3f0c`, branch `fix/hypeforge-bar-icon-colours`)
@@ -36,7 +36,9 @@
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (pushed; side copy taken down 2026-12-13): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
 - [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138
-- [ ] **Javier's check on the desktop** (B1-B4, the bar button, the four snaps, Chrome's own buttons after a logout), then the README (already in main) **(waiting on Javier)**
+- [x] **Javier's check on the desktop**, 2026-12-16: *"Floating windows are working so much better"*: they open floating and where expected, maximize, go between maximized and floating, drag, minimize and come back as they were. *"Only point 4 needs fixing"*: a maximized window could be dragged
+- [ ] **A maximized window stays put** (D-134, our Sway's patch 8, with the two-squares button he asked for the same day, branch `fix/hypeforge-maximized-drag`): built, benches and VM passed 12/16; needs: his OK to install, his next login, his try
+- [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
 
 ## 2026-10-28 — Javier's tries: everything passed
 - [x] **hypeForge, the Rice pieces 6–11 approved** (D-126): Power keeps its colours and its dimmed screen; Quick Settings and the tray stay one colour
@@ -103,7 +105,7 @@
 - [x] **nightForge** (new section, #44): the night light's app + its own tray icon, live at login; **1.0.0 prepared, the tag waits for Javier's sunset check**
 - [x] **defaultappsForge** (new section, #19): designed ("WOW APP!!!!"), 0.1.0 built and in hypeForge Settings — **waits for Javier's run**
 - [x] **displayForge 1.1.1** (#58 F-6 + #92 F-7) — released 2026-10-11, GitHub + AUR
-- [ ] Section rows in the suite README for nightForge and defaultappsForge — at their releases
+- [x] Section rows in the suite README for nightForge and defaultappsForge: both there, checked 2026-12-16
 
 ## 2026-10-08 — six releases from Javier's runs inside hypeForge Settings
 - [x] **forgekit 0.10.0** (AUR first) + **displayForge 1.1.0**, and outside the suite **alacrittyForge 1.1.0 · nogForge 1.4.0 · grubForge 2.2.0 · bitlaForge 1.1.0** — GitHub → Javier's run on the installed packages ("all perfect!") → AUR. Every app: Ctrl + the underlined letter by Javier's rule, numbers with Help, "1-N menu", About/License/Keys/Manual as pages, `--hypeforge`, labels "Words (key)" (hypeForge D-62); 17 issues closed

@@ -6,9 +6,12 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -124,6 +127,42 @@ class TheMiddleClick(unittest.TestCase):
         s = self.FakeSway()
         self.assertTrue(win.middle("tiling", s))
         self.assertEqual(s.sent, ["move scratchpad"])
+
+
+class MaximizedStaysPut(unittest.TestCase):
+    """D-134 (Javier, 2026-12-16): "Maximized windows, I can drag them, and they shouldn't until they are
+    brought back to floating". Our Sway (patch 8) is told, and won't drag it."""
+
+    def press(self, con, saved, folder):
+        sent = []
+        tree = {"nodes": [{"nodes": [{"type": "workspace", "rect": {"x": 0, "y": 30, "width": 1280, "height": 690},
+                                      "nodes": [], "floating_nodes": [con]}]}]}
+
+        class FakeSway:
+            def ask(self, *_):
+                return tree
+
+            def run(self, *cmds):
+                sent.extend(cmds)
+                return [{"success": True}] * len(cmds)
+        file = Path(folder) / "maximized.json"
+        file.write_text(json.dumps(saved))
+        with mock.patch.object(win, "Sway", FakeSway), mock.patch.object(win, "MAXED", file), \
+                mock.patch.object(win, "gap", lambda: 10):
+            self.assertTrue(win.maximize(7))
+        return sent
+
+    def test_sway_is_told_the_size_and_told_again_when_it_goes_back(self):
+        con = {"id": 7, "pid": 1, "type": "floating_con", "deco_rect": {"height": 24},
+               "rect": {"x": 100, "y": 124, "width": 600, "height": 400}}
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.press(con, {}, folder)[-1], "[con_id=7] maximized 1260 670")
+            back = self.press(con, {"7": {"x": 100, "y": 100, "width": 600, "height": 424}}, folder)
+        self.assertEqual(back[-1], "[con_id=7] maximized 0 0")
+
+    def test_our_sway_knows_the_word(self):
+        patch = (REPO / "sway-hypeforge/0008-maximized-stays-put.patch").read_text()
+        self.assertIn('{ "maximized", cmd_maximized }', patch)
 
 
 class TheDoubleClick(unittest.TestCase):

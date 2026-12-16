@@ -7,6 +7,8 @@ titlebar_buttons floating
 titlebar_button minimize 󰖰 move scratchpad
 titlebar_button maximize 󰖯 exec ~/Programs/forge-suite/hypeforge/applets/window/hypeforge-window maximize
 titlebar_button close 󰖭 kill
+# while a window is maximised, its □ shows two windows, one over the other: put it back (D-134, Javier 2026-12-16)
+titlebar_restore 󰖲
 # a double click on the title bar maximises the window; again, it goes back where it was (D-131, Javier
 # 2026-12-08: "in the top bar double click should maximize the window, and then when maximize double click
 # should bring it to floating again")

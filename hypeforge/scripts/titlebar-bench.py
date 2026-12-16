@@ -17,8 +17,9 @@ real watcher (applets/window/hypeforge-window watch), stand-in windows and a fak
 
 --ours (D-111): hypeForge's own Sway build (~/.local/opt/sway-hypeforge/current) with the real button lines
 (sway/config-buttons): the three buttons drawn; close, minimise, maximise and back again by a click; a
-double click on the title bar maximises and back (D-131), a single one doesn't; a drag between them still
-moves the window. HYPEFORGE_SWAY_BIN=<path> tests a build not yet installed.
+double click on the title bar maximises and back (D-131), a single one doesn't; maximised, no drag moves
+it, by our title bar, with Win held or by the program's own bar (D-134); a drag beside the buttons still moves a floating one. HYPEFORGE_SWAY_BIN=<path> tests a
+build not yet installed.
 
 Writes logs/titlebar-bench.png (the window menu open) for a look.
 """
@@ -42,6 +43,7 @@ import panelkit  # noqa: E402
 WINDOW = HERE / "applets/window/hypeforge-window"
 FAKE = HERE / "scripts/fake-window.py"
 POINTER = HERE / "scripts/fake-pointer.py"
+KEYS = HERE / "scripts/fake-keyboard.py"
 
 
 def title_bar_lines() -> str:
@@ -273,11 +275,23 @@ def main() -> int:
             check(lit_close == want["titlebar_close_hover"], f"✕ under the pointer turns the theme's red ({lit_close}, want {want['titlebar_close_hover']})")
             check(lit_min == want["titlebar_button_hover"] and close_after != lit_close,
                   f"─ under the pointer lights up, ✕ goes back ({lit_min} want {want['titlebar_button_hover']}; ✕ now {close_after})")
+            def symbol(app, name):       # the maximise button's picture, the mouse away from it
+                mouse(640, 700)
+                n = wins()[app]
+                r, h = n["rect"], n["deco_rect"]["height"]
+                area = f"{r['x'] + r['width'] - 3 * h},{r['y'] - h} {3 * h}x{h}"
+                subprocess.run(["grim", "-s", "6", "-g", area, str(pic.with_name(f"titlebar-symbol-{name}.png"))], env=env)
+                area = f"{r['x'] + r['width'] - 2 * h},{r['y'] - h} {h}x{h}"
+                return subprocess.run(["grim", "-g", area, "-t", "ppm", "-"], env=env, capture_output=True).stdout
+            plain = symbol("by-rule", "floating")
             before = wins()["by-rule"]["rect"]
             mouse(*slot("by-rule", 1), "--click")
             big = wins()["by-rule"]["rect"]
             check(big["width"] > 1100 and big["height"] > 550, f"□ fills the screen's free room ({big['width']}×{big['height']})")
+            two = symbol("by-rule", "maximised")
+            check(plain and two and two != plain, "maximised, its button shows the other symbol")
             mouse(*slot("by-rule", 1), "--click")
+            check(symbol("by-rule", "back") == plain, "put back, the button shows the square again")
             back = wins()["by-rule"]["rect"]
             check(abs(back["x"] - before["x"]) <= 2 and abs(back["y"] - before["y"]) <= 2 and abs(back["width"] - before["width"]) <= 4,
                   f"□ again puts it back ({back['x']},{back['y']} {back['width']}×{back['height']} vs {before['x']},{before['y']} {before['width']}×{before['height']})")
@@ -287,8 +301,24 @@ def main() -> int:
             mouse(x, y, "--double")
             big = wins()["by-rule"]["rect"]
             check(big["width"] > 1100 and big["height"] > 550, f"a double click on the title bar maximises it ({big['width']}×{big['height']})")
+            # maximised, it stays put (patch 8, D-134)
             m = wins()["by-rule"]
-            mouse(m["rect"]["x"] + 60, m["rect"]["y"] - m["deco_rect"]["height"] // 2, "--double")
+            mx, my = m["rect"]["x"] + 60, m["rect"]["y"] - m["deco_rect"]["height"] // 2
+            mouse(mx, my, "--drag", mx + 90, my + 120)
+            check(wins()["by-rule"]["rect"] == m["rect"], "maximised, a drag on the title bar doesn't move it")
+            # snapped or resized since, it isn't maximised any more: it moves again
+            msg('[app_id="by-rule"] resize set 600 400')
+            time.sleep(0.4)
+            s = wins()["by-rule"]
+            sx, sy = s["rect"]["x"] + 60, s["rect"]["y"] - s["deco_rect"]["height"] // 2
+            mouse(sx, sy, "--drag", sx + 50, sy + 30)
+            r = wins()["by-rule"]["rect"]
+            check(abs(r["x"] - s["rect"]["x"] - 50) <= 1 and abs(r["y"] - s["rect"]["y"] - 30) <= 1,
+                  f"made smaller since, it drags again (by {r['x'] - s['rect']['x']}, {r['y'] - s['rect']['y']}; {s['rect']['width']}×{s['rect']['height']} at {s['rect']['x']},{s['rect']['y']})")
+            msg(f'[app_id="by-rule"] resize set {m["rect"]["width"]} {m["rect"]["height"] + m["deco_rect"]["height"]}')
+            msg(f'[app_id="by-rule"] move absolute position {m["rect"]["x"]} {m["rect"]["y"] - m["deco_rect"]["height"]}')
+            time.sleep(0.6)
+            mouse(mx, my, "--double")
             back = wins()["by-rule"]["rect"]
             check(abs(back["x"] - before["x"]) <= 2 and abs(back["y"] - before["y"]) <= 2 and abs(back["width"] - before["width"]) <= 4,
                   f"a double click again puts it back ({back['x']},{back['y']} {back['width']}×{back['height']})")
@@ -301,6 +331,48 @@ def main() -> int:
             mouse(x, y, "--drag", x + 80, y + 40)
             moved = wins()["by-rule"]["rect"]
             check((moved["x"] - n["rect"]["x"], moved["y"] - n["rect"]["y"]) == (80, 40), "a drag beside the buttons still moves it")
+
+            # the two other ways to drag a window, each first on a floating one (it moves), then maximised (D-134)
+            def drag(app, at, by, win=False):
+                """How far `app` moved, dragged from `at` (from its corner) by `by`, with Win held or not."""
+                r = wins()[app]["rect"]
+                x, y = r["x"] + at[0], r["y"] + at[1]
+                kb = None
+                if win:
+                    kb = subprocess.Popen([sys.executable, str(KEYS), "down:super", "wait:3", "up:super"], env=env, stdout=log, stderr=log)
+                    time.sleep(0.8)
+                mouse(x, y, "--drag", x + by[0], y + by[1])
+                if kb:
+                    kb.wait(20)
+                    time.sleep(0.3)
+                now = wins()[app]["rect"]
+                return now["x"] - r["x"], now["y"] - r["y"]
+
+            def maximise(app):
+                subprocess.run([sys.executable, str(WINDOW), "maximize", str(wins()[app]["id"])], env=env, timeout=10)
+                time.sleep(0.8)
+                return wins()[app]["rect"]["width"] > 1100
+
+            def near(got, want):
+                return abs(got[0] - want[0]) <= 2 and abs(got[1] - want[1]) <= 2
+            by = drag("by-rule", (150, 150), (-60, 30), win=True)
+            check(near(by, (-60, 30)), f"Win + a drag moves a floating window {by}")
+            full = maximise("by-rule")
+            by = drag("by-rule", (150, 150), (90, 60), win=True)
+            check(full and by == (0, 0), f"maximised, Win + a drag doesn't move it {by}")
+            maximise("by-rule")
+            msg("workspace number 1")
+            time.sleep(0.5)
+            msg('[app_id="own-bar"] focus')
+            spot = (90, 20)                      # on its own bar, left of the title
+            by = drag("own-bar", spot, (60, -80))
+            check(by[0] > 30 and by[1] < -50, f"a program's own bar drags its floating window {by}")
+            full = maximise("own-bar")
+            by = drag("own-bar", spot, (90, 60))
+            check(full and by == (0, 0), f"maximised, its own bar doesn't move it {by}")
+            maximise("own-bar")
+            msg("workspace number 2")
+            time.sleep(0.5)
             mouse(*slot("by-rule", 0), "--click")
             check(wins()["by-rule"]["scratch"], "─ tucks it away")
             msg('[app_id="by-rule"] scratchpad show')

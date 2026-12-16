@@ -1,0 +1,182 @@
+From hypeForge (D-134, 2026-12-16): a maximised window is not dragged until it is put back, and its
+maximise button shows the symbol of `titlebar_restore` meanwhile.
+
+--- a/include/sway/commands.h
++++ b/include/sway/commands.h
+@@ -154,6 +154,7 @@
+ sway_cmd cmd_log_colors;
+ sway_cmd cmd_mark;
+ sway_cmd cmd_max_render_time;
++sway_cmd cmd_maximized;
+ sway_cmd cmd_mode;
+ sway_cmd cmd_mouse_warping;
+ sway_cmd cmd_move;
+@@ -192,6 +193,7 @@
+ sway_cmd cmd_titlebar_button_hover;
+ sway_cmd cmd_titlebar_buttons;
+ sway_cmd cmd_titlebar_double_click;
++sway_cmd cmd_titlebar_restore;
+ sway_cmd cmd_title_format;
+ sway_cmd cmd_titlebar_border_thickness;
+ sway_cmd cmd_titlebar_padding;
+--- a/include/sway/config.h
++++ b/include/sway/config.h
+@@ -559,6 +559,8 @@
+ 	enum titlebar_buttons_mode titlebar_buttons;
+ 	char *titlebar_button_glyph[TITLEBAR_BUTTON_COUNT];
+ 	char *titlebar_button_command[TITLEBAR_BUTTON_COUNT];
++	// hypeForge (D-134): the maximise button's symbol on a maximised window (NULL: the same one)
++	char *titlebar_restore_glyph;
+ 	// hypeForge (D-131): a double click on a floating window's title bar runs this (NULL: nothing)
+ 	char *titlebar_double_click_command;
+ 	// hypeForge (D-111, patch 2): the button under the pointer lights up; close in its own colours
+--- a/include/sway/tree/container.h
++++ b/include/sway/tree/container.h
+@@ -120,6 +120,9 @@
+ 	// directly; it'll also check that the container is floating.
+ 	bool is_sticky;
+ 
++	// hypeForge (D-134): the size hypeforge-window maximised this window to, 0 when it didn't
++	int maximized_width, maximized_height;
++
+ 	// For C_ROOT, this has no meaning
+ 	// For other types, this is the position in layout coordinates
+ 	// Includes borders
+@@ -381,6 +384,9 @@
+ 
+ void container_arrange_title_bar(struct sway_container *con);
+ 
++// hypeForge (D-134): maximised by hypeforge-window, and still about that size
++bool container_is_maximized(struct sway_container *con);
++
+ void container_update(struct sway_container *con);
+ 
+ void container_update_itself_and_parents(struct sway_container *con);
+--- a/sway/commands/titlebar_buttons.c
++++ b/sway/commands/titlebar_buttons.c
+@@ -98,3 +98,39 @@
+ 	config->titlebar_double_click_command = join_args(argv, argc);
+ 	return cmd_results_new(CMD_SUCCESS, NULL);
+ }
++
++// hypeForge (D-134, Javier 2026-12-16): "Maximized windows, I can drag them, and they shouldn't until
++// they are brought back to floating". Maximising is hypeforge-window's work, so it tells Sway:
++//
++//   maximized <width> <height>
++//       this window was just maximised to that size, and isn't dragged while it has it; 0 0: put back
++struct cmd_results *cmd_maximized(int argc, char **argv) {
++	struct cmd_results *error = NULL;
++	if ((error = checkarg(argc, "maximized", EXPECTED_EQUAL_TO, 2))) {
++		return error;
++	}
++	struct sway_container *container = config->handler_context.container;
++	if (!container) {
++		return cmd_results_new(CMD_FAILURE, "No window to mark as maximized");
++	}
++	container->maximized_width = atoi(argv[0]);
++	container->maximized_height = atoi(argv[1]);
++	container_arrange_title_bar(container);
++	return cmd_results_new(CMD_SUCCESS, NULL);
++}
++
++// hypeForge (D-134, Javier 2026-12-16): "When a Window is maximized … the maximized icon (a square
++// symbolizing a window) should switch to the double square icon"
++//
++//   titlebar_restore <glyph>
++//       the maximise button's symbol while its window is maximised
++struct cmd_results *cmd_titlebar_restore(int argc, char **argv) {
++	struct cmd_results *error = NULL;
++	if ((error = checkarg(argc, "titlebar_restore", EXPECTED_EQUAL_TO, 1))) {
++		return error;
++	}
++	free(config->titlebar_restore_glyph);
++	config->titlebar_restore_glyph = strdup(argv[0]);
++	root_for_each_container(arrange_title_bar_iterator, NULL);
++	return cmd_results_new(CMD_SUCCESS, NULL);
++}
+--- a/sway/commands.c
++++ b/sway/commands.c
+@@ -95,6 +95,7 @@
+ 	{ "titlebar_buttons", cmd_titlebar_buttons },
+ 	{ "titlebar_double_click", cmd_titlebar_double_click },
+ 	{ "titlebar_padding", cmd_titlebar_padding },
++	{ "titlebar_restore", cmd_titlebar_restore },
+ 	{ "unbindcode", cmd_unbindcode },
+ 	{ "unbindgesture", cmd_unbindgesture },
+ 	{ "unbindswitch", cmd_unbindswitch },
+@@ -127,6 +128,7 @@
+ 	{ "layout", cmd_layout },
+ 	{ "mark", cmd_mark },
+ 	{ "max_render_time", cmd_max_render_time },
++	{ "maximized", cmd_maximized },
+ 	{ "move", cmd_move },
+ 	{ "nop", cmd_nop },
+ 	{ "opacity", cmd_opacity },
+--- a/sway/config.c
++++ b/sway/config.c
+@@ -112,6 +112,7 @@
+ 		free(config->titlebar_button_command[i]);
+ 	}
+ 	free(config->titlebar_double_click_command);
++	free(config->titlebar_restore_glyph);
+ 
+ 	// TODO: handle all currently unhandled lists as we add implementations
+ 	if (config->symbols) {
+@@ -289,6 +290,7 @@
+ 	// hypeForge (D-111): off unless the config says `titlebar_buttons floating|all`
+ 	config->titlebar_buttons = TITLEBAR_BUTTONS_NONE;
+ 	config->titlebar_double_click_command = NULL;
++	config->titlebar_restore_glyph = NULL;
+ 	config->titlebar_button_hover_set = false;
+ 	config->titlebar_button_glyph[TITLEBAR_BUTTON_MINIMIZE] = strdup("\u2013");
+ 	config->titlebar_button_glyph[TITLEBAR_BUTTON_MAXIMIZE] = strdup("\u25a1");
+--- a/sway/input/seatop_move_floating.c
++++ b/sway/input/seatop_move_floating.c
+@@ -57,6 +57,13 @@
+ 
+ void seatop_begin_move_floating(struct sway_seat *seat,
+ 		struct sway_container *con) {
++	// hypeForge (D-134): a maximised window stays put until it is put back
++	if (container_is_maximized(con)) {
++		container_raise_floating(con);
++		transaction_commit_dirty();
++		return;
++	}
++
+ 	seatop_end(seat);
+ 
+ 	struct sway_cursor *cursor = seat->cursor;
+--- a/sway/tree/container.c
++++ b/sway/tree/container.c
+@@ -1,3 +1,4 @@
++#include <math.h>
+ #include <assert.h>
+ #include <drm_fourcc.h>
+ #include <stdint.h>
+@@ -390,6 +391,14 @@
+ 	return TITLEBAR_BUTTON_COUNT - 1 - (int)(from_right / slot);
+ }
+ 
++// hypeForge (D-134): maximised, and still about that size (a terminal rounds its own to whole letters):
++// one snapped or resized since isn't any more
++bool container_is_maximized(struct sway_container *con) {
++	return con->maximized_width > 0 &&
++		fabs(con->pending.width - con->maximized_width) <= 48 &&
++		fabs(con->pending.height - con->maximized_height) <= 48;
++}
++
+ void container_arrange_title_bar(struct sway_container *con) {
+ 	enum alignment title_align = config->title_align;
+ 	int marks_buffer_width = 0;
+@@ -420,6 +429,11 @@
+ 				sway_text_node_set_background(con->title_bar.buttons[i], colors->background);
+ 			}
+ 			struct sway_text_node *node = con->title_bar.buttons[i];
++			// hypeForge (D-134): maximised, the button shows what it does now: put the window back
++			if (i == TITLEBAR_BUTTON_MAXIMIZE && config->titlebar_restore_glyph) {
++				sway_text_node_set_text(node, container_is_maximized(con) ?
++					config->titlebar_restore_glyph : config->titlebar_button_glyph[i]);
++			}
+ 			int slot_x = full_width - buttons_width + i * slot;
+ 			if (con->title_bar.button_bg[i]) {
+ 				wlr_scene_node_set_position(&con->title_bar.button_bg[i]->node, slot_x, 0);
