@@ -257,7 +257,7 @@ class HomePage(unittest.IsolatedAsyncioTestCase):
             plain = lambda t: t[2:] if t and ord(t[0]) >= 0xE000 else t     # the name, after its icon
             self.assertEqual([plain(c.border_title) for c in cards],
                              ["Screens", "Workspaces", "Network", "Sound", "Printer", "Night light",
-                              "Default apps", "Look", "Passwords", "Packages", "Boot Menu", "Terminal"])
+                              "Default apps", "Look", "Windows", "Passwords", "Packages", "Boot Menu", "Terminal"])
             self.assertTrue(all(str(c.render()) not in ("", "…") for c in cards), "every card has its summary")
             xs = {c.region.x for c in cards}
             self.assertEqual(len(xs), 2, "two columns")
@@ -320,6 +320,28 @@ class HomeSummaries(unittest.TestCase):
         for title, lines, _page in rows:
             self.assertTrue(lines and all(isinstance(x, str) and x for x in lines), title)
             self.assertLessEqual(len(lines), 3, title)
+
+    def test_the_windows_card_follows_the_mode(self):
+        import importlib
+        sys.path.insert(0, str(HERE / "applets/settings"))
+        home = importlib.import_module("home")
+        old, home.CONFIG = home.CONFIG, Path(tempfile.mkdtemp())
+        try:
+            self.assertTrue(home.windows()[0].startswith("floating"), "no file: hypeForge's default")
+            conf = home.CONFIG / "hypeforge/applets"
+            conf.mkdir(parents=True)
+            (conf / "layout.toml").write_text('mode = "floating"\nstep = 48\nsnap = false\n')
+            self.assertEqual(home.windows()[1:], ["each next one 48 px down and right", "Win + arrows move the focus"])
+            (conf / "layout.toml").write_text('mode = "tiling"\n')
+            (conf / "placement.toml").write_text('enabled = true\norder = ["1 whole", "2 whole"]\n')
+            self.assertEqual(home.windows()[2], "your order: 2 windows, then tabs")
+            (conf / "placement.toml").write_text("enabled = false\n")
+            self.assertIn("off", home.windows()[1])
+            (conf / "layout.toml").write_text("mode = [broken")
+            row = next(r for r in home.summaries() if r[0] == "Windows")
+            self.assertEqual(row[1:], ([home.UNKNOWN], "Windows"))
+        finally:
+            home.CONFIG = old
 
     def test_a_card_that_breaks_never_takes_the_page_down(self):
         import importlib

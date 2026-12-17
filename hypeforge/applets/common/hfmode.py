@@ -1,6 +1,6 @@
 """hypeForge applets · the window mode: floating or tiling (D-130, Javier, 2026-12-07), shared.
 
-One file holds the choice, so everything that switches it (the bar's button, themeForge's Look page,
+One file holds the choice, so everything that switches it (the bar's button, windowForge,
 `hypeforge-layout float|tile|toggle`) and everything that obeys it (the Window mode watcher, Window
 Placement) reads the same answer. It lives in the settings folder, so it stays across restarts.
 No file yet = floating, KognogOS's default since 2026-12-07 ("I would really like to have floating
@@ -21,7 +21,7 @@ HEADER = """\
 # hypeForge · window mode (Javier, 2026-12-07): how new windows open.
 #   floating = each new window opens on its own, above the others, centred; drag it where you like
 #   tiling   = each new window takes the next free spot (Window Placement's order)
-# Switched by the bar's button, themeForge's Look page, or `hypeforge-layout float|tile|toggle`.
+# Switched by the bar's button, windowForge, or `hypeforge-layout float|tile|toggle`.
 """
 
 

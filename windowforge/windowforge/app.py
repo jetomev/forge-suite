@@ -613,6 +613,18 @@ class WindowForgeApp(ForgeApp):
     def on_mount(self) -> None:
         super().on_mount()
         self.refresh_state()
+        if self.live:
+            self.set_interval(2.0, self.follow_file)
+
+    def follow_file(self) -> None:
+        """The bar's button (or `hypeforge-layout`) switched the mode while the page is open: follow it."""
+        now = Windows.load()
+        if now == self.session.windows:
+            return
+        self.session.windows = now
+        self.query_one(ModeView).refresh_view()
+        self.query_one(FloatingView).refresh_view()
+        self.refresh_state()
 
     def on_action(self, action_id: str) -> None:
         if action_id == "manual":
@@ -680,7 +692,8 @@ class WindowForgeApp(ForgeApp):
         self.notify("Floating windows now." if mode == "floating" else "Tiling windows now.", timeout=4)
 
     def set_floating(self, *, step: int | None = None, snap: bool | None = None) -> None:
-        w = copy.deepcopy(self.session.windows)
+        # live: from the file, so a mode the bar's button just switched is never written back
+        w = Windows.load() if self.live else copy.deepcopy(self.session.windows)
         if step is not None:
             w.step = step
         if snap is not None:

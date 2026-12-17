@@ -13,8 +13,8 @@ window takes the next free spot, side by side (Window Placement's order).
 
 - **The button on the bar**, in the group with Bluetooth, network and volume (its first icon, on the left): stacked windows when floating, a grid when tiling.
   One click switches to the other mode; a small message says which one is on now.
-- **Settings → Look** (themeForge): the **Windows** drop-down, then **Apply (F10)**. Switching only the
-  windows doesn't restart the bar.
+- **Settings → Windows** (windowForge), its **Mode** page: pick Floating Windows or Tiling Windows with
+  **← →**. It switches at once.
 
 Both flip the same switch, so they always agree, and your choice stays after a restart.
 
@@ -39,5 +39,8 @@ the focus to the window in that direction. **Win + H J K L** always move the foc
 
 ## Settings
 
-`~/.config/hypeforge/applets/layout.toml`: `mode = "floating"` or `mode = "tiling"`. No file means
+**Settings → Windows** (windowForge) has them all: the **Floating** page sets how far each new window opens
+from the last one and whether **Win + arrows** snap; the **Tiling** page sets which spot each new window takes.
+
+By hand: `~/.config/hypeforge/applets/layout.toml`: `mode = "floating"` or `mode = "tiling"`. No file means
 floating. From a terminal: `hypeforge-layout float`, `tile`, `toggle` or `status`.

@@ -31,13 +31,14 @@
 - [x] Javier: the floating/tiling switch and its options get their own Settings page, plus the tiling fill order (set in a file only, until now); D-66's windows app, named **windowForge** ("windowForge, yes"); themeForge's Windows drop-down moves there
 - [x] Section `windowforge/` on branch `feat/windowforge` (pushed; its side copy taken down 2026-12-13, `git worktree add` brings it back); design page published; settings code + hypeForge reading the floating options, tests
 - [x] Design approved (D-5), the three pages and the save pop-up built, test VM 14/14, merged into main (2026-12-08); this list still said "design review" until 2026-12-14
-- [ ] Its page in hypeForge Settings + Help; the Windows drop-down leaves themeForge; then Javier's run on his desktop → 1.0.0 (windowforge/TODO.md)
+- [x] Its page in hypeForge Settings + Help; the Windows drop-down leaves themeForge (2026-12-16, branch `feat/windowforge-settings-page`)
+- [ ] Live on his desktop, then Javier's run on his desktop → 1.0.0 (windowforge/TODO.md)
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [x] **Built** on branch `feat/hypeforge-window-mode` (pushed; side copy taken down 2026-12-13): new windows float by default; the bar's button and the Look page's Windows drop-down flip one switch (`~/.config/hypeforge/applets/layout.toml`)
 - [x] **Live on his desktop** (12-07/08): merged into `fix/bitlaforge-115-116-117` (pushed 12-08); his asks done: button inside the volume/network group, Win + arrows snap a floating window to half the screen, Sway patch 6 (a program's own minimise/maximise buttons), tuck-away no longer hides open windows when one opens; placement stays top-left (his pick). Details in hypeforge/TODO.md, issue #138
 - [x] **Javier's check on the desktop**, 2026-12-16: *"Floating windows are working so much better"*: they open floating and where expected, maximize, go between maximized and floating, drag, minimize and come back as they were. *"Only point 4 needs fixing"*: a maximized window could be dragged
-- [ ] **A maximized window stays put** (D-134, our Sway's patch 8, with the two-squares button he asked for the same day, branch `fix/hypeforge-maximized-drag`): built, benches and VM passed 12/16; needs: his OK to install, his next login, his try
+- [ ] **A maximized window stays put** (D-134, our Sway's patch 8, with the two-squares button he asked for the same day, branch `fix/hypeforge-maximized-drag`): built, benches and VM passed, installed and on main 12/16 (`5490894`); needs: his next login and his try
 - [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
 
 ## 2026-10-28 — Javier's tries: everything passed

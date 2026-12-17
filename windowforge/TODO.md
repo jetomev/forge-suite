@@ -22,8 +22,10 @@
 - [x] His try on this desktop: the patched Sway installed 2026-12-08 (old kept as `1.12.before-d131`); after his relogin, the double click and middle click switched on live from this copy; **"Works"** 2026-12-08
 - [x] The three pages and the save pop-up, on forgekit (2026-12-08): Mode and Floating act at once (hypeForge's own switch; the file, read fresh by hypeForge); Tiling: Your screens (s), the order list (↑↓ ←→ Space + - a d r) beside the screens drawn, problems shown; Save = Before/Now pictures; then Placement reloads. Manual (4 pages), `main.py --hypeforge`
 - [x] Tests: `tests/test_app.py` (11 Pilot tests, nothing written for real) + settings = 21, all pass; pictures in `docs/screenshots/` (the Save pop-up's first draw wrapped and hid its buttons: widened, seen fixed)
-- [ ] hypeForge Settings: the Windows page under Look; Help
-- [ ] themeForge: the Windows drop-down leaves the Theme Picker (D-1)
+- [x] hypeForge Settings: the Windows page under Look, its Home card; Help (2026-12-16, D-8). On Javier's desktop it also needs the new page in his own `~/.config/hypeforge/applets/settings.toml`
+- [x] The open page follows the bar's button, and never writes an old mode back (D-8); tests 23
+- [x] themeForge: the Windows drop-down leaves the Theme Picker (D-1; themeForge D-15, 2026-12-16)
 - [x] The test computer (VM `kognog-hypeforge`), live, 2026-12-08: **14/14** (`scripts/vm-run.sh` + `vm-live-checks.py`; snapshot `before-windowforge`): Your screens from Sway; Mode both ways through hypeForge's switch; step + snap written and read at once; an order saved and real windows following it (Placement reloaded); double click maximizes / restores; middle click tucks nothing; the look bench 33/33 with the real bar untouched (#143). First run 14/15: my reload check looked for a log line the reload never writes, and the saved order matched the old one, so it proved nothing; fixed to a different order
 - [ ] Javier's desktop: windowForge itself (after the merge, or run from this copy)
+- [ ] README, and its row in the suite's README (with 1.0.0)
 - [ ] Javier's run → 1.0.0 → release → AUR after his install test

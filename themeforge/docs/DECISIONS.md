@@ -2,6 +2,11 @@
 
 *Newest first. Each one says what was decided, by whom, and why.*
 
+## 2026-12-16
+
+### D-15 · The Windows drop-down leaves the Theme Picker: windowForge has it (Javier, 2026-12-08; windowForge D-1)
+*"They move to this new app, leave themeForge once done."* windowForge is built and has its own page in hypeForge Settings (Windows), so D-14's drop-down is gone, with its code (`look.window_mode`, `set_window_mode`) and its 8 tests. themeForge is the look only again: two drop-downs, Theme and Colors. The "Windows" line under **What this theme brings** stays: that one is how a theme draws its windows.
+
 ## 2026-12-07
 
 ### D-14 · The Theme Picker gets a Windows drop-down: floating or tiling (Javier, 2026-12-07; hypeForge D-130)

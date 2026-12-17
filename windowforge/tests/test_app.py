@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from windowforge.app import OrderList, SaveDialog, WindowForgeApp
 from windowforge.settings import HIS_ORDER, WHOLE, Placement, Windows, tidy_edit
@@ -181,6 +184,51 @@ class Rules(unittest.TestCase):
     def test_his_order_draws_as_his_screens(self):
         self.assertEqual(set(fill(HIS_ORDER, 2).values()), {2, 4, 6})
         self.assertEqual(fill(HIS_ORDER, 1)[(0, 0)], 1)
+
+
+class FollowsTheBar(unittest.TestCase):
+    """The bar's button writes the same file: an open page follows it, and never writes the old mode back."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.file = root / "layout.toml"
+        self.file.write_text('mode = "floating"\n')
+        real_save = Windows.save
+        for p in (mock.patch("windowforge.settings.APPLETS", root),
+                  mock.patch.object(Windows, "save", lambda w: real_save(w, self.file, root / "backups"))):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def live_app(self):
+        return WindowForgeApp(Windows.load(), Placement(screens=list(SCREENS)), live=True, hands=FakeHands())
+
+    def test_a_click_on_the_bar_s_button_shows_on_the_open_page(self):
+        app = self.live_app()
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                self.file.write_text('mode = "tiling"\nstep = 48\n')
+                await pilot.pause(2.5)
+                self.assertEqual(app.query_one("#wf-mode").value, "tiling")
+                self.assertIn("Tiling windows", str(app.query_one("#wf-now").render()))
+                self.assertEqual(app.query_one("#wf-step").value, "Large")
+                self.assertEqual(app.hands.calls, [], "it follows; it switches nothing itself")
+        run(go())
+
+    def test_a_floating_option_never_writes_the_old_mode_back(self):
+        app = self.live_app()
+
+        async def go():
+            async with app.run_test(size=(100, 30)) as pilot:
+                await pilot.pause()
+                self.file.write_text('mode = "tiling"\n')       # the bar, a moment ago
+                app.set_floating(step=48)
+                await pilot.pause()
+                self.assertEqual((Windows.load().mode, Windows.load().step), ("tiling", 48))
+        run(go())
 
 
 if __name__ == "__main__":

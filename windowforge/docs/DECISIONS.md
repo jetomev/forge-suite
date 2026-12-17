@@ -2,6 +2,12 @@
 
 *Newest first. Each one says what was decided, by whom, and why.*
 
+## 2026-12-16
+
+### D-8 · The open page follows the bar's button; its own page in hypeForge Settings (Claude, finishing D-1)
+- **Settings → Windows** runs windowForge; Home has a Windows card (the mode, and what that mode does). themeForge's drop-down is gone (themeForge D-15).
+- The Mode page said "change one, the other follows", but the page read the file only when it opened. Worse: with the page open, a click on the bar's button and then a change of the step wrote the old mode back into the file. Now the page reads the file every 2 seconds, and a floating option is always changed on top of what the file says. Two tests, both seen failing on the old code.
+
 ## 2026-12-08
 
 ### D-7 · The "_" button and a program's own minimize keep tucking in floating mode; double bars fixed for good; the double click works (Javier, 8 December, on the room page)

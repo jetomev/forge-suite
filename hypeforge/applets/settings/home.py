@@ -31,6 +31,7 @@ CARDS = [
     ("Night light", "night_light", "Night light"),
     ("Default apps", "default_apps", "Default apps"),
     ("Look", "look", "Look"),
+    ("Windows", "windows", "Windows"),
     ("Passwords", "passwords", "Passwords"),
     ("Packages", "packages", "Packages"),
     ("Boot Menu", "boot_menu", "Boot Menu"),
@@ -42,7 +43,8 @@ CARDS = [
 # console can't draw them, so Settings leaves them out there (forgekit's console mode).
 ICONS = {
     "Home": "\U000F02DC", "Screens": "\U000F0379", "Workspaces": "\U000F0570", "Network": "\U000F0318",
-    "Sound": "\U000F057E", "Printer": "\U000F042A", "Night light": "\U000F0594", "Default apps": "\U000F003B", "Look": "\U000F03D8", "Passwords": "\U000F0306",
+    "Sound": "\U000F057E", "Printer": "\U000F042A", "Night light": "\U000F0594", "Default apps": "\U000F003B", "Look": "\U000F03D8", "Windows": "\U000F05B2",
+    "Passwords": "\U000F0306",
     "Packages": "\U000F03D7", "Boot Menu": "\U000F0425", "Terminal": "\U000F018D", "Help & Keys": "\U000F030C",
     "Manual": "\U000F05DA", "License": "\U000F05D1", "About": "\U000F02FC", "Quit": "\U000F0206",
 }
@@ -213,6 +215,25 @@ def look() -> list[str]:
         theme = st.get("theme", UNKNOWN)
     wall = "the theme's own" if st.get("wallpaper", "theme") == "theme" else "your own"
     return [f"theme: {style}", f"colours: {theme}", f"wallpaper: {wall}"]
+
+
+def windows() -> list[str]:
+    """Floating or tiling, and what that mode does (windowForge's page), from the applets' own files."""
+    def read(name: str) -> dict:
+        try:
+            return tomllib.loads((CONFIG / "hypeforge/applets" / name).read_text())
+        except FileNotFoundError:
+            return {}                                # never set: hypeForge's defaults
+    layout = read("layout.toml")
+    if layout.get("mode") != "tiling":
+        return ["floating: each window on its own", f"each next one {layout.get('step', 32)} px down and right",
+                "Win + arrows " + ("snap to half the screen" if layout.get("snap", True) else "move the focus")]
+    place = read("placement.toml")
+    if not place.get("enabled", True):
+        return ["tiling: side by side", "Window Placement is off: Sway's own way"]
+    order = len(place.get("order", []))
+    return ["tiling: side by side", "each window takes the next free spot",
+            f"your order: {order} windows, then tabs" if order else ""]
 
 
 def passwords() -> list[str]:

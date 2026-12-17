@@ -54,6 +54,7 @@ aren't listed.*
 | alacritty | the terminal | (program) |
 | thunar | the file manager | (program) |
 | nightforge | the night light (its code is imported by the moon) | nightforge |
+| windowforge | Settings → Windows (floating or tiling, where windows go) | (program) |
 | sudoforge | password boxes | (program) |
 | nog | packages | (program) |
 

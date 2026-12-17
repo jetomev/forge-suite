@@ -17,7 +17,7 @@
     hypeforge-layout bar       the bar's button (Waybar JSON)
 
 The choice lives in ~/.config/hypeforge/applets/layout.toml (common/hfmode.py), so it stays across
-restarts and the bar's button and themeForge's Look page always agree. Window Placement steps aside
+restarts and the bar's button and windowForge's Mode page always agree. Window Placement steps aside
 while the mode is floating (common/hfplace.py). Minimised (tucked) windows and full-screen ones are
 left alone. Python standard library only.
 """
