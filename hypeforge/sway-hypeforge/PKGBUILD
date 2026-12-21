@@ -4,6 +4,7 @@
 # Decided 2026-10-30 (docs/research/2026-10-27-sway-package.md): KognogOS's own package source only, not the
 # AUR (D-127); the system's Sway is held at the version this is built from, `sway=` (D-128), so a new Sway
 # arrives only together with our rebuild. hypeforge-session runs /opt/sway-hypeforge/bin/sway first.
+# The login entries and hypeforge-session belong to hypeForge's own package, not this one (D-135, 2026-12-20).
 # Maintainer: Kognog Labs LLC <jetomev@gmail.com>
 
 pkgname=sway-hypeforge

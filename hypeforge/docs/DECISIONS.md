@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-20
+
+### D-135 · hypeForge's own package owns the login entries and the starter; our Sway package carries only Sway (Javier)
+Javier, 2026-12-20 4:30 PM, Home Desk card hype-04 (*"Our Sway package: who owns the login entries?"*): *"hypeForge's package"*. The last open choice of the Sway package draft (`docs/research/2026-10-27-sway-package.md`, choice 4).
+- **What it means:** `hypeforge-session`, `hypeforge.desktop` (installed as `/usr/share/wayland-sessions/sway-hypeforge.desktop`) and `hypeforge-safe.desktop` (`sway-hypeforge-safe.desktop`) go in hypeForge's own package when it is made. `sway-hypeforge` ships only the program, under `/opt/sway-hypeforge` (its recipe already removes Sway's own login entries).
+- **Why:** a Sway rebuild never touches the login; the safe-mode entry, which starts the stock Sway, never depends on the package it is the way around.
+- **Until then:** the entries on this desktop stay as installed by hand; nothing moved today. hypeForge has no package yet.
+
 ## 2026-12-16
 
 ### D-134 · A maximized window can't be dragged until it is put back (Javier)

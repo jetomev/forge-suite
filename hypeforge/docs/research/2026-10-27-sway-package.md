@@ -34,7 +34,7 @@ only in `~/.local/opt` today, see 3 below), `login-test.sh` in a VM.
 
 ## The choices (Javier's)
 
-*2026-10-30: 1 → KognogOS's own source only (D-127); 2 → the hold, `sway=` (D-128); 3 → done and proven in the VM (`testing/20261030 - Test Results for hypeForge's Sway package 1-12.md`); 4 still open.*
+*2026-10-30: 1 → KognogOS's own source only (D-127); 2 → the hold, `sway=` (D-128); 3 → done and proven in the VM (`testing/20261030 - Test Results for hypeForge's Sway package 1-12.md`); 4 → hypeForge's own package (D-135, 2026-12-20, Home Desk card hype-04).*
 
 1. **Where it's published.** The KognogOS package source for the disc (stage 05's repository) — or the AUR
    too. *Claude's lean:* the disc's own source first; the AUR only if someone outside KognogOS asks, since
