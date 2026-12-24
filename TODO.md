@@ -3,13 +3,13 @@
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
 ## 2026-12-13 — the hypeForge room review (Optimization's plan, Javier's yes)
-- [ ] What "[n]ameKit" means, in the app-names rule **(waiting on Javier)** — on the Home Desk: hype-05
+- [ ] The app-names rule, his answer on the Home Desk (hype-05, 2026-12-24): *"[n]ameKit? windowForge for example. [w]indow is the name, name with small caps all. The "Kit" in this case is [F]orge, with the kit name is Caps."* To do: write it into CLAUDE.md, then check every app's name against it
 
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
-- [ ] His call on bringing back the CPU / temperature / disk warning colours — on the Home Desk: hype-03
+- [ ] Bring back the CPU / temperature / disk warning colours, his answer on the Home Desk (hype-03, 2026-12-24): *"Yes, only when something's wrong"*
 
 ## 2026-12-08 — windowForge, a new Forge app (#141)
-- [ ] Live on his desktop, then Javier's run on his desktop → 1.0.0 (windowforge/TODO.md) — the Windows page is in his Settings (checked 2026-12-20); on the Home Desk: hype-02
+- [ ] Javier's install test of the 1.0.0 package, then the AUR (windowforge/TODO.md) — on the Home Desk: hype-06
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
