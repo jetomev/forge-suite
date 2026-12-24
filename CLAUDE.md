@@ -15,4 +15,4 @@
 - **A branch is named after its work:** `feat/<app>-<what>`, `fix/<app>-<n>`. Count "ahead of main" against `origin/main` after a `git fetch`, never against the local copy.
 
 ## Rules with their words (moved from memory, 2026-11-09)
-- **App names** (Javier, 2026-09-26): "BitlaForge is also a mistake we are dragging. All ForgeKit apps have to be named [n]ameKit, please document this." What he meant by "[n]ameKit" is not settled here; ask him.
+- **App names** (Javier, 2026-09-26): "BitlaForge is also a mistake we are dragging. All ForgeKit apps have to be named [n]ameKit, please document this." What he meant, his answer on the Home Desk (hype-05, 2026-12-24): "[n]ameKit? windowForge for example. [w]indow is the name, name with small caps all. The "Kit" in this case is [F]orge, with the kit name is Caps." In practice: the app's own name all in small letters, then `Forge` with a capital F: windowForge, bitlaForge, themeForge. Package names, commands, folders and tags stay all lowercase (`bitlaforge`).
