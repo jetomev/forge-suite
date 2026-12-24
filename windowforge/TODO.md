@@ -28,7 +28,10 @@
 - [x] The test computer (VM `kognog-hypeforge`), live, 2026-12-08: **14/14** (`scripts/vm-run.sh` + `vm-live-checks.py`; snapshot `before-windowforge`): Your screens from Sway; Mode both ways through hypeForge's switch; step + snap written and read at once; an order saved and real windows following it (Placement reloaded); double click maximizes / restores; middle click tucks nothing; the look bench 33/33 with the real bar untouched (#143). First run 14/15: my reload check looked for a log line the reload never writes, and the saved order matched the old one, so it proved nothing; fixed to a different order
 - [x] The Tiling page made simple (D-9, 2026-12-24): pick a screen, click where the next window goes; the Mode page's choice no longer cut off in a narrow pane; tests 28
 - [x] Javier used the new Tiling page on his desktop and saved his order with it (2026-12-24 16:08, read from the saved file); then on the Home Desk (hype-02): **"Yes, release it"** (16:17)
-- [ ] New `docs/screenshots/tiling*.png` + `mode.png`, and the VM's live checks again
-- [ ] Javier's desktop: windowForge itself (after the merge, or run from this copy)
-- [ ] README, and its row in the suite's README (with 1.0.0)
-- [ ] Javier's run → 1.0.0 → release → AUR after his install test
+- [x] New pictures (`scripts/make-screenshots.py`, drawn by Chrome: rsvg-convert bent the boxes); the VM's live checks on the new page: **18/18** (2026-12-24 16:22)
+- [x] README, CHANGELOG, ROADMAP, PACKAGING, the suite's README row; 1.0.0; tests 29 (3 skip outside the repository)
+- [ ] GitHub release `windowforge-v1.0.0`
+- [ ] The AUR recipe built (`~/Programs/aur-windowforge/`), then Javier's install test
+- [ ] AUR push, only on his pass
+- [ ] Javier's desktop: new windows open in the spots he saved (matrix row 8)
+- [ ] A real text console (matrix row 10)

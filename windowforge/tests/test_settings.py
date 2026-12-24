@@ -7,18 +7,22 @@ from windowforge import settings as S
 
 REPO = Path(__file__).resolve().parents[2]
 HIS_PLACEMENT = REPO / "hypeforge/applets/placement/placement.toml"   # his order of 2026-10-07
+# the release tarball holds only windowforge/: the checks against hypeForge's own code run in the repository
+beside_hypeforge = unittest.skipUnless(HIS_PLACEMENT.is_file(), "hypeForge's folder isn't beside this one")
 
 
 class PlacementFile(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
 
+    @beside_hypeforge
     def test_his_file_reads_as_his_order_in_quarters(self):
         p = S.Placement.load(HIS_PLACEMENT)
         self.assertEqual(p.order, S.HIS_ORDER)
         self.assertEqual(p.screens, ["DP-3", "DP-2", "DP-1"])
         self.assertTrue(p.enabled)
 
+    @beside_hypeforge
     def test_written_file_gives_placement_the_same_places_as_his(self):
         """What hypeForge's applet does with the file is unchanged by a load and save."""
         import sys, tomllib
@@ -56,9 +60,10 @@ class PlacementFile(unittest.TestCase):
 
     def test_backup_before_writing(self):
         out = self.tmp / "placement.toml"
-        out.write_text(HIS_PLACEMENT.read_text())
+        old = 'enabled = true\nscreens = ["DP-3"]\norder = [{ screen = 1, spot = "fill" }]\n'
+        out.write_text(old)
         backup = S.Placement(screens=["A"], order=[(1, "whole")]).save(out, backups=self.tmp / "b")
-        self.assertEqual(backup.read_text(), HIS_PLACEMENT.read_text())
+        self.assertEqual(backup.read_text(), old)
 
     def test_changes_names_the_windows_that_move(self):
         # the design page's example: a tenth window, the middle screen's bottom left

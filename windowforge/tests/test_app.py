@@ -13,6 +13,7 @@ from windowforge.settings import HIS_ORDER, WHOLE, Placement, Windows, tidy_edit
 from windowforge.picture import fill, free_spots, spot_at
 
 SCREENS = ["DP-3", "DP-2", "DP-1"]
+HFPLACE = Path(__file__).resolve().parents[2] / "hypeforge/applets/common"
 
 
 def run(coro):
@@ -215,10 +216,11 @@ class Rules(unittest.TestCase):
         o = [(1, "top-right"), (1, WHOLE)]
         self.assertEqual(tidy_edit(o), [(1, WHOLE), (1, "top-right")])
 
+    @unittest.skipUnless((HFPLACE / "hfplace.py").is_file(), "hypeForge's folder isn't beside this one")
     def test_every_spot_offered_is_one_placement_follows(self):
         """Every way of filling a screen: each spot offered gives the new window a place, never a tab."""
         import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hypeforge/applets/common"))
+        sys.path.insert(0, str(HFPLACE))
         import hfplace
         todo, full = [[]], 0
         while todo:

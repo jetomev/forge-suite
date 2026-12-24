@@ -31,6 +31,7 @@ PROJECTS = {
     "displayforge": ([SUITE / "displayforge"], "aur-displayforge", "python"),
     "sudoforge": ([SUITE / "sudoforge"], "aur-sudoforge", "python"),
     "workspaceforge": ([SUITE / "workspaceforge"], "aur-workspaceforge", "python"),
+    "windowforge": ([SUITE / "windowforge"], "aur-windowforge", "python"),
     "nightforge": ([SUITE / "nightforge"], "aur-nightforge", "python"),
     "defaultappsforge": ([SUITE / "defaultappsforge"], None, "python"),
     "themeforge": ([SUITE / "themeforge"], None, "python"),
