@@ -107,15 +107,32 @@ async def the_app() -> None:
         app.set_floating(step=32, snap=True)
         await pilot.pause(0.3)
 
-        # an order unlike the VM's old one (whole · top-right · bottom-right), so the windows in step 2 can
-        # only land this way if Placement really read the saved file (its reload restarts it in place, no log)
-        app.session.pending.order = [(1, "whole"), (1, "bottom-left"), (1, "top-right")]
-        app.action_save()
+        # the page itself (D-9), its buttons clicked. An order unlike the VM's old one (whole · top-right ·
+        # bottom-right), so the windows in step 2 can only land this way if Placement really read the saved
+        # file (its reload restarts it in place, no log)
+        want = [(1, "whole"), (1, "bottom-right"), (1, "top-right")]
+
+        async def click(words: str) -> None:
+            for b in app.query("Button"):
+                if b.display and (b.id or "").startswith("wf-spot-") and words in str(b.label):
+                    await pilot.click(f"#{b.id}")
+                    await pilot.pause(0.3)
+                    return
+            raise RuntimeError(f"no button says {words!r}")
+
+        await pilot.press("escape", "3")
+        await pilot.pause(0.5)
+        await pilot.click("#wf-over")
+        await pilot.pause(0.3)
+        for words in ("Whole screen", "Below", "Top right"):
+            await click(words)
+        check(app.session.pending.order == want, f"Tiling page: Whole screen, Below, Top right clicked ({app.session.pending.order})")
+        await pilot.click("#wf-save-here")
         await pilot.pause(0.8)
         await pilot.press("enter")                 # the Save pop-up: Before / Now, then Save
         await pilot.pause(2.0)
         saved = Placement.load()
-        check(saved.order == [(1, "whole"), (1, "bottom-left"), (1, "top-right")], f"Tiling: the order saved ({saved.order})")
+        check(saved.order == want, f"Tiling: the order saved ({saved.order})")
         check(app.session.change_count == 0, "nothing left unsaved")
 
 
@@ -138,7 +155,7 @@ def tiling_windows() -> None:
         ok = (two["y"] > one["y"] and two["width"] > one["width"] * 1.6    # two along the bottom, full width
               and abs(one["y"] - three["y"]) < 4 and three["x"] > one["x"]  # one top-left, three top-right
               and abs(one["width"] - three["width"]) < 4)
-    check(ok, "tiling, the order just saved (Placement reloaded): 1 whole → 2 bottom-left pushes 1 up → "
+    check(ok, "tiling, the order just saved (Placement reloaded): 1 whole → 2 below pushes 1 up → "
               "3 top-right splits the top (D-4)")
     for a in ("wf-one", "wf-two", "wf-three"):
         close(a)

@@ -25,10 +25,8 @@ from forgekit import (
 
 from . import __version__
 from .hype import Hands
-from .picture import nickname, screens, sides
-from .settings import (
-    PER_SCREEN, QUARTERS, SPOT_WORDS, STEPS, WHOLE, Placement, Windows, changes, free_quarters, tidy_edit,
-)
+from .picture import drawing, fill, free_spots, nickname, screens, sides, spot_at
+from .settings import SPOT_WORDS, STEPS, Placement, Windows, changes
 
 MANUAL_DIR = os.path.join(os.path.dirname(__file__), "manual")
 
@@ -38,14 +36,17 @@ WF_CSS = FORGE_CSS + """
 #wf-now.-floating { border: round $forge-ok; border-title-color: $forge-ok; }
 .wf-note { color: $forge-muted; height: auto; padding: 0 0 0 20; }
 .wf-buttons { height: auto; padding: 0 0 0 1; }
-.wf-buttons Button { margin: 0 1 0 0; min-width: 8; }
-#wf-tiling-top { height: auto; }
-#wf-order-row { height: auto; margin: 1 0 0 0; }
-#wf-order { width: 34; height: auto; padding: 0 1; border: round $forge-border; }
-#wf-order:focus { border: round $forge-accent; }
-#wf-picture { width: 1fr; height: auto; padding: 0 0 0 2; }
-#wf-screens-line { height: auto; padding: 0 0 0 1; }
-#wf-screens-names { width: auto; padding: 1 0 0 0; }
+.wf-buttons Button { height: 1; border: none; margin: 0 1 0 0; padding: 0; min-width: 6;
+                     background: $forge-button-bg; color: $forge-button; }
+.wf-buttons Button:hover { background: $forge-button-hover; }
+.wf-buttons Button.-primary { background: $forge-primary-bg; color: $forge-primary; }
+.wf-buttons Button:focus { background: $forge-focus-bg; color: $forge-focus; }
+#wf-pick-row { margin: 0 0 1 0; }
+#wf-pick-words { width: auto; padding: 0 2 0 0; }
+#wf-where { height: auto; padding: 0 0 0 1; }
+#wf-picture { height: 11; margin: 0 0 0 1; }
+#wf-spots { margin: 0 0 1 0; }
+#wf-screens-names { height: auto; padding: 0 0 0 1; }
 #wf-problems { height: auto; color: $forge-warn; padding: 0 0 0 1; }
 #wf-save-body { padding: 0; }
 #wf-screens-body { height: auto; padding: 1 2; }
@@ -240,7 +241,8 @@ class ModeView(VerticalScroll):
         now.border_title = "Right now"
         yield now
         yield SettingRow("How windows open", Choices([("floating", "Floating Windows"), ("tiling", "Tiling Windows")],
-                                                     self.session.windows.mode, id="wf-mode"), setting="mode")
+                                                     self.session.windows.mode, id="wf-mode"), setting="mode",
+                         stacked=True)                  # under its label: cut off beside it in a narrow pane
         yield Static("[b]Floating[/]           [$forge-muted]each window on its own, above the others, any size, anywhere[/]\n"
                      "                   [$forge-muted]its options: the Floating page (f)[/]\n"
                      "[b]Tiling[/]             [$forge-muted]each window takes the next free spot of the grid, in your order[/]\n"
@@ -323,222 +325,242 @@ class FloatingView(VerticalScroll):
         self.query_one("#wf-snap", Toggle).flip()
 
 
-# ---- 3 · Tiling: the order list ---------------------------------------------------------------------
+# ---- 3 · Tiling: pick a screen, click where the next window goes (D-9) ---------------------------------
 
-class OrderList(Static, can_focus=True):
-    """The fill order, one window a row. ↑ ↓ pick · ← → screen · Space quarter · + - move · a d add/remove ·
-    r back to the saved order. Every edit is made right again (tidy_edit) and posts Edited."""
+class ScreenPicture(Static, can_focus=True):
+    """The picked screen, big. The next window is shown in green at the spot aimed at: the pointer or the
+    arrows aim, a click or Enter puts it there."""
 
-    FORGE_HINTS = [("↑ ↓", "pick"), ("← →", "screen"), ("Space", "quarter"), ("+ -", "move"),
-                   ("a d", "add/remove"), ("F10", "save")]
+    FORGE_HINTS = [("← →", "spot"), ("Enter", "add"), ("n", "next screen"), ("u", "undo"), ("F10", "save")]
+    ROWS, WIDEST = 11, 64
 
-    class Edited(Message):
-        pass
+    class Add(Message):
+        def __init__(self, spot: str) -> None:
+            super().__init__()
+            self.spot = spot
 
-    def __init__(self, session: Session, **kw) -> None:
+    def __init__(self, **kw) -> None:
         super().__init__("", **kw)
-        self.session = session
-        self.pick = 0
+        self.order: list[tuple[int, str]] = []
+        self.on_screen = 1
+        self.spots: list[tuple[str, str]] = []
+        self.aim = 0
+
+    def show(self, order: list[tuple[int, str]], screen: int) -> None:
+        self.order, self.on_screen = list(order), screen
+        self.spots = free_spots(order, screen)
+        self.aim = 1 if len(self.spots) > 1 and self.spots[1][0] == "Right" else 0
+        self.draw()
 
     @property
-    def order(self) -> list[tuple[int, str]]:
-        return self.session.pending.order
-
-    def count(self) -> int:
-        return len(self.session.pending.screens) or 3
-
-    def on_mount(self) -> None:
-        self.draw()
+    def columns(self) -> int:
+        return max(24, min(self.WIDEST, self.size.width or self.WIDEST))
 
     def draw(self) -> None:
-        o, names = self.order, self.session.pending.screens
-        self.pick = max(0, min(self.pick, len(o) - 1))
-        rows = ["[$forge-muted]  #  Screen   Quarter[/]"]
-        for i, (s, spot) in enumerate(o):
-            txt = f"{i + 1:>3}  {screen_words(s, names):<7}  {SPOT_WORDS[spot]:<13}"
-            rows.append(f"[reverse $forge-accent]{escape(txt)}[/]" if i == self.pick and self.has_focus
-                        else (f"[b]{escape(txt)}[/]" if i == self.pick else escape(txt)))
-        if not o:
-            rows.append("[$forge-muted]  empty: press a to add a window[/]")
-        self.update("\n".join(rows))
+        order, new = self.order, None
+        if self.spots:
+            order = order + [(self.on_screen, self.spots[self.aim][1])]
+            new = len(order)
+        self.update(drawing(fill(order, self.on_screen), self.columns, self.ROWS, new))
 
-    def on_focus(self) -> None:
+    def aim_at(self, i: int) -> None:
+        if i != self.aim and i < len(self.spots):
+            self.aim = i
+            self.draw()
+
+    def on_resize(self) -> None:
         self.draw()
 
-    def on_blur(self) -> None:
-        self.draw()
+    def under(self, event) -> int | None:
+        return spot_at(self.spots, event.x / self.columns, event.y / self.ROWS) if self.spots else None
 
-    def _edit(self, new: list[tuple[int, str]], pick: int | None = None) -> None:
-        self.session.pending.order = tidy_edit(new)
-        if pick is not None:
-            self.pick = pick
-        self.draw()
-        self.post_message(self.Edited())
+    def on_mouse_move(self, event) -> None:
+        i = self.under(event) if event.x < self.columns else None
+        if i is not None:
+            self.aim_at(i)
+
+    def on_click(self, event) -> None:
+        if event.x >= self.columns:
+            return
+        event.stop()
+        i = self.under(event)
+        if i is not None:
+            self.post_message(self.Add(self.spots[i][1]))
+        elif self.spots:
+            self.app.notify("That spot is already taken. The buttons under the screen show the free ones.", timeout=5)
+        else:
+            self.app.notify("This screen is full. Pick another screen, or press Undo Last.", timeout=5)
 
     def on_key(self, event) -> None:
-        k, o, i = event.key, list(self.order), self.pick
-        handled = True
-        if k == "up":
-            self.pick = max(0, i - 1)
-            self.draw()
-            self.post_message(self.Edited())
-        elif k == "down":
-            self.pick = min(len(o) - 1, i + 1)
-            self.draw()
-            self.post_message(self.Edited())
-        elif k in ("left", "right") and o:
-            self.other_screen(-1 if k == "left" else 1)
-        elif k == "space" and o:
-            self.next_quarter()
-        elif k in ("plus", "equals_sign") and o and i > 0:      # + moves it up (earlier)
-            o[i - 1], o[i] = o[i], o[i - 1]
-            self._edit(o, i - 1)
-        elif k in ("minus", "underscore") and o and i < len(o) - 1:
-            o[i + 1], o[i] = o[i], o[i + 1]
-            self._edit(o, i + 1)
-        elif k == "a":
-            self.add()
-        elif k == "d" and o:
-            del o[i]
-            self._edit(o, min(i, len(o) - 1))
-        elif k == "r":
-            self.app.back_to_saved()
+        step = {"left": -1, "up": -1, "right": 1, "down": 1}.get(event.key)
+        if step and self.spots:
+            self.aim_at((self.aim + step) % len(self.spots))
+        elif event.key in ("enter", "space") and self.spots:
+            self.post_message(self.Add(self.spots[self.aim][1]))
         else:
-            handled = False
-        if handled:
-            event.stop()
-            event.prevent_default()
-
-    def other_screen(self, step: int) -> None:
-        o, i, n = list(self.order), self.pick, self.count()
-        s, _spot = o[i]
-        for k in range(1, n + 1):
-            t = (s - 1 + step * k) % n + 1
-            if t == s:
-                break
-            mine = [x for j, x in enumerate(o) if x[0] == t and j != i]
-            if len(mine) >= PER_SCREEN:
-                continue
-            before = [x for x in o[:i] if x[0] == t]
-            spot = WHOLE if not before else free_quarters(o, t, skip=i)[0]
-            o[i] = (t, spot)
-            self._edit(o)
             return
-        self.app.notify("Every other screen already has its 4 windows.", severity="warning")
-
-    def next_quarter(self) -> None:
-        o, i = list(self.order), self.pick
-        s, spot = o[i]
-        if spot == WHOLE:
-            self.app.notify("A screen's first window takes the whole screen. Move another one up (+) to change that.",
-                            timeout=6)
-            return
-        free = free_quarters(o, s, skip=i)
-        ring = [q for q in QUARTERS if q in free or q == spot]
-        o[i] = (s, ring[(ring.index(spot) + 1) % len(ring)])
-        if o[i][1] == spot:
-            self.app.notify("No other quarter is free on that screen.", timeout=4)
-            return
-        self._edit(o)
-
-    def add(self) -> None:
-        o, n = list(self.order), self.count()
-        start = o[self.pick][0] if o else 1
-        for k in range(n):
-            s = (start - 1 + k) % n + 1
-            used = [x for x in o if x[0] == s]
-            if len(used) < PER_SCREEN:
-                o.append((s, WHOLE if not used else free_quarters(o, s)[0]))
-                self._edit(o, len(o) - 1)
-                return
-        self.app.notify("Every screen has its 4 windows: the order is full. New windows then go round as tabs.",
-                        timeout=6)
+        event.stop()
+        event.prevent_default()
 
 
 class TilingView(VerticalScroll):
-    FORGE_HINTS = OrderList.FORGE_HINTS + [MENU_HINT]
-    BINDINGS = [Binding("s", "screens", show=False)]
+    FORGE_HINTS = ScreenPicture.FORGE_HINTS + [MENU_HINT]
+    BINDINGS = [Binding("n", "next_screen", show=False), Binding("u", "undo", show=False),
+                Binding("c", "clear", show=False), Binding("x", "start_over", show=False),
+                Binding("r", "saved", show=False), Binding("s", "screens", show=False)]
 
     def __init__(self, session: Session, **kw) -> None:
         super().__init__(**kw)
         self.session = session
+        self.on_screen = 1                              # 1-based, as in the file
+        self.history: list[tuple[list, int]] = []       # (the order, the screen shown) before each step
+
+    def screens_shown(self) -> list[int]:
+        p = self.session.pending
+        return sides(p.order, len(p.screens) or 3)
 
     def compose(self) -> ComposeResult:
         p = self.session.pending
+        with Horizontal(classes="wf-buttons", id="wf-pick-row"):
+            yield Static("[b]1. Pick a screen[/]", id="wf-pick-words")
+            for s in range(1, max(self.screens_shown()) + 1 if p.screens or p.order else 4):
+                yield Button("", id=f"wf-screen-{s}")
+        yield Static("", id="wf-where")
+        yield ScreenPicture(id="wf-picture")
+        with Horizontal(classes="wf-buttons", id="wf-spots"):
+            for i in range(3):
+                yield Button("", id=f"wf-spot-{i}")
+        with Horizontal(classes="wf-buttons"):
+            yield Button("Undo Last", id="wf-undo")
+            yield Button("Clear This Screen", id="wf-clear")
+            yield Button("Start Over", id="wf-over")
+            yield Button("Save", id="wf-save-here", variant="primary")
+        yield Static("", id="wf-problems")
         yield SettingRow("Window Placement", Toggle(p.enabled, id="wf-placement"), setting="enabled",
                          note="Off: Sway's own way (each new window splits the one in focus)")
-        with Horizontal(id="wf-screens-line"):
-            yield Static("", id="wf-screens-names")
-            yield Button("Change (s)", id="wf-screens")
-        with Horizontal(id="wf-order-row"):
-            yield OrderList(self.session, id="wf-order")
-            yield Static("", id="wf-picture")
+        yield Static("", id="wf-screens-names")
         with Horizontal(classes="wf-buttons"):
-            yield Button("Up (+)", id="wf-up")
-            yield Button("Down (-)", id="wf-down")
-            yield Button("Add (a)", id="wf-add")
-            yield Button("Remove (d)", id="wf-remove")
-            yield Button("Back to my saved order (r)", id="wf-back")
-        yield Static("", id="wf-problems")
-        yield Static("[$forge-muted]Every screen is 2x2. Pick each window's screen and quarter, in any order; up to "
-                     "four per screen.\nA screen's first window takes the whole screen; the next ones split it.\n"
-                     "Once every quarter is taken, new windows stack as tabs, round the same order.[/]")
+            yield Button("Change Your Screens", id="wf-screens")
 
     def on_mount(self) -> None:
+        left_to_right = [f"#wf-screen-{s}" for s in self.screens_shown()]
+        for a, b in zip(left_to_right, left_to_right[1:]):          # as they sit on the desk: Left, Middle, Right
+            self.query_one("#wf-pick-row").move_child(self.query_one(b), after=self.query_one(a))
         self.refresh_view()
 
     def refresh_view(self) -> None:
         p = self.session.pending
-        names = p.screens
-        count = len(names) or 3
-        line = "  ".join(f"[b]{i}[/] · {nickname(i, count)} · {escape(n)}" for i, n in enumerate(names, 1))
+        names, count = p.screens, len(p.screens) or 3
+        shown = self.screens_shown()
+        if self.on_screen not in shown:
+            self.on_screen = 1
+        for b in self.query("#wf-pick-row Button").results(Button):
+            s = int(b.id.rsplit("-", 1)[1])
+            b.display = s in shown
+            b.label = f"{'● ' if s == self.on_screen else ''}{nickname(s, count)}"
+            b.variant = "primary" if s == self.on_screen else "default"
+            b.refresh(layout=True)
+        pic = self.query_one(ScreenPicture)
+        pic.show(p.order, self.on_screen)
+        where = nickname(self.on_screen, count)
+        self.query_one("#wf-where", Static).update(
+            f"[b]2. Click where window {len(p.order) + 1} goes[/]" if pic.spots else
+            f"[b]{where} is full.[/] [$forge-muted]Pick another screen, or save.[/]")
+        for i in range(3):
+            b = self.query_one(f"#wf-spot-{i}", Button)
+            b.display = i < len(pic.spots)
+            if b.display:
+                b.label = f"+ {pic.spots[i][0]}"
+                b.refresh(layout=True)              # the new words can be longer than the old ones
+        if self.app.focused is not None and not self.app.focused.display:
+            pic.focus()
+        line = " · ".join(f"{nickname(s, count)} is {escape(names[s - 1])}" for s in shown if s <= len(names))
         self.query_one("#wf-screens-names", Static).update(
-            "[b]Your screens[/]   " + (line or "[$forge-warn]none picked yet: press s[/]") + "   ")
-        lst = self.query_one(OrderList)
-        lst.draw()
-        self.query_one("#wf-picture", Static).update(
-            screens(p.order, names, mark=set(changes(self.session.saved.order, p.order)), pick=lst.pick + 1))
+            f"[$forge-muted]{line}[/]" if line else "[$forge-warn]No screens picked yet.[/]")
         self.query_one("#wf-placement", Toggle).set_value(p.enabled, announce=False)
-        probs = p.problems()
-        self.query_one("#wf-problems", Static).update(
-            "\n".join(f"⚠ {escape(x)}" for x in probs) if probs else "")
+        probs = p.problems() if p.order else []
+        notes = [f"⚠ {escape(x)}" for x in probs]
+        if not p.enabled:
+            notes.append("⚠ Window Placement is off, so this order isn't used.")
+        elif self.session.windows.mode == "floating":
+            notes.append("⚠ Windows are floating now. This order works once you pick Tiling on the Mode page.")
+        self.query_one("#wf-problems", Static).update("\n".join(notes))
 
-    def on_order_list_edited(self, e: OrderList.Edited) -> None:
-        e.stop()
+    # -- each step can be undone ------------------------------------------------------------------------
+    def _set_order(self, new: list[tuple[int, str]]) -> None:
+        p = self.session.pending
+        if new == p.order:
+            return
+        self.history.append((list(p.order), self.on_screen))
+        p.order = new
+        self._drawn()
+
+    def _drawn(self) -> None:
         self.refresh_view()
         self.app.refresh_state()
+
+    def add(self, spot: str) -> None:
+        self._set_order(self.session.pending.order + [(self.on_screen, spot)])
+        self.query_one(ScreenPicture).focus()
+
+    def show_screen(self, s: int) -> None:
+        self.on_screen = s
+        self.refresh_view()
+
+    def forget_steps(self) -> None:
+        self.history.clear()
+
+    def on_screen_picture_add(self, e: ScreenPicture.Add) -> None:
+        e.stop()
+        self.add(e.spot)
+
+    def on_descendant_focus(self, e) -> None:
+        """Tab to a spot's button: the drawing shows that spot."""
+        i = (e.widget.id or "").removeprefix("wf-spot-")
+        if i.isdigit():
+            self.query_one(ScreenPicture).aim_at(int(i))
 
     def on_toggle_changed(self, e: Toggle.Changed) -> None:
         if e.control.id == "wf-placement":
             e.stop()
             self.session.pending.enabled = e.value
-            self.app.refresh_state()
+            self._drawn()
 
     def on_button_pressed(self, e: Button.Pressed) -> None:
-        keys = {"wf-up": "plus", "wf-down": "minus", "wf-add": "a", "wf-remove": "d", "wf-back": "r"}
-        if e.button.id in keys:
-            e.stop()
-            lst = self.query_one(OrderList)
-            lst.on_key(_Key(keys[e.button.id]))
-        elif e.button.id == "wf-screens":
-            e.stop()
-            self.action_screens()
+        e.stop()
+        name = e.button.id or ""
+        if name.startswith("wf-screen-"):
+            self.show_screen(int(name.rsplit("-", 1)[1]))
+        elif name.startswith("wf-spot-"):
+            spots, i = self.query_one(ScreenPicture).spots, int(name[-1])
+            if i < len(spots):
+                self.add(spots[i][1])
+        else:
+            {"wf-undo": self.action_undo, "wf-clear": self.action_clear, "wf-over": self.action_start_over,
+             "wf-save-here": self.app.action_save, "wf-screens": self.action_screens}[name]()
+
+    def action_next_screen(self) -> None:
+        shown = self.screens_shown()
+        self.show_screen(shown[(shown.index(self.on_screen) + 1) % len(shown)])
+
+    def action_undo(self) -> None:
+        if not self.history:
+            self.app.notify("Nothing to undo yet.", timeout=4)
+            return
+        self.session.pending.order, self.on_screen = self.history.pop()
+        self._drawn()
+
+    def action_clear(self) -> None:
+        self._set_order([x for x in self.session.pending.order if x[0] != self.on_screen])
+
+    def action_start_over(self) -> None:
+        self._set_order([])
+
+    def action_saved(self) -> None:
+        self.app.back_to_saved()
 
     def action_screens(self) -> None:
         self.app.pick_screens()
-
-
-class _Key:
-    """A key press from a button, for OrderList.on_key."""
-
-    def __init__(self, key: str) -> None:
-        self.key = key
-
-    def stop(self) -> None:
-        pass
-
-    def prevent_default(self) -> None:
-        pass
 
 
 # ---- the app ----------------------------------------------------------------------------------------
@@ -561,13 +583,13 @@ class WindowForgeApp(ForgeApp):
     SHORTCUTS = [
         ("1-4, Ctrl+letter", "go to a menu entry: 1 Mode · 2 Floating · 3 Tiling · 4 Help"),
         ("m f t", "the Mode, Floating or Tiling page"),
-        ("← →", "choose (the mode, the step); on the order list: the window's screen"),
+        ("← →", "choose (the mode, the step); on the Tiling page's drawing: the next free spot"),
         ("o", "Floating page: Win + arrows snap on or off"),
-        ("↑ ↓", "the order list: pick a window"),
-        ("Space", "the order list: the window's next free quarter"),
-        ("+ -", "the order list: move the window earlier or later"),
-        ("a / d", "the order list: add a window / remove it"),
-        ("r", "the order list: back to my saved order"),
+        ("Enter", "Tiling page: put the next window on the spot shown"),
+        ("n", "Tiling page: the next screen"),
+        ("u", "Tiling page: undo the last step"),
+        ("c / x", "Tiling page: clear this screen / start over"),
+        ("r", "Tiling page: back to my saved order"),
         ("s", "Tiling page: which monitor is screen 1, 2, 3"),
         ("Tab / Shift+Tab", "next / previous field or button"),
         ("F10", "save the tiling order, with a review first"),
@@ -639,7 +661,7 @@ class WindowForgeApp(ForgeApp):
         if view:
             self.query_one(view).refresh_view()
         if section_id == "tiling":
-            self.call_after_refresh(self.query_one(OrderList).focus)
+            self.call_after_refresh(self.query_one(ScreenPicture).focus)
 
     def refresh_state(self) -> None:
         n = self.session.change_count
@@ -663,7 +685,7 @@ class WindowForgeApp(ForgeApp):
             self.notify("Nothing to undo: this is your saved order.", timeout=4)
             return
         self.session.pending = copy.deepcopy(self.session.saved)
-        self.query_one(OrderList).session = self.session
+        self.query_one(TilingView).forget_steps()
         self.query_one(TilingView).refresh_view()
         self.refresh_state()
         self.notify("Back to your saved order. Nothing was changed.")

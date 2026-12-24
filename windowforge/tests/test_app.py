@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from windowforge.app import OrderList, SaveDialog, WindowForgeApp
+from windowforge.app import SaveDialog, ScreenPicture, TilingView, WindowForgeApp
 from windowforge.settings import HIS_ORDER, WHOLE, Placement, Windows, tidy_edit
-from windowforge.picture import fill
+from windowforge.picture import fill, free_spots, spot_at
 
 SCREENS = ["DP-3", "DP-2", "DP-1"]
 
@@ -48,7 +48,7 @@ class Pages(unittest.TestCase):
                 await pilot.press("3")
                 await pilot.pause()
                 self.assertTrue(app.query_one("#sec-tiling").display)
-                self.assertTrue(app.query_one(OrderList).has_focus, "the order list takes the keys at once")
+                self.assertTrue(app.query_one(ScreenPicture).has_focus, "the drawing takes the keys at once")
                 await pilot.press("escape", "f")
                 await pilot.pause()
         run(go())
@@ -80,71 +80,105 @@ class Pages(unittest.TestCase):
                 self.assertEqual(app.session.change_count, 0)
         run(go())
 
-    def test_order_keys_and_save_pop_up(self):
+    def drive(self, steps, size=(100, 30)):
+        """Open the Tiling page, then steps(app, pilot)."""
         app = self.make()
 
         async def go():
-            async with app.run_test(size=(100, 30)) as pilot:
+            async with app.run_test(size=size) as pilot:
                 await pilot.press("3")
                 await pilot.pause()
-                await pilot.press("a")                   # a 10th window, on screen 1 (the picked one's)
-                await pilot.pause()
-                p = app.session.pending
-                self.assertEqual(p.order[-1], (1, "top-left"))
-                await pilot.press("space")               # the next free quarter: bottom left
-                await pilot.pause()
-                self.assertEqual(p.order[-1], (1, "bottom-left"))
-                await pilot.press("plus")                # earlier than window 9
-                await pilot.pause()
-                self.assertEqual(p.order[-2], (1, "bottom-left"))
-                self.assertGreater(app.session.change_count, 0)
-                self.assertEqual(p.problems(), [])
-                await pilot.press("f10")
-                await pilot.pause()
-                self.assertIsInstance(app.screen, SaveDialog, "Save is a pop-up with the screens")
-                await pilot.press("enter")
-                await pilot.pause()
-                await pilot.pause()
-                self.assertEqual(app.session.change_count, 0)
+                await steps(app, pilot)
         run(go())
 
-    def test_back_to_saved_order(self):
-        app = self.make()
+    def test_javiers_own_example_in_three_clicks(self):
+        """24 Dec: window 1 full on the middle screen, window 2 to its right."""
+        async def steps(app, pilot):
+            await pilot.click("#wf-over")
+            await pilot.pause()
+            for click in ("#wf-screen-1", "#wf-spot-0", "#wf-spot-1"):
+                await pilot.click(click)
+                await pilot.pause()
+            p = app.session.pending
+            self.assertEqual(p.order, [(1, WHOLE), (1, "top-right")])
+            self.assertEqual(fill(p.order, 1), {(0, 0): 1, (1, 0): 1, (0, 1): 2, (1, 1): 2})
+            self.assertEqual(p.problems(), [])
+            await pilot.press("f10")
+            await pilot.pause()
+            self.assertIsInstance(app.screen, SaveDialog, "Save is a pop-up with the screens")
+            await pilot.press("enter")
+            await pilot.pause()
+            await pilot.pause()
+            self.assertEqual(app.session.change_count, 0)
+        self.drive(steps)
 
-        async def go():
-            async with app.run_test(size=(100, 30)) as pilot:
-                await pilot.press("3")
-                await pilot.pause()
-                await pilot.press("d", "d")
-                await pilot.pause()
-                self.assertEqual(len(app.session.pending.order), 7)
-                await pilot.press("r")
-                await pilot.pause()
-                self.assertEqual(app.session.pending.order, HIS_ORDER)
-                self.assertEqual(app.session.change_count, 0)
-        run(go())
+    def test_a_click_on_the_drawing_adds_the_window_there(self):
+        async def steps(app, pilot):
+            await pilot.press("x")
+            await pilot.click("#wf-screen-3")
+            await pilot.click("#wf-picture", offset=(10, 4))        # whole screen
+            await pilot.pause()
+            await pilot.click("#wf-picture", offset=(10, 4))        # its left half
+            await pilot.pause()
+            await pilot.click("#wf-picture", offset=(50, 8))        # the bottom right
+            await pilot.pause()
+            self.assertEqual(app.session.pending.order, [(3, WHOLE), (3, "top-left"), (3, "bottom-right")])
+        self.drive(steps)
 
-    def test_moving_a_screen_first_window_down_keeps_it_right(self):
-        app = self.make()
+    def test_the_keys_do_it_too_and_a_full_screen_takes_no_more(self):
+        async def steps(app, pilot):
+            await pilot.press("x", "enter", "right", "enter")       # whole, then Below
+            await pilot.pause()
+            self.assertEqual(app.session.pending.order, [(1, WHOLE), (1, "bottom-right")])
+            await pilot.press("enter", "enter", "enter", "enter")
+            await pilot.pause()
+            self.assertEqual(len(app.session.pending.order), 4)
+            self.assertIn("full", str(app.query_one("#wf-where").render()))
+            self.assertFalse(app.query_one("#wf-spot-0").display)
+        self.drive(steps)
 
-        async def go():
-            async with app.run_test(size=(100, 30)) as pilot:
-                await pilot.press("3")
-                await pilot.pause()
-                await pilot.press("right")               # window 1 from screen 1 to screen 2
-                await pilot.pause()
-                o = app.session.pending.order
-                self.assertEqual(o[0][0], 2)
-                self.assertEqual(o[0][1], WHOLE, "first on screen 2 now")
-                self.assertEqual(app.session.pending.problems(), [])
-        run(go())
+    def test_undo_clear_and_back_to_saved(self):
+        async def steps(app, pilot):
+            view, p = app.query_one(TilingView), app.session.pending
+            await pilot.click("#wf-clear")
+            await pilot.pause()
+            self.assertEqual(p.order, [x for x in HIS_ORDER if x[0] != 1])
+            await pilot.press("n")                                  # another screen, then undo: back to the first
+            await pilot.click("#wf-undo")
+            await pilot.pause()
+            self.assertEqual((p.order, view.on_screen), (HIS_ORDER, 1))
+            await pilot.press("x", "r")
+            await pilot.pause()
+            self.assertEqual(app.session.pending.order, HIS_ORDER)
+            self.assertEqual((app.session.change_count, view.history), (0, []))
+        self.drive(steps)
+
+    def test_an_empty_order_is_not_saved(self):
+        async def steps(app, pilot):
+            await pilot.press("x", "f10")
+            await pilot.pause()
+            self.assertEqual(len(app.screen_stack), 1)
+        self.drive(steps)
+
+    def test_every_button_shows_its_words_in_a_narrow_pane(self):
+        async def steps(app, pilot):
+            await pilot.press("x", "enter", "enter")                # the longest words: Top left, Bottom right
+            await pilot.pause()
+            for b in app.query_one(TilingView).query("Button"):
+                if b.display:
+                    self.assertGreaterEqual(b.region.width, len(str(b.label)), str(b.label))
+                    self.assertLessEqual(b.region.right, 58, str(b.label))
+            await pilot.press("1")
+            await pilot.pause()
+            self.assertLessEqual(app.query_one("#wf-mode").region.right, 58)
+        self.drive(steps, size=(58, 30))
 
     def test_quit_asks_when_something_is_not_saved(self):
         app = self.make()
 
         async def go():
             async with app.run_test(size=(100, 30)) as pilot:
-                await pilot.press("3", "d")
+                await pilot.press("3", "x")
                 await pilot.pause()
                 await pilot.press("ctrl+q")
                 await pilot.pause()
@@ -168,7 +202,7 @@ class Pages(unittest.TestCase):
                     for w in app.screen.query("Button, Static"):
                         if w.display and w.region.width:
                             self.assertLessEqual(w.region.right, 100, f"{key}: {w}")
-                await pilot.press("a", "f10")
+                await pilot.press("enter", "f10")
                 await pilot.pause()
                 for w in app.screen.query("Button, Static"):
                     if w.display and w.region.width:
@@ -180,6 +214,31 @@ class Rules(unittest.TestCase):
     def test_tidy_edit_swaps_whole_and_quarter(self):
         o = [(1, "top-right"), (1, WHOLE)]
         self.assertEqual(tidy_edit(o), [(1, WHOLE), (1, "top-right")])
+
+    def test_every_spot_offered_is_one_placement_follows(self):
+        """Every way of filling a screen: each spot offered gives the new window a place, never a tab."""
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hypeforge/applets/common"))
+        import hfplace
+        todo, full = [[]], 0
+        while todo:
+            o = todo.pop()
+            spots = free_spots(o, 1)
+            self.assertEqual(not spots, len(o) == 4)
+            full += not spots
+            for _words, spot in spots:
+                new = o + [(1, spot)]
+                self.assertEqual(hfplace.tidy(new), new)
+                self.assertEqual(set(fill(new, 1).values()), set(range(1, len(new) + 1)))
+                todo.append(new)
+        self.assertGreater(full, 6)
+
+    def test_the_pointer_finds_the_spot(self):
+        two = free_spots([(1, WHOLE)], 1)
+        self.assertEqual([two[spot_at(two, x, y)][0] for x, y in ((.2, .3), (.8, .3), (.5, .9))],
+                         ["Left", "Right", "Below"])
+        three = free_spots([(1, WHOLE), (1, "top-right")], 1)
+        self.assertIsNone(spot_at(three, .9, .1), "window 2 was put there")
 
     def test_his_order_draws_as_his_screens(self):
         self.assertEqual(set(fill(HIS_ORDER, 2).values()), {2, 4, 6})

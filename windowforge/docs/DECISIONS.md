@@ -2,6 +2,15 @@
 
 *Newest first. Each one says what was decided, by whom, and why.*
 
+## 2026-12-24
+
+### D-9 · The Tiling page: pick a screen, click where the next window goes (Javier, 24 December, in chat)
+Trying the page on his desktop with three screens: *"I deleted all settings to create them from scratch. Window 1 in middle screen full screen first. Window 2 wanted to place right to Window 1 in middle screen after, but can't do not know how to. It is not intuitive. We need a simpler way to do it, like: \* Something to select on which screen we are working \* Then we can add windows and say what position goes. But most be simple UI."* Shown a drawing of the new page: *"go"*.
+- The list of windows and its keys (Space, + -, a, d) are gone. The page has the screens to pick, one big drawing, the free spots as buttons, Undo Last, Clear This Screen, Start Over, Save.
+- The second window goes Left, Right or Below, the words for what D-4's rule does. Only spots Window Placement follows are offered; a test walks every way of filling a screen. The file and Window Placement are unchanged.
+- "Back to my saved order" (D-4) stays: **r**, or Discard Changes.
+- The Mode page's choice sits under its label: in a narrow pane "Tiling Windows" was cut off.
+
 ## 2026-12-16
 
 ### D-8 · The open page follows the bar's button; its own page in hypeForge Settings (Claude, finishing D-1)
