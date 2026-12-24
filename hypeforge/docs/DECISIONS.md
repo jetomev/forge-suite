@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-24
+
+### D-136 · The processor, temperature and disk change colour again, only when something is wrong (Javier)
+Javier, 2026-12-24, Home Desk card hype-03 (*"Should CPU, temperature and disk change colour when something's wrong?"*): *"Yes, only when something's wrong"*. It adds one exception to D-132; everything else there stands.
+- **Yellow when high** (`@hf_bell`, the bell's), **red when too high** (`@hf_trouble`, new). The marks are the applet's own, unchanged: processor 70 / 90 % busy, disk 80 / 92 % full, temperature each part's own warm / hot. The icon's resting colour the rest of the time.
+- **Only the three he was asked about.** The memory and the graphics card, coloured before D-132, stay in the icon colour. A mounted USB drive isn't trouble: the disk stays quiet for it.
+- **Its own red:** `bar_trouble` starts from the theme's danger colour and is moved until it reads on the bar (`READ_ON`, as the bell is). `@hf_alert` (the power button's hover, urgent apps) is untouched: moving that one too made the hover on Classic's Light Multicolor harder to read (4.3 to 2.2).
+- **Open: the temperature's mark is too low for this desktop.** Measured 2026-12-24 with the processor about 5 % busy: 71 to 74 °C, and the motherboard sensor (which tracks the processor) turns yellow at 70. The icon would be yellow nearly all day. His call, Home Desk hype-07.
+- **Known limit:** on Classic's light themes yellow and red both have to go very dark to be read, so they look much alike there; the number tells them apart.
+- Written by `scripts/bar-spacing.py` into all seven stylesheets; `tests/test_tray_colour.py` holds the rule and all 175 style × theme combinations.
+
 ## 2026-12-20
 
 ### D-135 · hypeForge's own package owns the login entries and the starter; our Sway package carries only Sway (Javier)

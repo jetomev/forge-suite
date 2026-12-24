@@ -139,4 +139,6 @@ window#waybar.menubar .app { background-size: 16px 16px; }
 #custom-notifications, #custom-tucked { color: @hf_menubar_text; }
 #custom-notifications.unseen { color: @hf_bell; }
 #custom-clipboard.new { color: @hf_bell; }
+#custom-cpu.warning, #custom-temperature.warning, #custom-disk.warning { color: @hf_bell; }
+#custom-cpu.critical, #custom-temperature.critical, #custom-disk.critical { color: @hf_trouble; }
 /* bar-spacing:end */

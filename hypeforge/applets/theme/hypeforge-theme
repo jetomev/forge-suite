@@ -54,6 +54,7 @@ KEEP_BACKUPS = 20
 DEFAULT_ROLES = {
     "bar_bg": "bar.bg", "bar_shade": "bar.shade", "bar_fg": "bar.fg", "bar_fg_dim": "bar.fg_dim",
     "bar_hover": "bar.hover", "bar_alert": "status.danger", "bar_new": "status.info", "bar_bell": "status.warning",
+    "bar_trouble": "status.danger",     # the processor, temperature or disk when it's too high (D-136)
     "window_focused": "window.focused", "window_unfocused": "window.unfocused", "window_urgent": "window.urgent",
     "titlebar_bg": "surface.raised", "title_text": "text.primary", "title_text_dim": "text.muted",
     "list_bg": "surface.raised", "list_text": "text.primary", "list_prompt": "text.secondary",
@@ -150,14 +151,15 @@ def token(theme: dict, path: str) -> str:
     return v
 
 
-# The only two icons that change colour, the bell (something unseen) and the clipboard (something new)
-# (Javier, 2026-12-10), must read on what the style's icons sit on AND look unlike the resting icons. A light
-# theme's status colours are made for light windows: on its dark or coloured bar they all but vanished (the
-# light themes on Classic, KDE and Windows 11). So the colour keeps its hue and moves its lightness just far
-# enough; text's 4.5:1 first (both show a number), the icons' 3:1 when no lightness of that hue gets there
-# while still looking different; only if the hue can't do it at all (a blue clipboard on a blue band), the
-# theme's pop colour, the one made to stand out on its band.
-READ_ON = {"bar_bell": "icon_background", "bar_new": "icon_background"}
+# The icons that change colour, the bell (something unseen) and the clipboard (something new) (Javier,
+# 2026-12-10), and the processor, temperature and disk when something is wrong (D-136), must read on what
+# the style's icons sit on AND look unlike the resting icons. A light theme's status colours are made for
+# light windows: on its dark or coloured bar they all but vanished (the light themes on Classic, KDE and
+# Windows 11). So the colour keeps its hue and moves its lightness just far enough; text's 4.5:1 first (they
+# show a number), the icons' 3:1 when no lightness of that hue gets there while still looking different;
+# only if the hue can't do it at all (a blue clipboard on a blue band), the theme's pop colour, the one made
+# to stand out on its band.
+READ_ON = {"bar_bell": "icon_background", "bar_new": "icon_background", "bar_trouble": "icon_background"}
 READABLE, VISIBLE, APART = 4.5, 3.0, 48      # contrast levels; how far (0-255, any channel) from the icons
 
 

@@ -1,9 +1,10 @@
 # The system on the bar (CPU, graphics card, temperature, memory, disks)
 
 **What it does:** five small pieces on the bar — the **processor**, the **graphics card**, the
-**temperature**, the **memory** and the **system disk** — each an icon and a number, in the bar's icon colour whatever the number (Javier, 2026-12-10:
-only the bell and the clipboard change colour). The temperature shows the processor's; its pop-up
-shows every part, and the pop-ups colour what is busy, full or hot.
+**temperature**, the **memory** and the **system disk** — each an icon and a number, in the bar's icon
+colour while all is well. The **processor**, the **temperature** and the **disk** change colour only
+when something's wrong: yellow when high, red when too high (see *Good to know*). The temperature shows
+the processor's; its pop-up shows every part, and the pop-ups colour what is busy, full or hot.
 
 ## How to use it
 
@@ -20,13 +21,14 @@ shows every part, and the pop-ups colour what is busy, full or hot.
     the swap (memory kept on the disk), and the apps holding the most.
   - **Disks:** each disk in plain words (System, Boot, a USB drive by its name) and how much is free.
     **Click one** to open it; **Eject** on a USB drive, **Mount** on one plugged in but not mounted
-    (see *USB drives*); **Free up space** opens nogForge. The disk piece turns blue while a USB
-    drive is mounted.
+    (see *USB drives*); **Free up space** opens nogForge.
 - **Right click** the processor or memory: **btop**, every program, in the terminal.
 - **Esc**, a click outside, or the same piece again closes it; another piece swaps it.
 
 ## Good to know
 
+- When the colours come: the processor is yellow from 70% busy and red from 90%; the disk is yellow from
+  80% full and red from 92%; the temperature follows each part's own "hot" mark.
 - The graphics card piece hides on a computer without a card it can read (NVIDIA through its
   driver's `nvidia-smi`, AMD on its own).
 - The readings come from the system itself: nothing to install, nothing to set up.

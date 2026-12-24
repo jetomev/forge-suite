@@ -107,4 +107,6 @@ window#waybar.dock {
 #custom-notifications, #custom-tucked { color: @hf_text; }
 #custom-notifications.unseen { color: @hf_bell; }
 #custom-clipboard.new { color: @hf_bell; }
+#custom-cpu.warning, #custom-temperature.warning, #custom-disk.warning { color: @hf_bell; }
+#custom-cpu.critical, #custom-temperature.critical, #custom-disk.critical { color: @hf_trouble; }
 /* bar-spacing:end */

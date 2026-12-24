@@ -121,17 +121,22 @@ class EachStyle(unittest.TestCase):
         with self.assertRaises(ht.LookError):
             ht.resolve("tray_icon", style, next(iter(ht.themes().values())))
 
-    def test_only_the_bell_and_the_clipboard_change_colour(self):
+    WARNS = ("custom-cpu", "custom-temperature", "custom-disk")
+
+    def test_only_news_and_trouble_change_colour(self):
         """Javier, 2026-12-10: "the only ones that should be changing colors are the bell and the clipboard
         when they have something to show. If not, then the bell and the clipboard, with all of rest should
         have the bar icons color for the theme." No state of a status piece or a tray picture has a colour
-        of its own (a hover is not a state); the bell and the clipboard take their resting colour back."""
+        of its own (a hover is not a state); the bell and the clipboard take their resting colour back.
+        Since D-136 (Javier, 2026-12-24: "Yes, only when something's wrong") the processor, the temperature
+        and the disk light too, only in their "warning" and "critical" states."""
         import re
         pieces = ("custom-nightlight", "custom-disk", "custom-memory", "custom-temperature", "custom-gpu",
                   "custom-cpu", "custom-clipboard", "custom-layout", "custom-drives", "custom-printers",
                   "bluetooth", "network", "wireplumber", "custom-power-panel", "custom-power",
                   "custom-notifications", "custom-tucked", "tray")
         allowed = {"#custom-notifications.unseen", "#custom-clipboard.new"}
+        allowed |= {f"#{p}.{state}" for p in self.WARNS for state in ("warning", "critical")}
         for css in list((REPO / "styles").glob("*/bar/style.css")) + [REPO / "sway/waybar/style.css"]:
             text = re.sub(r"/\*.*?\*/", "", css.read_text(), flags=re.S)
             for sels, body in re.findall(r"([^{}]+)\{([^}]*)\}", text):
@@ -141,6 +146,24 @@ class EachStyle(unittest.TestCase):
                     m = re.match(r"#(%s)((?:\.[\w-]+)+|\s*>\s*\.[\w-]+)$" % "|".join(map(re.escape, pieces)), sel)
                     if m and sel not in allowed:
                         self.fail(f"{css.relative_to(REPO)}: {sel} has a colour of its own")
+
+    def test_trouble_lights_the_processor_the_temperature_and_the_disk(self):
+        """D-136: yellow at "warning", red at "critical", on every style; the rule comes after the resting
+        colour's, so it wins; a mounted USB drive (the disk's "has") isn't trouble and stays quiet."""
+        import re
+        for css in list((REPO / "styles").glob("*/bar/style.css")) + [REPO / "sway/waybar/style.css"]:
+            text = re.sub(r"/\*.*?\*/", "", css.read_text(), flags=re.S)
+            rules = [([s.strip() for s in sels.split(",")], body)
+                     for sels, body in re.findall(r"([^{}]+)\{([^}]*)\}", text)]
+            for piece in self.WARNS:
+                rest = max(i for i, (sels, body) in enumerate(rules)
+                           if f"#{piece}" in sels and re.search(r"(^|[;\s])color:", body))
+                for state, colour in (("warning", "@hf_bell"), ("critical", "@hf_trouble")):
+                    where = f"{css.relative_to(REPO)}: #{piece}.{state}"
+                    lit = [(i, body) for i, (sels, body) in enumerate(rules) if f"#{piece}.{state}" in sels]
+                    self.assertTrue(lit, where)
+                    self.assertRegex(lit[-1][1], rf"color:\s*{colour}\s*;", where)
+                    self.assertGreater(lit[-1][0], rest, where)
 
     def test_lit_the_clipboard_wears_the_bells_yellow(self):
         """Javier, 2026-12-10: "when the Bell and Clipboard are lit, they should be the same color, I would
@@ -153,14 +176,14 @@ class EachStyle(unittest.TestCase):
             for body in rules:
                 self.assertRegex(body, r"color:\s*@hf_bell\s*;", css.relative_to(REPO))
 
-    def test_the_bell_and_the_clipboard_read_on_every_bar(self):
-        """D-132: lit, they read on what the style's icons sit on (3:1 at least, the icons' level) and stand
+    def test_every_lit_colour_reads_on_every_bar(self):
+        """D-132 (the trouble red since D-136): lit, they read on what the style's icons sit on (3:1 at least, the icons' level) and stand
         apart from the resting icons, on all 25 themes and all 7 styles (Classic on Light Gray was 1.2:1)."""
         ht = theme_tool()
         for theme_slug, theme in ht.themes().items():
             for slug, style in ht.styles().items():
                 bg, icon = ht.resolve("icon_background", style, theme), ht.resolve("tray_icon", style, theme)
-                for role in ("bar_bell", "bar_new"):
+                for role in ("bar_bell", "bar_new", "bar_trouble"):
                     c = ht.resolve(role, style, theme)
                     where = f"{role} on {slug} / {theme_slug}"
                     self.assertGreaterEqual(ht._contrast(c, bg), ht.VISIBLE, where)

@@ -2,12 +2,6 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
-## 2026-12-13 — the hypeForge room review (Optimization's plan, Javier's yes)
-- [ ] The app-names rule, his answer on the Home Desk (hype-05, 2026-12-24): *"[n]ameKit? windowForge for example. [w]indow is the name, name with small caps all. The "Kit" in this case is [F]orge, with the kit name is Caps."* To do: write it into CLAUDE.md, then check every app's name against it
-
-## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
-- [ ] Bring back the CPU / temperature / disk warning colours, his answer on the Home Desk (hype-03, 2026-12-24): *"Yes, only when something's wrong"*
-
 ## 2026-12-08 — windowForge, a new Forge app (#141)
 - [ ] Javier's install test of the 1.0.0 package, then the AUR (windowforge/TODO.md) — on the Home Desk: hype-06
 

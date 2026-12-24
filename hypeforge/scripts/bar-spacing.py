@@ -10,7 +10,8 @@ Waybar draws with — how much room each piece's text leaves on each side, and w
 stylesheet's `bar-spacing` marks:
 
   - every status piece in one font, one icon size and the style's icon colour, in every state; only the
-    bell (something unseen) and the clipboard (something new) light up (Javier, 2026-12-10)
+    bell (something unseen) and the clipboard (something new) light up (Javier, 2026-12-10), and the
+    processor, the temperature and the disk when something is wrong (Javier, 2026-12-24)
   - each piece's padding, so the drawn parts end up exactly `gap` pixels apart
   - the tray's own icons `tray_gap` apart (pictures the tray trims; their size is the bar's, `tray_size`)
 
@@ -44,6 +45,7 @@ PIECES = [  # (CSS selector, what it shows) — every status piece a style may p
     ("#bluetooth", "\U000f00af"), ("#network", "\U000f0200"), ("#wireplumber", "\U000f057e"),
     ("#custom-power-panel", "\U000f0425"),
 ]
+WARNS = ("#custom-cpu", "#custom-temperature", "#custom-disk")    # light when something is wrong (D-136)
 START, END = "/* bar-spacing:start", "/* bar-spacing:end */"
 
 
@@ -94,6 +96,10 @@ def block(slug: str) -> list[str]:
     out += [f"#custom-notifications, #custom-tucked {{ color: {colour}; }}",
             "#custom-notifications.unseen { color: @hf_bell; }",
             "#custom-clipboard.new { color: @hf_bell; }",
+            # and the pieces that can be in trouble, only then (Javier, 2026-12-24: "Yes, only when
+            # something's wrong", D-136): yellow when high, red when too high; the applet says which
+            ", ".join(f"{sel}.warning" for sel in WARNS) + " { color: @hf_bell; }",
+            ", ".join(f"{sel}.critical" for sel in WARNS) + " { color: @hf_trouble; }",
             END]
     return out
 
