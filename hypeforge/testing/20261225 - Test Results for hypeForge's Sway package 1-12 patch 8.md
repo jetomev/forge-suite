@@ -16,7 +16,7 @@ also held the wallpapers and shell completions, which are the system Sway's.
 | 6 | VM: a real login after it | `/opt/sway-hypeforge/bin/sway`, no fallback flag, the bar up | ✅ |
 | 7 | VM: the package taken out, login | the home-folder build | ✅ |
 | 8 | VM: the package back in, login | `/opt/…` again | ✅ |
-| 9 | Javier's desktop: install, log out, log in | the package's Sway, buttons and windows as before | ⬜ |
+| 9 | Javier's desktop: install, log out, log in | the package's Sway, buttons and windows as before | ⬜ install done 2026-12-25 13:05 (12 files, 0 altered, the tested program); the new login not done yet |
 
 Benches 2 to 4 ran before the wallpapers were trimmed; the program itself is byte for byte the same in both builds.
 The VM has wlroots 0.20.2 and the desktop 0.20.3; it runs on both. The hold (`sway=1:1.12`) was proven on 10-30 and

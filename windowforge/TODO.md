@@ -5,5 +5,5 @@
 Finished items: [docs/DONE-2026-12.md](docs/DONE-2026-12.md).
 
 ## After 1.0.0
-- [ ] A real text console (matrix row 10): not tried yet
+- [ ] A real text console (matrix row 10): not tried yet; waits for Javier (the suite's `TODO.md`)
 - [ ] hypeForge Settings' Windows page still opens the repository copy (`hypeforge/applets/settings/settings.toml`); point it at the installed `windowforge`, like Default apps
