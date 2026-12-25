@@ -49,7 +49,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-10 Javier: lit, the bell and the clipboard both wear the bell's yellow, every style and theme
   - [x] live on his desktop (the bar), his look, merged into main 2026-12-14 (`c039889`, *"yes and push"*)
   - [x] the tray's logos at his next login — **one colour, his check 2026-12-20 4:07 PM, Home Desk card hype-01: "All three good"**
-  - [ ] his call on bringing back the CPU / temperature / disk warning colours — on the Home Desk: hype-03
+  - [ ] his call on bringing back the CPU / temperature / disk warning colours — answered 2026-12-24 (hype-03): yes, only when something's wrong; going live waits for him (hype-07, the suite's `TODO.md`)
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.

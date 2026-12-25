@@ -7,6 +7,7 @@
 
 ## 2026-12-10 — the bar's icons, one colour (hypeForge D-132)
 - [ ] Bring back the CPU / temperature / disk warning colours, his answer on the Home Desk (hype-03, 2026-12-24): *"Yes, only when something's wrong"*
+  - [ ] **Waiting for Javier** [hype-07]: the bar's warning colours are ready; put them on his desktop? And from which temperature: yellow at 85 and red at 95, or the limits as they are (yellow at 70; his PC at rest reads 71 to 74, so it would be yellow all the time)? Built on branch `feat/hypeforge-warning-colours`, not merged, not live
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
