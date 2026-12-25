@@ -4,9 +4,6 @@
 
 Finished items: [docs/DONE-2026-12.md](docs/DONE-2026-12.md).
 
-## 1.0.0 · what's left
-- [ ] Javier's install test of the AUR package (`~/Programs/aur-windowforge/`, built, not pushed) **(waiting for Javier)** — on the Home Desk: hype-06
-- [ ] AUR push, only on his pass
-- [ ] Javier's desktop: new windows open in the spots he saved (matrix row 8) — also on hype-06
-- [ ] A real text console (matrix row 10)
-- [ ] After the AUR: close #141 with the full story
+## After 1.0.0
+- [ ] A real text console (matrix row 10): not tried yet
+- [ ] hypeForge Settings' Windows page still opens the repository copy (`hypeforge/applets/settings/settings.toml`); point it at the installed `windowforge`, like Default apps
