@@ -4,14 +4,15 @@
 
 ## Waiting for Javier
 *Everything this room needs from him, one line each (2026-12-25). In the order I'd take them. Points 1 (the new Sway login) and 2 (the bar's warning colours) are done, 12/25; the others keep their numbers.*
-- [ ] **3. Go for the Sway disc** (the KognogOS installer disc with Sway and hypeForge instead of KDE, KognogOS #13), next in the order you agreed 12/24. Need: a "go"; the Sway package it needs passed on your desktop 12/25. My pick: yes, it's the biggest piece left before 1.0
+- [ ] **3. Merge the Sway disc** (the KognogOS installer disc with Sway and hypeForge, KognogOS #13). Javier's go: Sat 12/26/2026. Built, installed and logged into in a virtual machine the same day, nothing fixed by hand. waiting for Javier: a yes to push and merge the two branches, `feat/hypeforge-package` here and `feat/13-sway-disc` in KognogOS. Not proven: a real computer, any NVIDIA computer
 - [ ] **4. The lock screen for KognogOS 1.0.** Ours, gtklock, says its maker is stopping. The other two are swaylock (you didn't like its ring) and hyprlock. Need: your choice, before 1.0. My pick: none yet; I show you both in the test machine during the clean-up run, then you choose
 - [ ] **5. windowForge on a plain text console** (the black screen with no desktop). Need: a two-minute try with me; I give you the steps. My pick: whenever it's handy, nothing waits on it
 - [ ] **6. How a package install looks inside nogForge.** You said on 10/4 it's "disrupting" when nog takes over the screen; the options are researched, none picked (`nogforge/TODO.md`, "nog's run inside the UI"). Need: which one, after I show them. My pick: nog running in a panel inside the app; after the Sway disc
 
 ## 2026-12-24 — the agreed order
 - [ ] After the Sway package and the Sway disc: the clean-up run (tray-bench still expects the old coloured icons, a per-app quiet workspace option, desktop entries in the 4 AUR packages) with the lock screen choice. The full theme review and the title bar's look come later
-- [ ] The Sway disc needs: `config/profiles.toml` misses 34 packages, sudoForge, the fonts, the tier list package (KognogOS #17), then a first test build in the VM
+- [ ] nightForge's first place is always Miami (`nightforge/nightforge/settings.py`): a new user elsewhere gets the wrong sunset
+- [ ] `hypeforge-theme`'s `live_gaps()` reads only the main Sway config, not the files it includes
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
