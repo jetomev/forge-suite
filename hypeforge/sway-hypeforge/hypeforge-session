@@ -3,6 +3,14 @@
 # brake our system"). hypeForge's own Sway build (title bar buttons) runs only when it is the same Sway
 # version as the system's and starts at all; otherwise the system's Sway runs, the buttons are off, and
 # hypeforge-window says so once (HYPEFORGE_SWAY_FALLBACK). Rebuild: sway-hypeforge/build.py
+# A new home gets the desktop's settings first; a home that has them is left alone, and a failure never stops the login.
+here=$(dirname "$(readlink -f "$0")")
+[ -e "$HOME/.config/sway/config" ] || [ ! -x "$here/hypeforge-first-login" ] || "$here/hypeforge-first-login" || true
+# "--safe": the system's own Sway, no title bar buttons (the login screen's safe mode)
+if [ "${1:-}" = "--safe" ]; then
+    shift
+    exec sway --unsupported-gpu "$@"
+fi
 # Our build: the KognogOS package's (/opt, D-127/D-128) first, else the one build.py makes in the home folder.
 ours="/opt/sway-hypeforge/bin/sway"
 [ -x "$ours" ] || ours="$HOME/.local/opt/sway-hypeforge/current/bin/sway"
@@ -14,7 +22,7 @@ if [ -n "$want" ] && [ "$have" = "$want" ]; then
     # The copy includes ~/.config/sway/config itself, so the look still changes live.
     # Taken from the repo (sway/config-buttons beside this folder), the lines that match the build just made.
     run="${XDG_RUNTIME_DIR:-/tmp}"
-    lines="$(dirname "$(readlink -f "$0")")/../sway/config-buttons"
+    lines="$here/../sway/config-buttons"
     [ -f "$lines" ] || lines="$HOME/.config/sway/config-buttons"
     cp "$lines" "$run/hypeforge-config-buttons" 2>/dev/null &&
         exec "$ours" --unsupported-gpu -c "$run/hypeforge-config-buttons" "$@"

@@ -1,0 +1,58 @@
+# Maintainer: jetomev <jetomev@gmail.com>
+# Co-developer: Claude (Anthropic)
+#
+# hypeForge's recipe while it has no release: it builds from this repository's own commit, with
+#   scripts/test-package.sh hypeforge <folder for the package>
+# The first release gives it a real number and the signed release files as its source (docs/RELEASE-RECIPE.md).
+# What each program is for: docs/PACKAGING.md. The copying and rewriting: packaging/stage.py.
+
+pkgname=hypeforge
+pkgver=0.0.1
+pkgrel=1
+pkgdesc="KognogOS's desktop on Sway: the bar, the launcher, workspaces across every screen, themes, settings (Forge Suite)"
+arch=('any')
+_repo="https://github.com/jetomev/forge-suite"
+url="${_repo}/tree/main/hypeforge"
+license=('GPL3')
+depends=('python' 'sway' 'swaybg' 'waybar' 'mako' 'fuzzel' 'gtklock' 'swayidle'
+         'python-gobject' 'gtk3' 'gtk-layer-shell' 'python-cairo' 'gdk-pixbuf2' 'librsvg'
+         'python-textual' 'python-rich' 'python-forgekit>=0.10.0' 'python-pillow' 'python-numpy'
+         'adw-gtk-theme' 'papirus-icon-theme' 'noto-fonts' 'ttf-jetbrains-mono-nerd'
+         'wl-clipboard' 'cliphist' 'grim' 'slurp' 'swappy' 'libnotify'
+         'networkmanager' 'networkmanager-dmenu' 'wireplumber' 'wiremix' 'fd'
+         'pipewire-audio' 'sound-theme-freedesktop' 'libpulse' 'bluez-utils' 'bluetui'
+         'udisks2' 'util-linux' 'udiskie' 'cups' 'playerctl' 'xdg-user-dirs' 'xdg-utils'
+         'alacritty' 'thunar' 'nightforge' 'windowforge' 'sudoforge' 'nog')
+optdepends=('sway-hypeforge: the buttons on window title bars (the system Sway runs without it)'
+            'displayforge: the screens page of the settings'
+            'workspaceforge: the workspaces page of the settings'
+            'themeforge: the look page of the settings'
+            'defaultappsforge: which app opens what'
+            'candy-icons-git: the app icons of the KognogOS look'
+            'catppuccin-cursors-mocha: the mouse pointer of the KognogOS look'
+            'glib2: tells open GTK apps about a new look'
+            'nvidia-utils: the graphics card on the bar, for NVIDIA'
+            'btop: every program, from the processor and memory pop-ups'
+            'ddcutil: brightness keys on desktop monitors'
+            'brightnessctl: brightness keys on a laptop'
+            'kwallet-pam: opens the saved-passwords store at login')
+source=("${pkgname}-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    # throwaway homes only; nothing of the builder's desktop is read or changed
+    local t
+    for t in package sway_session needs theme; do
+        PYTHONDONTWRITEBYTECODE=1 python "tests/test_${t}.py"
+    done
+}
+
+package() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    PYTHONDONTWRITEBYTECODE=1 python packaging/stage.py "${pkgdir}"
+    # nobody but root can write there, so Python's own faster copies are made now
+    python -m compileall -q -s "${pkgdir}" -p / "${pkgdir}/usr/share/hypeforge"
+    install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

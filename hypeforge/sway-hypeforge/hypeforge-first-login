@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""hypeForge's first login: gives a new home the desktop's settings, once.
+
+hypeforge-session runs it before Sway starts. A home that already has ~/.config/sway/config is left alone, and
+no file that exists is ever replaced. The settings themselves stay in /usr/share/hypeforge, so an update reaches
+everyone; the home gets what is the person's own: the keyboard, the screens, the applets' choices and the look.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SHARE = Path(__file__).resolve().parents[1]
+DRM = Path(os.environ.get("HYPEFORGE_DRM", "/sys/class/drm"))
+VCONSOLE = Path(os.environ.get("HYPEFORGE_VCONSOLE", "/etc/vconsole.conf"))
+KBD_MAP = Path("/usr/share/systemd/kbd-model-map")
+
+APPLETS = ["placement", "workspaces", "sections", "settings", "rules"]
+# from the package → in the home
+CONFIGS = {
+    "sway/fuzzel/fuzzel.ini": ".config/sway/fuzzel/fuzzel.ini",
+    "sway/gtklock/config.ini": ".config/gtklock/config.ini",
+    "sway/gtklock/style.css": ".config/gtklock/style.css",
+    "sway/swappy/config": ".config/swappy/config",
+    "sway/cliphist/config": ".config/cliphist/config",
+    "themes/udiskie/config.yml": ".config/udiskie/config.yml",
+    "themes/wiremix/wiremix.toml": ".config/wiremix/wiremix.toml",
+    "themes/networkmanager-dmenu/config.ini": ".config/networkmanager-dmenu/config.ini",
+    "themes/bluetui/config.toml": ".config/bluetui/config.toml",
+    "themes/mc/kognogos-mocha.ini": ".local/share/mc/skins/kognogos-mocha.ini",
+    "themes/mc/mc.fish": ".config/fish/functions/mc.fish",
+}
+MC = "[Midnight-Commander]\nskin=kognogos-mocha\nuse_internal_edit=false\n"
+# the Linux Rice is KognogOS's own style (D-78)
+LOOK = 'theme = "rice"\ncolors = "kognogos-mocha"\n'
+SWAY = """# Your own Sway settings. hypeForge's are in the file below and update with it; a line of yours after it wins.
+include {share}/sway/config
+
+# your screens: displayForge writes this file
+include ~/.config/sway/outputs
+
+# your keyboard, as it was chosen when this computer was set up
+input type:keyboard {{
+{keyboard}
+}}
+
+# your own lines go here
+"""
+
+
+def screens() -> list[str]:
+    """The connected screens, by the names Sway uses (the kernel's), a laptop's own first."""
+    found = []
+    for status in sorted(DRM.glob("card*-*/status")):
+        try:
+            on = status.read_text().strip() == "connected"
+        except OSError:
+            continue
+        name = status.parent.name.split("-", 1)[1]
+        if on and name not in found:
+            found.append(name)
+    return sorted(found, key=lambda n: not n.startswith(("eDP", "LVDS", "DSI")))
+
+
+def order(count: int) -> list[tuple[int, str]]:
+    """Which spot each new window takes: every screen whole first, then halves, the main screen split last."""
+    rest = list(range(2, count + 1))
+    spots = [(n, "fill") for n in range(1, count + 1)]
+    for group in (rest, [1]):
+        for spot in ("right", "under-right"):
+            spots += [(n, spot) for n in group]
+    return spots
+
+
+def shell_values(path: Path) -> dict[str, str]:
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return {}
+    pairs = (line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#"))
+    return {k.strip(): v.strip().strip("\"'") for k, v in pairs}
+
+
+def keyboard() -> dict[str, str]:
+    """The desktop's keyboard for the one the console uses, from systemd's own table."""
+    console = shell_values(VCONSOLE)
+    if console.get("XKBLAYOUT"):
+        values = {"xkb_layout": console["XKBLAYOUT"], "xkb_variant": console.get("XKBVARIANT", ""),
+                  "xkb_options": console.get("XKBOPTIONS", "")}
+    else:
+        values = {"xkb_layout": "us"}
+        keymap = console.get("KEYMAP", "us")
+        try:
+            rows = [line.split() for line in KBD_MAP.read_text().splitlines() if line and line[0] != "#"]
+        except OSError:
+            rows = []
+        for row in rows:
+            if len(row) >= 5 and row[0] == keymap:
+                values = {"xkb_layout": row[1], "xkb_variant": row[3], "xkb_options": row[4]}
+                break
+        else:
+            # a keymap the table doesn't know is often the layout's own name ("fr", "colemak" is not)
+            if re.fullmatch(r"[a-z]{2}", keymap) and Path(f"/usr/share/X11/xkb/symbols/{keymap}").is_file():
+                values = {"xkb_layout": keymap}
+    # "Ctrl+Alt+Backspace ends the X server": in nearly every row, and it means nothing to Sway
+    values["xkb_options"] = ",".join(o for o in values.get("xkb_options", "").split(",") if not o.startswith("terminate:"))
+    safe = re.compile(r"[\w,:()+-]+")
+    return {k: v for k, v in values.items() if v and v != "-" and safe.fullmatch(v)}
+
+
+def write(path: Path, text: str) -> None:
+    if path.exists() or path.is_symlink():
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def applet(name: str, on: list[str]) -> str:
+    text = (SHARE / f"applets/{name}/{name}.toml").read_text(encoding="utf-8")
+    if name in ("placement", "workspaces") and on:
+        listed = ", ".join(f'"{s}"' for s in on)
+        text = re.sub(r"^screens = \[.*\]$", f"screens = [{listed}]", text, flags=re.M)
+    if name == "placement" and on:
+        rows = "".join(f'  {{ screen = {n}, spot = "{spot}" }},\n' for n, spot in order(len(on)))
+        text = re.sub(r"^order = \[\n.*?^\]$", f"order = [\n{rows}]", text, flags=re.M | re.S)
+    return text
+
+
+def set_up(home: Path) -> None:
+    on = screens()
+    for name in APPLETS:
+        write(home / f".config/hypeforge/applets/{name}.toml", applet(name, on))
+    for source, target in CONFIGS.items():
+        write(home / target, (SHARE / source).read_text(encoding="utf-8"))
+    write(home / ".config/mc/ini", MC)
+    for entry in sorted((SHARE / "applications").glob("*.desktop")):
+        text = entry.read_text(encoding="utf-8")
+        needs = re.search(r"-e (?:env \S+ )?([\w-]+)", text)
+        if needs and shutil.which(needs.group(1)):
+            write(home / ".local/share/applications" / entry.name, text)
+    write(home / ".config/hypeforge/look.toml", LOOK)
+    write(home / ".config/sway/outputs", "")
+
+
+def main() -> int:
+    home = Path.home()
+    own = home / ".config/sway/config"
+    if own.exists() or own.is_symlink():
+        return 0
+    failed = 0
+    try:
+        set_up(home)
+        subprocess.run([str(SHARE / "applets/theme/hypeforge-theme"), "look", "--no-reload"], check=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as why:
+        # a desktop without its look is better than no desktop: say why (the login's journal keeps it), go on
+        print(f"hypeforge-first-login: {why}", file=sys.stderr)
+        failed = 1
+    lines = "\n".join(f"    {k} {v}" for k, v in keyboard().items())
+    write(own, SWAY.format(share=SHARE, keyboard=lines))        # last: it marks the home as set up
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())

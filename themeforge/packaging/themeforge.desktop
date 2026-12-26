@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=themeForge
+GenericName=Themes
+Comment=The look of the desktop: its theme, colours and wallpaper (hypeForge on Sway)
+TryExec=themeforge
+Exec=alacritty --class themeforge -o window.dimensions.columns=130 -o window.dimensions.lines=40 -e themeforge
+Icon=preferences-desktop-theme
+Terminal=false
+StartupWMClass=themeforge
+Categories=Settings;DesktopSettings;

@@ -53,6 +53,11 @@ aren't listed.*
 | xdg-utils | default apps (xdg-mime) | (program) |
 | alacritty | the terminal | (program) |
 | thunar | the file manager | (program) |
+| wiremix | the sound list, from the bar | (program) |
+| bluetui | the Bluetooth list, from the bar | (program) |
+| papirus-icon-theme | the panels' one-colour icons | (icons) |
+| noto-fonts | the look's text font, Noto Sans | (font) |
+| ttf-jetbrains-mono-nerd | the bar's icons and the terminal | (font) |
 | nightforge | the night light (its code is imported by the moon) | nightforge |
 | windowforge | Settings → Windows (floating or tiling, where windows go) | (program) |
 | sudoforge | password boxes | (program) |
@@ -78,9 +83,21 @@ aren't listed.*
 | wlroots0.20 (the system Sway's), wayland-protocols, libinput, json-c, pango, cairo, gdk-pixbuf2, libxkbcommon, pcre2 | Sway's own build needs (the system's Sway already pulls them in, headers included) |
 | curl, gnupg, patch | the download, its signature check, our patch |
 
-## The AUR recipe
+## The recipe (KognogOS #13, 2026-12-26)
 
-No package yet: KognogOS installs these. When hypeForge gets its package, this is its list.
+`packaging/PKGBUILD`, built with `scripts/test-package.sh hypeforge <folder>` from the last commit. No release and
+nothing on the AUR yet: it exists for KognogOS's Sway disc.
+
+- **Where it goes:** `/usr/share/hypeforge`, the place themeForge and windowForge already look in. A few commands are
+  linked into `/usr/bin` because other programs call them by name.
+- **`packaging/stage.py`** copies what a computer needs and rewrites what belongs to the test desktop (paths, its
+  screens, its keyboard, its place on the map, its own web apps). Each rewrite must find its line and the result is
+  searched afterwards, so a change here that would leak into the package stops the build.
+- **A new home** is filled by `sway-hypeforge/hypeforge-first-login`, run by `hypeforge-session` before Sway: the
+  applets' settings with the connected screens, the keyboard chosen at installation, the look (the Linux Rice, D-78).
+  A home that has `~/.config/sway/config` is never touched.
+- **Menu entries** for displayForge, nightForge and workspaceForge come with this package, because theirs bring none.
+  The day one does, it leaves `OWN_ENTRIES` in `stage.py` (two packages can't own one file).
 
 ## Found by the audit
 
