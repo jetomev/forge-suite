@@ -51,7 +51,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] the tray's logos at his next login — **one colour, his check 2026-12-20 4:07 PM, Home Desk card hype-01: "All three good"**
   - [x] his call on the CPU / temperature / disk warning colours, 2026-12-24, hype-03: *"Yes, only when something's wrong"* → D-136, built the same day, on the branch `feat/hypeforge-warning-colours`
   - [x] D-136 into main, with Javier's limits (2026-12-25, *"ok"*): temperature 85 / 95 °C, disk 90 / 95 % full. 475 unit tests, system-bench 10/10, bar-bench 10/10
-  - [ ] D-136 onto the desktop's bar: `hypeforge-theme apply kde dark-gray`, and the readings program (`hypeforge-system run`) started again so it uses the new limits
+  - [x] D-136 onto the desktop's bar, his *"yes"* 2026-12-25, on at 7:59 PM: the readings program started again with the new limits, then the look applied; processor, temperature (74°) and disk (86 %) white on all three screens. Yellow and red not seen on his desktop yet: nothing is wrong
   - [ ] `test_settings_spike` HomePage `test_opens_on_home_with_every_card_filled` failed once in a full run (2026-12-24, "three rows inside each box"), then passed 6 of 6 alone and in the next full run: looks like timing, cause not proven
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is

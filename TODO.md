@@ -3,7 +3,7 @@
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
 ## Waiting for Javier
-*Everything this room needs from him, one line each (2026-12-25). In the order I'd take them. Point 1 (the new Sway login) is done, 12/25. Point 2 (the bar's warning colours) has his ok and is in main; what's left is switching it on, in `hypeforge/TODO.md`. The others keep their numbers.*
+*Everything this room needs from him, one line each (2026-12-25). In the order I'd take them. Points 1 (the new Sway login) and 2 (the bar's warning colours) are done, 12/25; the others keep their numbers.*
 - [ ] **3. Go for the Sway disc** (the KognogOS installer disc with Sway and hypeForge instead of KDE, KognogOS #13), next in the order you agreed 12/24. Need: a "go"; the Sway package it needs passed on your desktop 12/25. My pick: yes, it's the biggest piece left before 1.0
 - [ ] **4. The lock screen for KognogOS 1.0.** Ours, gtklock, says its maker is stopping. The other two are swaylock (you didn't like its ring) and hyprlock. Need: your choice, before 1.0. My pick: none yet; I show you both in the test machine during the clean-up run, then you choose
 - [ ] **5. windowForge on a plain text console** (the black screen with no desktop). Need: a two-minute try with me; I give you the steps. My pick: whenever it's handy, nothing waits on it
