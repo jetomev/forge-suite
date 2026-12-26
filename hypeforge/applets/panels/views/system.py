@@ -467,7 +467,7 @@ class View:
         self.graph.set([(n["history"]["gpu"], self.paint.of(hfsys.level(busy, *hfsys.BUSY)), False)])
         if g.get("mem_total"):
             frac = g["mem_used"] / g["mem_total"]
-            self.vram.set([(frac, self.paint.of(hfsys.level(100 * frac, *hfsys.FULL)))])
+            self.vram.set([(frac, self.paint.of(hfsys.level(100 * frac, *hfsys.CARD_FULL)))])
             self.vram_word.set_label(f"{hfsys.gib(g['mem_used'])} of {hfsys.gib(g['mem_total'])}")
         t = g.get("temp")
         self.tiles.set("Temperature", f"{t:.0f} °C" if t is not None else "–", hfsys.level(t, 75, 87))

@@ -35,7 +35,8 @@ def level(value: float | None, warm: float, hot: float) -> str:
 
 
 BUSY = (70, 90)                  # a processor, graphics card or memory this busy (%) is warm / hot
-FULL = (80, 92)                  # a disk this full
+FULL = (90, 95)                  # a disk this full (Javier, 2026-12-25, D-136)
+CARD_FULL = (80, 92)             # a graphics card's own memory this full
 
 
 # ---- the processor ------------------------------------------------------------------------------
@@ -178,12 +179,12 @@ def gpu_apps(run=subprocess.run) -> list[tuple[str, float]]:
 
 # a sensor chip's name → (the group it shows in, the words for it, warm °C, hot °C)
 CHIPS = {
-    "k10temp": ("Processor", "Processor", 75, 90), "coretemp": ("Processor", "Processor", 75, 90),
-    "zenpower": ("Processor", "Processor", 75, 90),
+    "k10temp": ("Processor", "Processor", 85, 95), "coretemp": ("Processor", "Processor", 85, 95),
+    "zenpower": ("Processor", "Processor", 85, 95),
     "amdgpu": ("Graphics", "Graphics card", 75, 90), "nouveau": ("Graphics", "Graphics card", 75, 90),
     "nvme": ("Drives", "Drive", 60, 70), "drivetemp": ("Drives", "Drive", 50, 60),
     "spd5118": ("Memory", "Memory stick", 60, 80), "jc42": ("Memory", "Memory stick", 60, 80),
-    "acpitz": ("Board", "Motherboard", 70, 85),
+    "acpitz": ("Board", "Motherboard", 85, 95),       # it follows the processor
     "r8169_0_500:00": ("Board", "Network chip", 70, 90),
 }
 GROUP_ORDER = ["Processor", "Graphics", "Drives", "Memory", "Board"]
@@ -289,8 +290,10 @@ def cpu_temp(temps: list[dict]) -> float | None:
 
 
 def hottest(temps: list[dict]) -> dict | None:
-    """The reading closest to its own "hot" mark: the one that matters on the bar."""
-    return max(temps, key=lambda r: r["temp"] / r["hot"], default=None)
+    """The reading that matters on the bar: the worst state first, then the closest to its own "hot" mark
+    (a warm drive is never hidden behind a processor that is fine)."""
+    rank = {"ok": 0, "warning": 1, "critical": 2}
+    return max(temps, key=lambda r: (rank[r["state"]], r["temp"] / r["hot"]), default=None)
 
 
 # ---- disks -----------------------------------------------------------------------------------------

@@ -28,7 +28,8 @@ the processor's; its pop-up shows every part, and the pop-ups colour what is bus
 ## Good to know
 
 - When the colours come: the processor is yellow from 70% busy and red from 90%; the disk is yellow from
-  80% full and red from 92%; the temperature follows each part's own "hot" mark.
+  90% full and red from 95%; the temperature is yellow from 85 °C and red from 95 °C for the processor,
+  and sooner for parts that must stay cooler (a drive: 60 and 70 °C at most).
 - The graphics card piece hides on a computer without a card it can read (NVIDIA through its
   driver's `nvidia-smi`, AMD on its own).
 - The readings come from the system itself: nothing to install, nothing to set up.

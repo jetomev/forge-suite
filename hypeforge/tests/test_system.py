@@ -71,7 +71,7 @@ class Temperatures(unittest.TestCase):
             "sys/class/hwmon/hwmon1/temp1_input": "29850\n", "sys/class/hwmon/hwmon1/temp1_label": "Composite\n",
             "sys/class/hwmon/hwmon1/temp2_input": "46850\n", "sys/class/hwmon/hwmon1/temp2_label": "Sensor 2\n",
             "sys/class/hwmon/hwmon1/temp1_crit": "84850\n",
-            "sys/class/hwmon/hwmon3/name": "k10temp\n", "sys/class/hwmon/hwmon3/temp1_input": "91000\n",
+            "sys/class/hwmon/hwmon3/name": "k10temp\n", "sys/class/hwmon/hwmon3/temp1_input": "96000\n",
             "sys/class/hwmon/hwmon3/temp1_label": "Tctl\n", "sys/class/hwmon/hwmon3/temp3_input": "46750\n",
             "sys/class/hwmon/hwmon3/temp3_label": "Tccd1\n",
             "sys/class/hwmon/hwmon4/name": "dell_smm\n",
@@ -105,7 +105,7 @@ class Temperatures(unittest.TestCase):
         cpu = self.temps[0]
         self.assertEqual(cpu["state"], "critical")
         self.assertEqual(hfsys.hottest(self.temps)["name"], "Processor")
-        self.assertEqual(hfsys.cpu_temp(self.temps), 91.0)
+        self.assertEqual(hfsys.cpu_temp(self.temps), 96.0)
 
     def test_a_drive_takes_its_own_critical_mark_when_lower(self):
         drive = next(r for r in self.temps if r["group"] == "Drives")
@@ -129,6 +129,17 @@ class Disks(unittest.TestCase):
 
 
 class Words(unittest.TestCase):
+    def test_the_marks_javier_chose(self):
+        """D-136, 2026-12-25: the processor (and the board, which follows it) 85 / 95 °C, the disk 90 / 95 %."""
+        for chip in ("k10temp", "coretemp", "zenpower", "acpitz"):
+            self.assertEqual(hfsys.CHIPS[chip][2:], (85, 95), chip)
+        self.assertEqual([hfsys.level(v, *hfsys.FULL) for v in (86, 90, 95)], ["ok", "warning", "critical"])
+
+    def test_a_warm_drive_is_not_hidden_by_a_processor_that_is_fine(self):
+        cpu = {"name": "Processor", "temp": 84.0, "hot": 95, "state": "ok"}
+        drive = {"name": "A drive", "temp": 60.0, "hot": 70, "state": "warning"}
+        self.assertEqual(hfsys.hottest([cpu, drive])["name"], "A drive")
+
     def test_levels(self):
         self.assertEqual([hfsys.level(v, *hfsys.BUSY) for v in (None, 10, 70, 95)], ["ok", "ok", "warning", "critical"])
 
