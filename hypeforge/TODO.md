@@ -44,15 +44,7 @@ The reasons behind each item are in `docs/DECISIONS.md` and `docs/DESIGN.md`. Th
   - [x] 2026-12-08 his try: double click on Chrome's and Claude's own bars maximizes and restores ("Passed, works perfect") — that's their own bar through patch 6; our title bar's double click (patch 7) switched on live 2026-12-08 ~20:10, his try on a window with OUR bar: **"Works"** (2026-12-08)
   - [x] the VM has the package again, rebuilt with all 8 patches (2026-12-25; the old hand-swapped files are in the VM's `/root/sway-hypeforge-leftovers-20261225`)
   - [ ] side findings: switch-bench's exit code (#139), PACKAGING.md misses the look's cursor and icon themes (#140)
-- [x] 2026-12-10 · **One colour for every bar icon; only the bell and the clipboard light up (D-132).** Javier, after screenshots of all seven bars.
-  - [x] the state colours out of all seven stylesheets and `bar-spacing.py`; full-colour tray logos repainted too; the lit bell and clipboard readable on all 175 style × theme combinations (`icon_background`, `READ_ON`); two new tests; help guide + THEME.md
-  - [x] 2026-12-10 Javier: lit, the bell and the clipboard both wear the bell's yellow, every style and theme
-  - [x] live on his desktop (the bar), his look, merged into main 2026-12-14 (`c039889`, *"yes and push"*)
-  - [x] the tray's logos at his next login — **one colour, his check 2026-12-20 4:07 PM, Home Desk card hype-01: "All three good"**
-  - [x] his call on the CPU / temperature / disk warning colours, 2026-12-24, hype-03: *"Yes, only when something's wrong"* → D-136, built the same day, on the branch `feat/hypeforge-warning-colours`
-  - [x] D-136 into main, with Javier's limits (2026-12-25, *"ok"*): temperature 85 / 95 °C, disk 90 / 95 % full. 475 unit tests, system-bench 10/10, bar-bench 10/10
-  - [x] D-136 onto the desktop's bar, his *"yes"* 2026-12-25, on at 7:59 PM: the readings program started again with the new limits, then the look applied; processor, temperature (74°) and disk (86 %) white on all three screens. Yellow and red not seen on his desktop yet: nothing is wrong
-  - [ ] `test_settings_spike` HomePage `test_opens_on_home_with_every_card_filled` failed once in a full run (2026-12-24, "three rows inside each box"), then passed 6 of 6 alone and in the next full run: looks like timing, cause not proven
+- [ ] 2026-12-24 · `test_settings_spike` HomePage `test_opens_on_home_with_every_card_filled` failed once in a full run (2026-12-24, "three rows inside each box"), then passed 6 of 6 alone and in the next full run: looks like timing, cause not proven. It passed in all three full runs on 2026-12-25 too
 - [ ] 2026-11-18 · **The lock screen's maker is looking for someone to take it over.** gtklock (our lock screen, D-57) has "looking for a new
   maintainer" at the top of its README; latest release v5.0.1 (2026-11-12; we run 5.0.0). Fine today; before 1.0, choose a lock screen that is
   still looked after. Candidates: swaylock (tried first in D-57, its ring was not wanted: check whether it can be styled away) and hyprlock.
