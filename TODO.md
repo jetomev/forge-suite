@@ -2,14 +2,22 @@
 
 **Target: the first KognogOS release (v1.0, April 2027).** Each section keeps its own detailed list; this one tracks the suite. Updated after every step.
 
-## 2026-12-08 — windowForge, a new Forge app (#141)
-- [ ] Javier's install test of the 1.0.0 package, then the AUR (windowforge/TODO.md) — on the Home Desk: hype-06
+## Waiting for Javier
+*Everything this room needs from him, one line each (2026-12-25). In the order I'd take them. Point 1 (the new Sway login) is done, 12/25. Point 2 (the bar's warning colours) has his ok and is in main; what's left is switching it on, in `hypeforge/TODO.md`. The others keep their numbers.*
+- [ ] **3. Go for the Sway disc** (the KognogOS installer disc with Sway and hypeForge instead of KDE, KognogOS #13), next in the order you agreed 12/24. Need: a "go"; the Sway package it needs passed on your desktop 12/25. My pick: yes, it's the biggest piece left before 1.0
+- [ ] **4. The lock screen for KognogOS 1.0.** Ours, gtklock, says its maker is stopping. The other two are swaylock (you didn't like its ring) and hyprlock. Need: your choice, before 1.0. My pick: none yet; I show you both in the test machine during the clean-up run, then you choose
+- [ ] **5. windowForge on a plain text console** (the black screen with no desktop). Need: a two-minute try with me; I give you the steps. My pick: whenever it's handy, nothing waits on it
+- [ ] **6. How a package install looks inside nogForge.** You said on 10/4 it's "disrupting" when nog takes over the screen; the options are researched, none picked (`nogforge/TODO.md`, "nog's run inside the UI"). Need: which one, after I show them. My pick: nog running in a panel inside the app; after the Sway disc
+
+## 2026-12-24 — the agreed order
+- [ ] After the Sway package and the Sway disc: the clean-up run (tray-bench still expects the old coloured icons, a per-app quiet workspace option, desktop entries in the 4 AUR packages) with the lock screen choice. The full theme review and the title bar's look come later
+- [ ] The Sway disc needs: `config/profiles.toml` misses 34 packages, sudoForge, the fonts, the tier list package (KognogOS #17), then a first test build in the VM
 
 ## 2026-12-07 — floating windows by default (hypeForge D-130, themeForge D-14)
 - [ ] His word, 2026-12-16: *"It is sad the top window bar is not pretty compared with the rest of what we are doing, but it is working"*: the title bar's look, for the full theme review
 
 ## 2026-10-27 — KognogOS stage 04 starts: the Rice review, Win alone, Quick Search, every job's choices
-- [ ] **hypeForge's Sway as a package, a draft** (`sway-hypeforge/PKGBUILD`, built + benched, not installed): its four choices all made (D-127, D-128, D-135 on 2026-12-20) in `hypeforge/docs/research/2026-10-27-sway-package.md`
+- [ ] **hypeForge's Sway as a package** (`hypeforge/sway-hypeforge/`): built with all 8 patches, passed in the VM, installed on his desktop and running since his login of 2026-12-25, 7:10 PM. Left: publishing it in KognogOS's own package source (stage 05). Choices D-127, D-128, D-135
 
 ## 2026-10-20 — hypeForge: Phase 11 closed, one pop-up standard (D-116), Sway tells where the pointer is
 - [ ] **The full theme review** (Javier: Mac OS 9 · macOS · COSMIC *"0/100"*): every style, pop-up, launcher and colour theme, one by one — a long road

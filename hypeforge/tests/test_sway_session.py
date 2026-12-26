@@ -12,6 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 SESSION = REPO / "sway-hypeforge/hypeforge-session"
+PACKAGED = "/opt/sway-hypeforge/bin/sway"
 
 
 class Session(unittest.TestCase):
@@ -20,6 +21,15 @@ class Session(unittest.TestCase):
         self.bin = self.home / "bin"
         self.bin.mkdir()
         self.ran = self.home / "ran.txt"
+        # The script under test, with the package's place moved into this temporary home: on a computer with the
+        # package installed, the real one started the real Sway from here (2026-12-25). The rest is the script's own.
+        script = SESSION.read_text()
+        self.assertEqual(script.count(PACKAGED), 1, "the package's place moved: these tests would start the real Sway")
+        self.packaged = self.home / "opt/sway-hypeforge/bin/sway"
+        self.session = self.home / "repo/sway-hypeforge/hypeforge-session"
+        self.session.parent.mkdir(parents=True)
+        self.session.write_text(script.replace(PACKAGED, str(self.packaged)))
+        (self.home / "repo/sway").symlink_to(REPO / "sway")
 
     def fake(self, path: Path, version: str | None):
         """A stand-in sway: prints its version, or records how it was started."""
@@ -36,7 +46,7 @@ class Session(unittest.TestCase):
         (self.home / ".config/sway").mkdir(parents=True, exist_ok=True)
         (self.home / ".config/sway/config-buttons").write_text("include ~/.config/sway/config\ntitlebar_buttons floating\n")
         env.pop("HYPEFORGE_SWAY_FALLBACK", None)
-        subprocess.run(["sh", str(SESSION)], env=env, timeout=10)
+        subprocess.run(["sh", str(self.session)], env=env, timeout=10)
         return self.ran.read_text()
 
     def ours(self):
@@ -52,6 +62,12 @@ class Session(unittest.TestCase):
         self.assertEqual((self.home / "run/hypeforge-config-buttons").read_text(),
                          (REPO / "sway/config-buttons").read_text(), "the repo's lines, matching the build")
         self.assertTrue(ran.rstrip().endswith("fallback="), ran)
+
+    def test_the_packages_build_comes_before_the_home_folders(self):
+        self.fake(self.bin / "sway", "1.12")
+        self.fake(self.ours(), "1.12")
+        self.fake(self.packaged, "1.12")
+        self.assertTrue(self.start().startswith(str(self.packaged)))
 
     def test_a_sway_update_falls_back_to_the_systems_sway(self):
         self.fake(self.bin / "sway", "1.13")

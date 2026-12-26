@@ -54,7 +54,7 @@ build() {
 
 package() {
   meson install -C build --destdir "$pkgdir"
-  # the system's Sway owns these; ours would only collide with them
-  rm -rf "$pkgdir"/opt/sway-hypeforge/share/wayland-sessions "$pkgdir"/opt/sway-hypeforge/etc
+  # only the programs: the login entry, wallpapers, shell completions and /etc/sway are the system Sway's
+  rm -rf "$pkgdir"/opt/sway-hypeforge/share "$pkgdir"/opt/sway-hypeforge/etc
   install -Dm644 "sway-${pkgver}/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
